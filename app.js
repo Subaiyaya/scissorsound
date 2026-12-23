@@ -11,19 +11,19 @@ const t = (zh, en) => lang === 'en' ? en : zh
 
 /* ---------- 工具資料 ---------- */
 const TOOLS = [
-  ['daw', 'Cover Cooker', 'DAW', ['daw'], '#FFAD78', '#633B28', '放進伴奏、錄人聲、剪接、混音、匯出，一口鍋搞定。', 'Backing track in, vocal on top, mixed song out. One pot.', 'DAW：整首歌的工作桌', 'DAW: the desk your whole song sits on', 'App'],
-  ['magnet', 'Pitch Magnet', 'Live Pitch', ['pitch'], '#A8DDF0', '#B3202C', '邊唱邊把走音吸回調上，直播也能掛。', 'Pulls you into key while you sing, live streams included.', '即時修音：聲音進來就修', 'Live pitch correction: fixed as it comes in', 'VST3'],
-  ['pitch', 'Pitch Rescuer', 'Pitch', ['pitch'], '#92D8CC', '#C32B20', '丟救生圈，把走音的字一個一個撈回來。', 'Throws a lifebuoy to each drifting note.', '手動修音：錄完再慢慢修', 'Pitch editing: fix it after recording', 'VST3'],
-  ['ess', 'Snake Silencer', 'De-ess', ['repair'], '#D9E976', '#195743', '夾住蛇嘴，刺耳的ㄙ、ㄘ就退後一步。', "Clips the snake's mouth so sharp S sounds back off.", 'De-esser：只壓齒音那一小段', 'De-esser: ducks only the sibilance', 'VST3'],
-  ['click', 'Click Zapper', 'De-click', ['repair'], '#F7D737', '#16478C', '電蚊拍啪一下，嘴裡的口水音就沒了。', 'Swats the little mouth clicks between words.', 'De-click：修掉短促雜點', 'De-click: removes tiny ticks', 'VST3'],
-  ['room', 'Room Shaver', 'De-reverb', ['repair', 'space'], '#A9E4D7', '#15566A', '房間回音拖太長，用刮鬍刀刮短。', 'Shaves the echoey room off the end of your words.', 'De-reverb：把殘響變短', "De-reverb: shortens the room's tail", 'VST3'],
-  ['ride', 'Volume Babysitter', 'Vocal Rider', ['dyn'], '#FFDB96', '#125561', '忽大忽小的句子，保母幫你扶穩。', 'Rocks quiet and loud phrases to a steady level.', 'Vocal rider：自動推音量推桿', 'Vocal rider: moves the fader for you', 'VST3'],
-  ['glue', 'Vocal Squeezer', 'Comp', ['dyn'], '#FFCB58', '#A23E0B', '把突然衝出來的字，榨回整句裡。', 'Presses shouty syllables back into the line.', 'Compressor：大聲的壓小，整體更穩', 'Compressor: turns the loud bits down', 'VST3'],
-  ['eq', 'Tone Barber', 'EQ', ['dyn'], '#9CDCC8', '#1F3F62', '聲音悶、尖、鼻音重？修一下瀏海。', 'Muddy, harsh or nasal? Give it a trim.', 'EQ：調整高中低頻的多寡', 'EQ: more or less of each frequency', 'VST3'],
-  ['space', 'Space Inflater', 'Reverb', ['space'], '#BADAF2', '#453B76', '幫乾巴巴的歌聲打氣，撐出一座教堂。', 'Pumps a room, or a cathedral, around a dry vocal.', 'Reverb：聲音在空間裡的餘韻', 'Reverb: the sound of a space', 'VST3'],
-  ['push', 'Loudness Bouncer', 'Limiter', ['dyn'], '#F4CC60', '#79203F', '門口保全，超過音量上限的一律擋下。', 'Stands at the door. Nothing louder than the limit gets out.', 'Limiter：最後一關，防止爆音', 'Limiter: last stop before clipping', 'VST3'],
-  ['noise', 'Hiss Hunter', 'Denoise', ['repair'], '#F0BD56', '#354D28', '拿捕蟲網，把冷氣聲和底噪撈走。', 'Nets the fan noise and hiss behind your voice.', 'Denoise：學會雜音長相，再扣掉', 'Denoise: learns the noise, then subtracts it', 'App'],
-  ['air', 'Air Restorer', 'Hi-Freq Restore', ['repair'], '#EBF6FC', '#204F93', '伴奏被切掉的高音，用推估的方式補回來。', 'Rebuilds the highs that streaming cut from a track.', '高頻修復：補回被截掉的高音', 'High-frequency restoration above the cutoff', 'App', 'MIT']
+  ['daw', 'Cover Cooker', 'DAW', ['daw'], '#FFAD78', '#633B28', '放伴奏、錄人聲、剪一剪、混完匯出。錄翻唱夠用了。', 'Add a backing track, record, cut, mix, export. Enough for a cover.', 'DAW，錄音跟混音用的軟體', 'DAW, the app you record and mix in', 'App'],
+  ['magnet', 'Pitch Magnet', 'Live Pitch', ['pitch'], '#A8DDF0', '#B3202C', '邊唱邊修，走音會被吸回調上。開直播也可以掛。', 'Fixes your pitch while you sing. You can use it for streaming too.', '即時修音，唱的當下就修', 'Live pitch correction', 'VST3'],
+  ['pitch', 'Pitch Rescuer', 'Pitch', ['pitch'], '#92D8CC', '#C32B20', '錄完才發現有幾個字走音，用這個一個一個拉回來。', 'You already recorded it and a few notes are off. Drag them back one by one.', '手動修音，錄完再修', 'Pitch editing, after recording', 'VST3'],
+  ['ess', 'Snake Silencer', 'De-ess', ['repair'], '#D9E976', '#195743', 'ㄙ、ㄘ太刺耳的時候用。蛇嘴夾起來就沒那麼嘶了。', "For S sounds that stab your ears. Clip the snake's mouth and it hisses less.", 'De-esser，只壓齒音', 'De-esser, only touches S sounds', 'VST3'],
+  ['click', 'Click Zapper', 'De-click', ['repair'], '#F7D737', '#16478C', '麥克風靠太近，嘴巴的啪搭聲都錄進去了。電它。', 'The mic was too close and caught every mouth click. Zap them.', 'De-click，去掉短短的雜音', 'De-click, removes tiny ticks', 'VST3'],
+  ['room', 'Room Shaver', 'De-reverb', ['repair', 'space'], '#A9E4D7', '#15566A', '房間沒做吸音，錄起來空空的。把回音刮短一點。', 'Bare room, echoey recording. This shaves the echo down a bit.', 'De-reverb，把殘響弄短', 'De-reverb, less room sound', 'VST3'],
+  ['ride', 'Volume Babysitter', 'Vocal Rider', ['dyn'], '#FFDB96', '#125561', '有幾句太小聲，有幾句又很大聲。它會幫你推音量。', 'Some lines are too quiet, some too loud. It rides the volume for you.', 'Vocal rider，自動推音量', 'Vocal rider, an automatic fader', 'VST3'],
+  ['glue', 'Vocal Squeezer', 'Comp', ['dyn'], '#FFCB58', '#A23E0B', '有些字會突然衝出來，把它榨回去。', 'A word jumped out way too loud. Squeeze it back in.', 'Compressor，大聲的壓下來', 'Compressor, turns loud parts down', 'VST3'],
+  ['eq', 'Tone Barber', 'EQ', ['dyn'], '#9CDCC8', '#1F3F62', '聲音悶悶的、太尖，或是鼻音很重，就修掉一點。', 'Muddy, too sharp, kind of nasal. Trim a bit off.', 'EQ，調高中低頻', 'EQ, lows, mids and highs', 'VST3'],
+  ['space', 'Space Inflater', 'Reverb', ['space'], '#BADAF2', '#453B76', '人聲太乾，放進歌裡會很突兀。加一點空間，開大就變教堂。', 'Dry vocals stick out of a song. Add some space, or crank it into a cathedral.', 'Reverb，就是殘響', 'Reverb', 'VST3'],
+  ['push', 'Loudness Bouncer', 'Limiter', ['dyn'], '#F4CC60', '#79203F', '放在最後面，擋住太大聲的地方，不然會爆音。', "Goes last. Holds back the loud peaks so it doesn't clip.", 'Limiter，音量的天花板', 'Limiter, a ceiling for volume', 'VST3'],
+  ['noise', 'Hiss Hunter', 'Denoise', ['repair'], '#F0BD56', '#354D28', '冷氣聲、電腦風扇、底噪，拿網子撈一撈。', 'AC, computer fans, background hiss. Scoop it out.', 'Denoise，就是降噪', 'Denoise', 'App'],
+  ['air', 'Air Restorer', 'Hi-Freq Restore', ['repair'], '#EBF6FC', '#204F93', '伴奏悶悶的，因為高音被切掉了。用這個補。', 'For backing tracks that sound dull because the highs got cut.', '補高頻，用猜的', 'Adds highs back by guessing', 'App', 'MIT']
 ].map(([id, name, code, cat, c, k, zh, en, nz, ne, kind, lic]) => ({ id, name, code, cat, c, k, zh, en, nz, ne, kind, lic: lic || 'AGPLv3' }))
 const CATS = [['all', '全部', 'All'], ['repair', '修復', 'Repair'], ['dyn', '動態與音色', 'Dynamics & tone'], ['space', '空間', 'Space'], ['pitch', '修音', 'Pitch'], ['daw', 'DAW', 'DAW']]
 let cat = 'all'
@@ -34,10 +34,10 @@ function drawWall() {
   $('#cards').innerHTML = list.map(x => {
     const [a, b] = x.name.split(' ')
     const art = x.id === 'air' ? '<img class="cloudy" src="assets/art/cloud-a.webp" alt="" width="420" height="200" loading="lazy">' : `<img src="assets/art/${x.id}.svg" alt="" width="360" height="360" loading="lazy">`
-    const tag = x.id === 'air' ? t('已公開', 'Out now') : x.id === 'noise' ? t('第二波', 'Second wave') : ''
+    const tag = x.id === 'air' ? t('可下載', 'Out now') : x.id === 'noise' ? t('晚一點', 'Later') : ''
     return `<li class="card id-${x.id}" style="--c:${x.c};--k:${x.k}"><div class="pic">${art}${tag ? `<em>${tag}</em>` : ''}</div>
       <div class="txt"><h3 class="mark"><span>${a}</span> <span>${b}</span></h3><p class="code">${x.name} (${x.code})</p><p class="say">${t(x.zh, x.en)}</p><p class="hand">${t(x.nz, x.ne)}</p><p class="meta"><span>${x.kind === 'App' ? t('獨立程式', 'Standalone app') : 'VST3'}</span><span>${x.lic}</span></p></div></li>`
-  }).join('') + (cat === 'all' ? `<li class="card yours"><div class="txt"><p class="q">?</p><h3>${t('下一張，你來剪', 'Cut the next one')}</h3><p class="say">${t('想到好笑又好用的工具？跟我說。', 'Got a funny, useful idea for a tool? Tell me.')}</p><a class="btn" href="${RELEASE.github}" rel="noopener">GitHub</a></div></li>` : '')
+  }).join('') + (cat === 'all' ? `<li class="card yours"><div class="txt"><p class="q">?</p><h3>${t('還缺什麼？', 'Missing something?')}</h3><p class="say">${t('有想到什麼奇怪的工具，可以到 GitHub 留言。', 'Got a weird idea for a tool? Leave me a note on GitHub.')}</p><a class="btn" href="${RELEASE.github}" rel="noopener">GitHub</a></div></li>` : '')
   $('#found').textContent = t(`顯示 ${list.length} 款`, `${list.length} tools shown`)
 }
 $('#tabs').addEventListener('click', e => {
@@ -47,12 +47,12 @@ $('#tabs').addEventListener('click', e => {
 
 /* ---------- 貼貼看：無聲波形示意 ---------- */
 const FIX = [
-  ['click', 30, 4, '啪！口水音沒了。行話叫 De-click。', 'Zap! Mouth clicks gone. The pros call it de-clicking.', '口水音', 'Mouth clicks'],
-  ['ess', 47, 58, '蛇閉嘴了。刺耳的齒音變小，行話叫 De-essing。', "Snake silenced. Softer S sounds. That's de-essing.", '刺耳齒音', 'Harsh S'],
-  ['room', 69, 60, '尾巴刮短了。房間回音變少，行話叫 De-reverb。', "Tail shaved. Less room echo. That's de-reverb.", '房間回音', 'Room echo'],
-  ['ride', 13, 56, '句子站齊了。自動推音量，行話叫 Vocal riding。', 'Phrases lined up. Riding the fader, automatically.', '忽大忽小', 'Uneven lines'],
-  ['glue', 57, 4, '凸出來的字被榨平了。這就是壓縮 Compression。', 'Loud words squeezed in. You just used compression.', '爆衝的字', 'Shouty words'],
-  ['push', 85, 5, '保全守住上限。最後一關叫 Limiter，防爆音。', "Nothing gets past the door. That's a limiter.", '超過上限', 'Too loud']
+  ['click', 30, 4, '口水音沒了。這個叫 De-click。', "Mouth clicks gone. That one's called de-click.", '口水音', 'Mouth clicks'],
+  ['ess', 47, 58, '齒音沒那麼刺了。這個叫 De-ess。', "The S sounds hurt less now. That's de-essing.", '齒音很刺', 'Harsh S'],
+  ['room', 69, 60, '尾巴變短，比較不像在浴室錄的。這叫 De-reverb。', "Shorter tail, less like a bathroom. That's de-reverb.", '房間回音', 'Room echo'],
+  ['ride', 13, 56, '每句差不多大聲了。這叫 Vocal riding，本來要自己用手推。', "Lines are about even now. That's vocal riding. People do it by hand.", '忽大忽小', 'Uneven lines'],
+  ['glue', 57, 4, '突然很大聲的字被壓下來了。這就是壓縮。', "The loud words got pushed down. That's compression.", '突然很大聲', 'Sudden loud bits'],
+  ['push', 85, 5, '最大聲就到這條線。這個叫 Limiter。', "Nothing goes past that line. That's a limiter.", '快爆音了', 'About to clip']
 ]
 const on = new Set(); let last = ''
 const cv = $('#wave'), N = 170
@@ -116,8 +116,8 @@ function kitState() {
     if (!on.has(id) && old) old.remove()
   })
   const f = FIX.find(x => x[0] === last)
-  $('#note').textContent = on.size === 6 ? t('六張全貼上，這就是一條完整的人聲效果鏈！', "All six on. That's a full vocal chain. You just mixed!") : f && on.has(last) ? t(f[3], f[4]) : t('紅色的都是毛病。先從電蚊拍開始？', 'Red means trouble. Start with the bug zapper?')
-  $('#all').textContent = on.size === 6 ? t('全部撕掉重來', 'Rip it all off') : t('懶得選，全貼上', 'Too lazy, stick them all')
+  $('#note').textContent = on.size === 6 ? t('六個都貼了。混人聲大概就是在弄這些。', "That's all six. Mixing vocals is mostly this stuff.") : f && on.has(last) ? t(f[3], f[4]) : t('紅色就是有問題的地方。隨便挑一張貼。', 'Red bits are the problems. Pick any sticker.')
+  $('#all').textContent = on.size === 6 ? t('撕掉重來', 'Peel them all off') : t('懶得選，全部貼', 'Just stick them all on')
   $('#count').textContent = t(`貼了 ${on.size}／6 張`, `${on.size} of 6 on`)
 }
 $('#kit').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const id = b.dataset.fix; on.has(id) ? on.delete(id) : on.add(id); last = id; kitState(); move() })
@@ -140,7 +140,7 @@ function pull() {
     return [sung, n + (sung - n) * (1 - f) + (prev - n) * fast * f * .3 * (1 - f)] }
   for (let x = 40; x <= 860; x += 3) { const [q, w] = at(x), c = x === 40 ? 'M' : 'L'; raw += `${c}${x} ${Y(q).toFixed(1)}`; fix += `${c}${x} ${Y(w).toFixed(1)}` }
   $('#pitch').innerHTML = s + `<path d="${raw}" fill="none" stroke="#191815" stroke-width="2.5" stroke-dasharray="3 6" stroke-linecap="round"/><path d="${fix}" fill="none" stroke="#C32B20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>`
-  $('#forceNote').textContent = f < .15 ? t('虛線是你唱的，紅線是修過的。現在幾乎沒修。', 'Dashed: what you sang. Red: the fix. Barely touching it.') : f < .8 ? t('虛線是你唱的，紅線是修過的。抖音還留著。', 'Dashed: what you sang. Red: the fix. Vibrato survives.') : t('紅線變直角了，就是那種電音硬修的聲音。', 'Red goes square. Hello, robot voice.')
+  $('#forceNote').textContent = f < .15 ? t('虛線是你唱的，紅線是修過的。這樣幾乎沒動到。', "Dashed is you, red is corrected. It's barely doing anything.") : f < .8 ? t('虛線是你唱的，紅線是修過的。抖音還在。', "Dashed is you, red is corrected. Your vibrato's still there.") : t('紅線變成一格一格，就是那種很電的聲音。', "Now it jumps straight from note to note. That's the robot sound.")
 }
 $('#force').addEventListener('input', pull)
 
@@ -148,11 +148,11 @@ $('#force').addEventListener('input', pull)
 let ctx, nodes, master, playing = false, side = 'before', began = 0, busy = false, msg = ''
 const LEN = 7.9
 function deckState() {
-  $('#playBtn').textContent = busy ? t('載入中', 'Loading') : playing ? t('停止', 'Stop') : t('播放試聽', 'Play')
+  $('#playBtn').textContent = busy ? t('載入中', 'Loading') : playing ? t('停止', 'Stop') : t('播放', 'Play')
   $('#playBtn').setAttribute('aria-pressed', playing)
   $('#bBtn').setAttribute('aria-pressed', side === 'before'); $('#aBtn').setAttribute('aria-pressed', side === 'after')
   $('.deck').classList.toggle('after', side === 'after')
-  $('#playMsg').textContent = msg === 'err' ? t('音檔載入失敗，請重新整理再試。', 'Could not load the audio. Please reload.') : side === 'after' ? t('紅點就是補回來的高音。', 'The red dots are the highs that came back.') : t('15 kHz 以上空空的。', 'Nothing above 15 kHz.')
+  $('#playMsg').textContent = msg === 'err' ? t('音檔載不進來，重新整理看看。', "The audio didn't load. Try refreshing.") : side === 'after' ? t('紅點是補回來的部分。', 'The red dots are what got added back.') : t('15 kHz 以上是空的。', 'Empty above 15 kHz.')
 }
 const loadClips = () => window.AIR_CLIPS ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'assets/audio/air.js'; s.onload = ok; s.onerror = () => { s.remove(); no() }; document.head.append(s) })
 function fade(p, v) { const n = ctx.currentTime; p.cancelScheduledValues(n); p.setTargetAtTime(v, n, .006) }
@@ -179,14 +179,14 @@ $('#bBtn').addEventListener('click', () => pick('before')); $('#aBtn').addEventL
 document.addEventListener('visibilitychange', () => document.hidden && stop())
 
 /* ---------- 雙語 ---------- */
-const META = { zh: [document.title, $('meta[name=description]').content], en: ["ScissorSound | Can't mix? Sing anyway.", '13 free, open-source vocal tools for recording, pitch and mixing. Every tool is a collage you can read. Made by Subaiyaya.'] }
+const META = { zh: [document.title, $('meta[name=description]').content], en: ["ScissorSound | Free vocal tools by Subaiyaya", "I got sick of plug-in subscriptions and knobs I couldn't make sense of, so I made my own tools for mixing covers. 13 of them, free and open source."] }
 const PAIRS = [['en', el => el.innerHTML, (el, v) => el.innerHTML = v], ...['label:aria-label', 'alt:alt', 'src:src'].map(p => { const [k, a] = p.split(':'); return ['en-' + k, el => el.getAttribute(a), (el, v) => el.setAttribute(a, v)] })]
 const swaps = PAIRS.flatMap(([k, get, set]) => $$(`[data-${k}]`).map(el => ({ el, set, zh: get(el), en: el.getAttribute('data-' + k) })))
 function setLang(l, save) {
   lang = l; document.documentElement.lang = l === 'en' ? 'en' : 'zh-Hant-TW'; document.documentElement.dataset.lang = l
   swaps.forEach(s => s.set(s.el, s[l])); [document.title] = META[l]; $('meta[name=description]').content = META[l][1]
   $$('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.set === l))
-  if (RELEASE.download) { $('[data-release=soon]').textContent = t('Cover Cooker 加十款 VST3，一個安裝檔裝好。', 'Cover Cooker and ten VST3 tools in one installer.'); $('[data-link=download]').textContent = t('下載安裝檔', 'Download installer') }
+  if (RELEASE.download) { $('[data-release=soon]').textContent = t('Cover Cooker 加十款 VST3，一個安裝檔就裝完。', 'Cover Cooker and ten VST3s, one installer.'); $('[data-link=download]').textContent = t('下載安裝檔', 'Download installer') }
   drawWall(); drawKit(); kitState(); pull(); deckState()
   if (save) try { localStorage.setItem('ss-lang', l) } catch { }
 }
