@@ -1,0 +1,107 @@
+{
+  "branding": {
+    "series": "ScissorSound",
+    "productId": "pitch",
+    "internal": "PitchTool",
+    "products": {
+      "pitch": "Pitch Rescuer",
+      "ess": "Snake Silencer",
+      "click": "Click Zapper",
+      "room": "Room Shaver",
+      "ride": "Volume Babysitter",
+      "glue": "Vocal Squeezer",
+      "eq": "Tone Barber",
+      "space": "Space Inflater",
+      "push": "Loudness Bouncer",
+      "daw": "Cover Cooker",
+      "noise": "Hiss Hunter",
+      "air": "Air Restorer",
+      "magnet": "Pitch Magnet"
+    }
+  },
+  "colors": {
+    "paper": "#F2EDE1",
+    "card": "#FFFAF0",
+    "ink": "#191815",
+    "muted": "#5E584D",
+    "red": "#C32B20",
+    "pressed": "#9E2018",
+    "yellow": "#FFD049",
+    "focus": "#1555AC",
+    "plot": "#1C2023",
+    "sharp": "#23282C",
+    "grid": "#394045",
+    "axis": "#C3C9C9",
+    "note": "#92D8CC",
+    "line": "#FFFAF0",
+    "original": "#AFB7BA",
+    "playhead": "#FF9677",
+    "focusDark": "#FFFFFF",
+    "disabled": "#E2DDD2",
+    "keys": "#2D3438",
+    "blackKeys": "#171B1D",
+    "hover": "#FFE5AB"
+  },
+  "type": {
+    "ui": "Noto Sans TC",
+    "display": "Noto Serif TC",
+    "uiWeights": [
+      500,
+      700,
+      900
+    ],
+    "displayWeight": 900,
+    "size": {
+      "tick": 12,
+      "caption": 14,
+      "body": 16,
+      "action": 19,
+      "hero": 48
+    }
+  },
+  "credit": "蘇白",
+  "tools": {
+    "magnet": { "accent": "#B3202A", "track": "#A9DDF0", "action": "自動修音" },
+    "ess": {
+      "accent": "#195743",
+      "track": "#D9E976",
+      "action": "去齒音"
+    },
+    "ride": {
+      "accent": "#125561",
+      "track": "#FFDB96",
+      "action": "自動平衡音量"
+    },
+    "glue": {
+      "accent": "#A23E0B",
+      "track": "#FFCB58",
+      "action": "人聲壓縮"
+    },
+    "push": {
+      "accent": "#79203F",
+      "track": "#F4CC60",
+      "action": "真峰值限制"
+    },
+    "click": {
+      "accent": "#16478C",
+      "track": "#F7D737",
+      "action": "去口水音"
+    },
+    "room": {
+      "accent": "#913B38",
+      "track": "#F6B39E",
+      "action": "去房間回音",
+      "character": "刮鬍刀"
+    },
+    "eq": {
+      "accent": "#1F3F62",
+      "track": "#9CDCC8",
+      "action": "等化器"
+    },
+    "space": {
+      "accent": "#453B76",
+      "track": "#BADAF2",
+      "action": "殘響"
+    }
+  }
+}

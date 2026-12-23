@@ -1,0 +1,164 @@
+{
+  "branding": {
+    "series": "ScissorSound",
+    "productId": "pitch",
+    "internal": "PitchTool",
+    "products": {
+      "pitch": "Pitch Rescuer"
+    },
+    "character": "救生員把掉下去的音符撈回來"
+  },
+  "schema": 1,
+  "credit": "蘇白",
+  "colors": {
+    "paper": "#F2EDE1",
+    "card": "#FFFAF0",
+    "ink": "#191815",
+    "muted": "#5E584D",
+    "red": "#C32B20",
+    "pressed": "#9E2018",
+    "yellow": "#FFD049",
+    "focus": "#1555AC",
+    "plot": "#1C2023",
+    "sharp": "#23282C",
+    "grid": "#394045",
+    "axis": "#C3C9C9",
+    "note": "#92D8CC",
+    "line": "#FFFAF0",
+    "original": "#AFB7BA",
+    "playhead": "#FF9677",
+    "focusDark": "#FFFFFF",
+    "disabled": "#E2DDD2",
+    "keys": "#2D3438",
+    "blackKeys": "#171B1D",
+    "hover": "#FFE5AB"
+  },
+  "type": {
+    "ui": "Noto Sans TC",
+    "display": "Noto Serif TC",
+    "uiWeights": [
+      500,
+      700,
+      900
+    ],
+    "displayWeight": 900,
+    "size": {
+      "tick": 12,
+      "caption": 14,
+      "body": 16,
+      "action": 19,
+      "hero": 48
+    }
+  },
+  "layout": {
+    "unit": "logicalPx",
+    "reference": [
+      1280,
+      800
+    ],
+    "compact": [
+      1000,
+      640
+    ],
+    "minimum": [
+      480,
+      320
+    ],
+    "breakpoints": [
+      760,
+      1100
+    ],
+    "gutter": [
+      12,
+      20,
+      28
+    ],
+    "gap": [
+      8,
+      12,
+      16,
+      24
+    ],
+    "border": 2,
+    "corner": 3,
+    "header": [
+      60,
+      78,
+      94
+    ],
+    "tools": [
+      44,
+      52
+    ],
+    "transport": [
+      62,
+      76
+    ],
+    "footer": [
+      78,
+      90
+    ],
+    "axisWidth": [
+      46,
+      62
+    ],
+    "ruler": 32,
+    "overview": 44,
+    "focusWidth": 3,
+    "hardShadow": [
+      3,
+      3
+    ],
+    "plotMinHeight": 366,
+    "controlMinHeight": 32,
+    "noteHitMin": 24,
+    "compactHeightBelow": 730,
+    "stampWidth": [
+      60,
+      74
+    ]
+  },
+  "plotMetrics": {
+    "topMidi": 72,
+    "bottomMidi": 62,
+    "rows": 11,
+    "minRow": 27,
+    "noteMax": 32,
+    "curve": 2.5,
+    "halo": 6,
+    "dash": [
+      5,
+      5
+    ],
+    "playhead": 2
+  },
+  "interaction": {
+    "dragThreshold": 3,
+    "snapCents": 100,
+    "fineCents": 1,
+    "strength": 80,
+    "flatten": 0,
+    "history": 100
+  },
+  "motion": {
+    "pressMs": 70,
+    "switchMs": 100,
+    "fps": 60,
+    "progressHz": 10,
+    "reduceMotion": false,
+    "texture": true
+  },
+  "assets": {
+    "bold": "bold.ttf",
+    "editLarge": "editLarge.jpg",
+    "editSmall": "editSmall.jpg",
+    "fibres": "fibres.png",
+    "grain": "grain.png",
+    "heavy": "heavy.ttf",
+    "homeLarge": "homeLarge.jpg",
+    "homeSmall": "homeSmall.jpg",
+    "medium": "medium.ttf",
+    "scissors": "scissors.svg",
+    "song": "song.ttf"
+  }
+}

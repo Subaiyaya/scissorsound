@@ -1,0 +1,5 @@
+ZLEqualizer 1.4.2 (ba876721091e6288a4e6b21ab4e7de29f066a810)
+https://github.com/ZL-Audio/ZLEqualizer/tree/1.4.2/source/dsp/filter/iir_filter
+Copyright (C) 2026 - zsliu98. GNU AGPL version 3, see ../../LICENSE.
+coeff/ivantsov_svf_coeff.cpp and .hpp retained. svf/svf.hpp processSample<2>
+adapted to fixed channel storage, C++17 by 蘇白. No upstream artwork or submodules.

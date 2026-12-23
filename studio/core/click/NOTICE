@@ -1,0 +1,6 @@
+蘇白，AGPL-3.0-only。
+偵測與插值設計改寫自 Audacity 3.7.9 ClickRemovalBase.cpp（Craig DeForest）。
+https://github.com/audacity/audacity/blob/Audacity-3.7.9/libraries/lib-builtin-effects/ClickRemovalBase.cpp
+上游 GPL-2.0-or-later，採 GPLv3，與 AGPLv3 結合。上游演算法保留原授權。
+修改為串流差分能量、持續音保護、雙向預測插值及獨立低頻處理。
+比對腳本執行時從指定的本機上游原檔擷取未改動的 RemoveClicks。

@@ -1,0 +1,4 @@
+蘇白，AGPL-3.0-only。
+改寫自 NARA-WPE v0.0.11 online_wpe_step 與 OnlineWPE，採共用聲道預測、正規化更新與尾音遮罩。
+https://github.com/fgnt/nara_wpe/blob/v0.0.11/nara_wpe/wpe.py
+原始 MIT 授權全文見同目錄 LICENSE.nara-wpe。

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" width="360" height="360">
+<title>Pitch Magnet — 蘇白</title>
+<path fill="#191815" d="M17 165L43 96 90 51 144 37 180 15 255 31 305 63 326 127 347 151 342 277 274 314 236 290 172 334 79 320 26 262Z"/>
+<path fill="#a9ddf0" d="M11 156L37 89 82 46 141 30 173 9 249 23 299 56 320 120 341 145 335 268 265 306 230 281 166 326 72 312 18 253Z"/>
+<path fill="#fffaef" d="M22 120L121 50 98 89 260 25 236 50 317 94 282 231 198 269 130 290 27 225Z"/>
+<g transform="rotate(-9 180 180)" stroke="#191815" stroke-linejoin="round">
+<path fill="#191815" stroke-width="12" d="M58 263L54 157C54 2 320 7 317 162L311 267 222 268 223 160C222 109 145 103 144 162L148 263Z"/>
+<path fill="#ce302b" stroke-width="12" d="M46 251L43 146C44 -9 309 -4 306 151L300 256 211 257 212 149C211 98 134 92 133 151L137 252Z"/>
+<path fill="#96222a" stroke="none" d="M54 171L63 121 77 101 76 156 93 187 127 160 129 197 54 203ZM222 176L230 143 245 133 260 166 296 141 293 203 219 196Z"/>
+<path fill="#fffaef" stroke-width="10" d="M45 193L136 187 138 256 46 260ZM212 191L305 197 300 260 210 257Z"/>
+<path fill="#ffd049" stroke-width="7" d="M161 207L192 202 176 242 202 236 148 305 162 258 141 260Z"/>
+<path fill="none" stroke="#fffaef" stroke-width="9" d="M81 131Q94 67 164 61"/>
+<path fill="none" stroke-width="8" d="M63 226L118 221M231 225L281 229M258 206L255 248"/>
+</g>
+<path fill="#f5d392" fill-opacity=".88" d="M213 7L309 34 301 43 305 52 299 70 198 39 205 30 202 23Z"/>
+<path fill="#ffd049" stroke="#191815" stroke-width="5" d="M39 285L61 277 72 307 50 313ZM251 295L282 279 291 295 259 309ZM98 282L122 287 116 307 93 301Z"/>
+<path stroke="#191815" stroke-width="6" d="M10 83L39 99M24 55L53 84M324 198L355 206M320 219L346 236"/>
+</svg>

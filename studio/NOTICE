@@ -1,0 +1,33 @@
+CoverTools © 蘇白. AGPL-3.0-only.
+JUCE 8.0.4 © Raw Material Software Limited, AGPLv3 option.
+https://github.com/juce-framework/JUCE (including bundled third-party notices in modules)
+VST is a trademark of Steinberg Media Technologies GmbH.
+VST3 SDK © Steinberg Media Technologies GmbH, bundled with JUCE, GPLv3 option.
+push: K weighting and Hann-windowed true-peak interpolation adapted from
+libebur128 v1.2.6, Copyright (c) 2011 Jan Kokemüller, MIT.
+https://github.com/jiixyj/libebur128/tree/v1.2.6
+See core/push/COPYING.libebur128. Changes: C++17 static polyphase filters,
+8x interpolation, cascaded biquads and preallocated 3-second energy ring.
+No third-party audio or test recordings distributed.
+
+ScissorSound 剪紙圖示 © 蘇白，CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+ess「用紙夾夾住嘶嘶叫的蛇嘴」、ride「保母扶穩載著音符的搖籃」、
+glue「榨汁機把音符壓進果汁杯」、push「保全的白手套攔住衝高的音柱」。
+由各款設計原稿 hero.svg 更名為 badge.svg，顯示時縮放、旋轉，圖檔未改繪。
+
+ScissorSound © 2026 蘇白. Provided without warranty.
+See release/Credits.md and release/licenses for source links and terms.
+Click Zapper adapts Audacity (Craig DeForest, GPLv3 option, core/click/NOTICE).
+Room Shaver adapts NARA-WPE (MIT, core/room/NOTICE and LICENSE.nara-wpe).
+Tone Barber adapts ZLEqualizer (zsliu98, AGPLv3, core/eq/NOTICE).
+Space Inflater adapts CloudSeedCore (MIT, core/space/NOTICE and LICENSE.CloudSeed).
+Cover Cooker adapts Xirius (MIT, daw/licenses/Xirius-MIT.txt). See daw/NOTICE
+and daw/licenses for Rust dependencies, including unmodified MPL-2.0 components.
+This software is based in part on the work of the Independent JPEG Group.
+ScissorSound © 蘇白，CC BY 4.0，https://creativecommons.org/licenses/by/4.0/
+電蚊拍、刮鬍刀、理髮剪、打氣筒由 hero.svg 更名為 badge.svg，等比縮放。
+「用炒鍋拌勻人聲和伴奏」由 hero.svg 原生重排、點陣化。首頁救生圈取自
+Pitch Rescuer 的 rescue-small.svg，更名 rescue.svg，僅縮放顯示。
+Pitch Magnet © 蘇白 (AGPL-3.0-only), see core/magnet/NOTICE.
+Pitch Magnet paper magnet illustration © 蘇白, CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).

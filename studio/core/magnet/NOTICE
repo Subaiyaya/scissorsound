@@ -1,0 +1,6 @@
+Pitch Magnet © 蘇白 — AGPL-3.0-only
+自行實作正規化相關音高追蹤、音階量化與雙聲部同步顆粒合成。
+演算法概念參考文獻，未引入文獻作者的程式碼。
+- de Cheveigné & Kawahara (2002), YIN, a fundamental frequency estimator for speech and music.
+- McLeod & Wyvill (2005), A smarter way to find pitch.
+- Moulines & Charpentier (1990), Pitch-synchronous waveform processing techniques for text-to-speech synthesis using diphones.

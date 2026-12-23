@@ -1,0 +1,9 @@
+Copyright 2026 蘇白
+部分程式改自 OpenTune
+OpenTune 1.7.7 contributors / YuFeng926, AGPLv3. Pitch utilities adapted for a fixed 440 Hz tuning and standalone DSP. See LICENSE and UPSTREAM.md.
+JUCE © Raw Material Software Limited, AGPLv3.
+WORLD © 2010 M. Morise. VST3 SDK © Steinberg Media Technologies GmbH.
+Artwork by 蘇白, CC BY 4.0. Adapted layout and scaling. https://creativecommons.org/licenses/by/4.0/
+WORLD FFT implementation by Ooura, wrappers by M. Morise.
+See LICENSES for terms and additional acknowledgements.
+This software is provided without warranty.

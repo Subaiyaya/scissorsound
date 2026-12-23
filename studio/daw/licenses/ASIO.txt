@@ -1,0 +1,11 @@
+Cover Cooker 音訊裝置授權說明　2026-12-20
+
+ASIO is a trademark of Steinberg Media Technologies GmbH.
+本版 daw/src/asio.rs 自行以 Rust 宣告 Windows x64 公開 IASIO 二進位介面，以獨立程序載入本機已安裝的驅動。此主機程式隨 Cover Cooker 適用 AGPL-3.0-only。本版沒有連結、內附或要求下載 Steinberg SDK，也沒有隨附音訊介面驅動。建置時在 daw 目錄以 Windows MSVC、Rust 及 Cargo 執行 cargo build --locked --release 即可。使用者需另向音訊介面廠商取得驅動。
+
+若日後改為納入 Steinberg ASIO SDK，採用明示可選 GPL 第 3 版的開源版本，並逐檔檢查例外。請從 https://www.steinberg.net/developers/ 取得 SDK。不得假設早期版本、其他內嵌授權或專有合約有相同的散布條件。沒有選用專有授權。
+
+GPLv3 第 13 條允許與 AGPLv3 作品連結或組合並散布。各自涵蓋的部分仍受原授權規範，AGPLv3 第 13 條關於網路互動的要求適用於組合成果。若納入 GPLv3 程式碼，應保留適用的著作權、授權全文及相應原始碼。本說明不授予商標、標誌或第三方驅動的散布權。
+https://www.gnu.org/licenses/gpl-3.0.html#section13
+https://www.gnu.org/licenses/agpl-3.0.html#section13
+https://github.com/audiosdk/asio/blob/main/LICENSE.txt

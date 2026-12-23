@@ -1,0 +1,15 @@
+{
+  "tag": "按上方「放入伴奏」使用這一軌，或拖入音檔新增軌道。",
+  "roles": {
+    "ess": "De-ess",
+    "ride": "Vocal Rider",
+    "glue": "Comp",
+    "push": "Limiter",
+    "eq": "EQ",
+    "space": "Reverb",
+    "magnet": "Live Pitch",
+    "click": "De-click",
+    "room": "De-reverb",
+    "pitch": "Pitch"
+  }
+}
