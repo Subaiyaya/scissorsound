@@ -1,6 +1,6 @@
 # ScissorSound
 
-我平常在混翻唱。外掛很貴，現在還要訂閱，打開又是一整排看不懂的旋鈕。後來受不了，就自己做了一套。
+學混音要花的時間跟錢，對大多數人來說真的太多了。所以我想開源一個專案，讓大家可以簡單混一下自己的人聲，邊用邊學一點基礎。哪天想要更進階的效果，再花錢找專業混音師就好。
 
 壓齒音的是一條蛇，壓縮是一台榨汁機。畫成這樣是因為我比較記得住。總共 13 款，免費，開源。
 
@@ -12,7 +12,7 @@
 
 ## English
 
-I mix covers. Plug-ins are expensive, now they want a subscription too, and then you open one and it's a wall of knobs. I got fed up and made my own.
+Learning to mix takes more time and money than most people can spare. So I wanted to open-source something that lets anyone do a simple vocal mix and pick up the basics along the way. If you want something fancier later on, you can always pay a professional mixing engineer.
 
 The de-esser is a snake. The compressor is a juice press. I drew them that way because I remember pictures better than knob names. There are 13 tools, all free and open source.
 
