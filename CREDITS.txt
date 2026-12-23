@@ -1,0 +1,26 @@
+ScissorSound 官網素材與授權 / Site credits
+==========================================
+網站與剪紙插圖 © 2026 蘇白（Subaiyaya）
+剪紙主角、膠帶、樂譜、紙紋、撕紙與半色調拼貼素材：CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+本站做過的修改：縮放、旋轉、裁切、轉檔與加上投影。
+
+Illustrations © Subaiyaya, CC BY 4.0. Resized, rotated, cropped and converted for this site.
+
+紙雲與星星 / Paper clouds and star
+  AirRestore, MIT License, Copyright (c) 2026 AirRestore contributors
+  https://github.com/Subaiyaya/AirRestore
+
+試聽音檔與頻譜 / Audio demo and spectrum image
+  AirRestore contributors, CC BY 4.0. 程式合成，沒有取樣或錄音。
+  本站轉為 320 kbps MP3，並把頻譜畫成網點圖。
+  Synthesized from code. Converted to 320 kbps MP3 and drawn as halftone dots here.
+
+字型 / Fonts (SIL Open Font License 1.1, subset for this site)
+  Noto Sans TC, Noto Serif TC   assets/fonts/OFL-NotoSansTC.txt, OFL-NotoSerifTC.txt
+  Anton                         assets/fonts/OFL-Anton.txt
+  SS Hand                       assets/fonts/OFL-hand.txt
+    由辰宇落雁體 2.0 Thin 取出本站用字並改名。原作：Wang, Li-Yu 與 Liu, Wei-Chen。
+    Renamed subset of ChenYuluoyan 2.0 Thin by Wang, Li-Yu and Liu, Wei-Chen.
+
+VST is a trademark of Steinberg Media Technologies GmbH.

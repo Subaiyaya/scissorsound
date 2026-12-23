@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ScissorSound｜不會混音，也能有好聲音</title>
+<meta name="description" content="13 款免費開源的人聲工具，從錄音、修音到混音。每個工具都是一張看得懂的拼貼畫。蘇白製作。">
+<meta name="author" content="蘇白（Subaiyaya）">
+<meta name="theme-color" content="#FFD045">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ScissorSound｜Cut. Paste. Sing.">
+<meta property="og:description" content="Free, open-source vocal tools for people who sing at home. 給在家唱歌的人，免費開源的人聲工具。">
+<meta property="og:url" content="https://subaiyaya.github.io/scissorsound/">
+<meta property="og:image" content="https://subaiyaya.github.io/scissorsound/assets/og.jpg">
+<link rel="canonical" href="https://subaiyaya.github.io/scissorsound/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/art/favicon.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main" data-en="Skip to content">跳到主要內容</a>
+
+<header class="bar">
+  <a class="logo" href="#top" aria-label="ScissorSound"><b>Scissor</b><b>Sound</b></a>
+  <nav aria-label="主選單" data-en-label="Main">
+    <a href="#play" data-en="Play">玩玩看</a>
+    <a href="#cooker">Cover Cooker</a>
+    <a href="#magnet">Pitch Magnet</a>
+    <a href="#wall" data-en="All 13 tools">13 款工具</a>
+    <a href="#promise" data-en="Open source">開源承諾</a>
+  </nav>
+  <div class="lang" role="group" aria-label="語言 / Language">
+    <button type="button" data-set="zh" lang="zh-Hant-TW" aria-pressed="true">中文</button><button type="button" data-set="en" lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main id="main">
+<section class="hero" id="top">
+  <img class="h-rays" src="assets/art/rays_corner.webp" alt="" width="900" height="480">
+  <img class="h-news" src="assets/art/news_rip.webp" alt="" width="1300" height="700">
+  <div class="h-text">
+    <p class="issue" data-en="Issue 01 / out 2027.01.13 / FREE"><span>創刊號</span> 2027.01.13 預定出刊・免費索取</p>
+    <h1 class="only-zh"><span class="slab">不會混音，</span><span class="line2"><span class="slip">也能有</span><i class="cut c1">好</i><i class="cut c2">聲</i><i class="cut c3">音</i></span></h1>
+    <h1 class="only-en" lang="en"><span class="slab">Can’t mix?</span><span class="line2"><span class="slip">Sing</span><i class="cut c1">any</i><i class="cut c2">w</i><i class="cut c3">ay</i></span></h1>
+    <p class="lead" data-en="13 free, open-source vocal tools. A snake hushes harsh S sounds, a razor shaves off room echo, a juice press evens out loud words. Stick one on and you get it.">13 款免費開源的人聲工具。蛇管刺耳的ㄙ聲，刮鬍刀刮掉回音，榨汁機壓住爆衝的字。貼上去，你就懂了。</p>
+    <div class="cta">
+      <a class="btn red" href="#get" data-en="Download">立即下載</a>
+      <a class="btn ink" href="https://github.com/Subaiyaya" data-link="github" rel="noopener">GitHub</a>
+      <a class="btn paper-btn" href="#listen" data-en="Hear before / after">試聽前後對比</a>
+    </div>
+  </div>
+  <div class="h-art" role="img" aria-label="大嘴巴唱歌，貼滿蛇、榨汁機、刮鬍刀、磁鐵和炒鍋的剪紙拼貼" data-en-label="A singing mouth collaged with a snake, a juice press, a razor, a magnet and a cooking pot">
+    <img class="a-vinyl" src="assets/art/vinyl.webp" alt="" width="660" height="660">
+    <img class="a-score" src="assets/art/score.svg" alt="" width="440" height="134">
+    <img class="a-mouth" src="assets/art/mouth.webp" alt="" width="520" height="446">
+    <img class="a-stk a-pot" src="assets/art/daw.svg" alt="" width="360" height="360">
+    <img class="a-stk a-mag" src="assets/art/magnet.svg" alt="" width="360" height="360">
+    <img class="a-stk a-juice" src="assets/art/glue.svg" alt="" width="360" height="360">
+    <img class="a-stk a-razor" src="assets/art/room.svg" alt="" width="360" height="360">
+    <img class="a-stk a-snake" src="assets/art/ess.svg" alt="" width="360" height="360">
+    <span class="hand a-note" data-en="this one hisses<br>less than you do">這條蛇<br>專治刺耳齒音</span>
+  </div>
+</section>
+
+<section class="ideas tear" id="ideas">
+  <h2 class="sr" data-en="Four ideas behind ScissorSound">四大核心理念</h2>
+  <ul>
+    <li class="paper i1"><i class="tape"></i><img src="assets/art/cassette.webp" alt="" width="360" height="276" loading="lazy">
+      <h3 data-en="Good sound, no homework">無腦好聲</h3>
+      <p data-en="Pick a situation, press once. The whole vocal chain is set for you.">選一個情境，按一下，整條人聲效果就排好了。</p></li>
+    <li class="paper i2"><svg class="clip" viewBox="0 0 30 70" aria-hidden="true"><path d="M9 20v34a7 7 0 0 0 14 0V14a10 10 0 0 0-20 0v42"/></svg><img src="assets/art/eq.svg" alt="" width="360" height="360" loading="lazy">
+      <h3 data-en="Learn mixing by playing">邊玩邊學混音</h3>
+      <p data-en="Every funny name comes with the real studio term. Finish a song and you know both.">好笑的名字旁邊，都寫著錄音室的行話。玩完一首歌，兩種都會了。</p></li>
+    <li class="paper i3"><img class="pin" src="assets/art/pin.webp" alt="" width="110" height="150" loading="lazy"><img src="assets/art/ride.svg" alt="" width="360" height="360" loading="lazy">
+      <h3 data-en="Looks like what it does">介面直觀直覺</h3>
+      <p data-en="The picture is the manual. A cradle steadies volume. A pump adds space.">圖就是說明書。搖籃顧音量，打氣筒撐空間。</p></li>
+    <li class="paper i4"><i class="tape"></i><img src="assets/art/click.svg" alt="" width="360" height="360" loading="lazy">
+      <h3 data-en="Smooth to work with">操作流暢</h3>
+      <p data-en="Drag a knob and hear it change. Swap effects without stopping the song.">拖著旋鈕，聲音就跟著變。換效果也不用停下播放。</p></li>
+  </ul>
+</section>
+
+<section class="play tear" id="play">
+  <div class="wrap">
+    <div class="play-head">
+      <h2 data-en="This take is a mess.<br>Stick things on it.">這段錄音很慘，<br>把工具貼上去。</h2>
+      <p data-en="Tap the stickers and watch the waveform. It is a silent drawing, so go wild.">點貼紙，看波形怎麼變。這裡是無聲的示意圖，放心亂貼。</p>
+    </div>
+    <div class="board paper">
+      <i class="tape t1"></i><i class="tape t2"></i>
+      <div class="board-in">
+        <canvas id="wave" height="300" role="img" aria-label="人聲波形示意圖，紅色是問題，貼上工具後會消失" data-en-label="Illustrated vocal waveform. Red marks are problems that disappear as you add tools"></canvas>
+        <div id="stuck" aria-hidden="true"></div>
+      </div>
+      <p class="hand note" id="note" role="status"></p>
+    </div>
+    <div class="kit" id="kit" role="group" aria-label="貼上工具" data-en-label="Stick on tools"></div>
+    <div class="kit-act">
+      <button type="button" class="btn red" id="all"></button>
+      <span id="count"></span>
+    </div>
+  </div>
+</section>
+
+<section class="cooker tear" id="cooker">
+  <div class="wrap">
+    <div class="c-title">
+      <h2 class="mark"><span>COVER</span><span style="--k:#633B28">COOKER</span></h2>
+      <p class="big" data-en="A tiny studio that only cooks covers.">一口只煮翻唱的小鍋。</p>
+      <p data-en="Drop in a backing track, record, pick your best lines, press once for a full vocal mix, export. That's the whole app.">放伴奏、開錄、挑出唱最好的那幾句，按一下套好整條人聲效果，匯出。整個軟體就做這件事。</p>
+    </div>
+    <img class="c-pot" src="assets/art/daw.svg" alt="" width="360" height="360" loading="lazy">
+    <figure class="c-shot"><i class="tape t1"></i><i class="tape t2"></i>
+      <img src="assets/shots/cook-zh.webp" data-en-src="assets/shots/cook-en.webp" alt="Cover Cooker 實際畫面：伴奏軌、人聲軌與下方效果列" data-en-alt="Cover Cooker screenshot with backing track, vocal track and the effect row" width="1600" height="1000" loading="lazy">
+      <figcaption class="hand" data-en="real screenshot, no makeup">實機截圖，沒有化妝</figcaption></figure>
+    <ul class="slips">
+      <li data-en="<b>No MIDI, no maze.</b> Record, cut, mix, export."><b>沒有 MIDI，不會迷路。</b>錄、剪、混、匯出。</li>
+      <li data-en="<b>Pick the best takes.</b> Shift-drag a phrase and it drops into the final vocal."><b>挑這句。</b>錄好幾次，把最好的句子拼成一軌。</li>
+      <li data-en="<b>Bring your own VST3.</b> Your favourites work next to ours."><b>別家的 VST3 也能掛。</b>你的愛用款照樣放進來。</li>
+      <li data-en="<b>Room to grow.</b> Sidechain, bus, return and group are there when you want them."><b>長大也夠用。</b>側鏈、匯流排、回送、群組都在。</li>
+      <li data-en="<b>Four languages.</b> 中文, English, 日本語, 한국어."><b>四種語言。</b>中文、English、日本語、한국어。</li>
+      <li data-en="<b>WAV, FLAC, MP3.</b> In and out."><b>WAV、FLAC、MP3。</b>進得來，也出得去。</li>
+    </ul>
+  </div>
+</section>
+
+<section class="magnet tear" id="magnet">
+  <div class="wrap">
+    <figure class="m-shot"><i class="tape t1"></i>
+      <img src="assets/shots/magnet.webp" alt="Pitch Magnet 介面：左邊唱到 A3 偏高 35 音分，右邊吸回 A3" data-en-alt="Pitch Magnet interface showing a sung A3, 35 cents sharp, pulled back to A3" width="1140" height="840" loading="lazy"></figure>
+    <div class="m-text">
+      <h2 class="mark"><span>PITCH</span><span style="--k:#191815">MAGNET</span></h2>
+      <p class="big" data-en="Sing a little off. It pulls you back live.">唱歪一點點，<br>當場吸回來。</p>
+      <p data-en="Live pitch correction as a VST3. Choose the key, sing, and see what you sang and where it landed.">即時修音 VST3。選好調就能開唱，左邊看你唱到哪，右邊看它吸到哪。</p>
+      <p class="ms"><strong>10<small>ms</small></strong><span data-en="fixed plug-in latency, the same at every buffer size. Your audio interface and host add their own.">外掛固定延遲，緩衝區怎麼調都一樣。音效卡和軟體的延遲要另外加。</span></p>
+    </div>
+    <div class="pull paper">
+      <h3 data-en="Try the pull">拉拉看吸力</h3>
+      <svg id="pitch" viewBox="0 0 900 250" role="img" aria-label="音高線示意圖" data-en-label="Pitch line illustration"></svg>
+      <label for="force"><span data-en="Natural">自然</span><input id="force" type="range" min="0" max="100" value="55" aria-label="吸力" data-en-label="Pull strength"><span data-en="Robot">機器人</span></label>
+      <p class="hand" id="forceNote" role="status"></p>
+    </div>
+  </div>
+</section>
+
+<section class="listen tear" id="listen">
+  <img class="cl a" src="assets/art/cloud-c.webp" alt="" width="420" height="200" loading="lazy">
+  <img class="cl b" src="assets/art/cloud-b.webp" alt="" width="420" height="200" loading="lazy">
+  <div class="wrap">
+    <h2 data-en="Hear the missing sky">聽聽看少掉的那片天</h2>
+    <p class="sub" data-en="Streaming often cuts off the top of the sound. <b>Air Restorer</b> guesses it back. Press play, then switch on the beat.">串流音檔常把最高的聲音切掉，<b>Air Restorer</b> 會把它推估補回來。按播放，再同一拍切換前後。</p>
+    <div class="deck paper">
+      <div class="spec"><img src="assets/art/spec-before.webp" alt="處理前頻譜，15 kHz 以上是空的" data-en-alt="Spectrum before: empty above 15 kHz" width="960" height="440" loading="lazy"><img id="specAfter" src="assets/art/spec-after.webp" alt="" width="960" height="440" loading="lazy"><b class="k15"><span>15 kHz</span></b><i id="head"></i></div>
+      <div class="deck-ctl">
+        <button type="button" class="btn red" id="playBtn" aria-pressed="false"></button>
+        <div class="ab" role="group" aria-label="前後切換" data-en-label="Before or after"><button type="button" id="bBtn" aria-pressed="true" data-en="Before">處理前</button><button type="button" id="aBtn" aria-pressed="false" data-en="After">處理後</button></div>
+        <p id="playMsg" role="status"></p>
+      </div>
+      <p class="fine" data-en="8-second synthesized backing track by AirRestore contributors, CC BY 4.0, encoded as 320 kbps MP3 here. One example can't speak for every song. Vocal tool demos join on launch day.">8 秒自製合成伴奏，AirRestore contributors，CC BY 4.0，此處轉為 320 kbps MP3。單一範例不能代表每首歌。人聲工具的試聽會在首發時補上。</p>
+    </div>
+  </div>
+</section>
+
+<section class="wall tear" id="wall">
+  <div class="wrap">
+    <h2 data-en="The whole cast">全員到齊</h2>
+    <div class="tabs" id="tabs" role="group" aria-label="依用途篩選" data-en-label="Filter by use"></div>
+    <p class="sr" id="found" role="status"></p>
+    <ul class="cards" id="cards"></ul>
+  </div>
+</section>
+
+<section class="promise tear" id="promise">
+  <img class="p-mega" src="assets/art/megaphone-hero.webp" alt="" width="760" height="1295" loading="lazy">
+  <div class="wrap">
+    <div class="oath">
+      <h2 data-en="Free. Open. Yours.">免費，公開，<br>拿去用。</h2>
+      <ul>
+        <li data-en="No subscription">沒有訂閱</li>
+        <li data-en="No account">不用帳號</li>
+        <li data-en="Works offline">離線可用</li>
+        <li data-en="All source code public">程式碼全部公開</li>
+      </ul>
+      <p data-en="The series ships under AGPLv3: use it, change it, pass it on, and keep your changes open too. Air Restorer stays MIT. Illustrations are CC BY 4.0.">整個系列採 AGPLv3：可以用、可以改、可以散布，改過的版本也要公開。Air Restorer 維持 MIT，插圖採 CC BY 4.0。</p>
+    </div>
+    <blockquote class="letter paper"><i class="tape"></i>
+      <p data-en="I mix cover songs. Open a typical plug-in and you meet a wall of jargon, which is a rough place to start.">我平常混翻唱。傳統外掛一打開就是滿滿術語，新手很難下手。</p>
+      <p data-en="So I cut every tool into a picture you can read. Taming S sounds is a snake. Compression is a juice press.">所以我把每個工具都剪成一張看得懂的圖。壓齒音是一條蛇，壓縮是一台榨汁機。</p>
+      <p data-en="Spend your energy on singing. Take these, change them, teach someone with them.">力氣留給唱歌就好。這些工具拿去用、拿去改、拿去教人。</p>
+      <footer class="hand" data-en="Subaiyaya 蘇白">蘇白 Subaiyaya</footer>
+    </blockquote>
+    <ol class="road">
+      <li class="paper"><span class="when" data-en="Now">現在</span><h3 data-en="On the cutting table">剪刀正在動</h3><p data-en="Air Restorer is already out. Cover Cooker, both pitch tools and eight effects are in final testing on Windows x64.">Air Restorer 已經公開。Cover Cooker、兩款修音和八款效果器，正在 Windows x64 做最後測試。</p></li>
+      <li class="paper"><span class="when">2027.01.13</span><h3 data-en="Planned launch">預定首發</h3><p data-en="One repository, one installer, full source code and vocal before / after demos.">一個倉庫、一個安裝檔、完整原始碼，還有人聲前後試聽。</p></li>
+      <li class="paper"><span class="when" data-en="Next">接著</span><h3 data-en="Bigger table">把桌子加大</h3><p data-en="Hiss Hunter joins. macOS test builds of the VST3 effects, then Linux VST3 with community maintainers.">Hiss Hunter 加入。效果器先出 macOS 測試版，再和社群維護者一起做 Linux VST3。</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="get tear" id="get">
+  <div class="wrap">
+    <h2 data-en="Grab your scissors">拿剪刀來領</h2>
+    <div class="coupons">
+      <div class="coupon c-main"><img src="assets/art/daw.svg" alt="" width="360" height="360" loading="lazy">
+        <div><h3 data-en="ScissorSound for Windows">ScissorSound Windows 版</h3>
+        <p data-release="soon" data-en="Cover Cooker and ten VST3 tools. Planned for 2027.01.13. Follow on GitHub to catch it.">Cover Cooker 加十款 VST3。預定 2027.01.13 開放，先到 GitHub 追蹤就不會漏掉。</p>
+        <a class="btn red" data-link="download" href="https://github.com/Subaiyaya" rel="noopener" data-en="Follow on GitHub">到 GitHub 追蹤</a></div></div>
+      <div class="coupon c-air"><img src="assets/art/cloud-a.webp" alt="" width="420" height="200" loading="lazy">
+        <div><h3>Air Restorer</h3>
+        <p data-en="Ready today. Windows x64, CPU or NVIDIA GPU.">今天就能用。Windows x64，CPU 或 NVIDIA 顯示卡版。</p>
+        <a class="btn ink" href="https://github.com/Subaiyaya/AirRestore/releases/latest" rel="noopener" data-en="Download now">現在下載</a></div></div>
+    </div>
+    <h3 class="known" data-en="Good to know first">先跟你說清楚</h3>
+    <ul class="limits">
+      <li data-en="Windows x64 only for now.">目前只有 Windows x64。</li>
+      <li data-en="Builds are not code-signed yet, so Windows may show a warning.">還沒做程式碼簽章，Windows 可能跳出提醒。</li>
+      <li data-en="The plug-in screens are in Traditional Chinese today. English, Japanese and Korean are in progress.">外掛介面目前是繁體中文，英、日、韓文正在製作。</li>
+      <li data-en="Live streaming in OBS needs a version with VST3 support, 33.1 or later.">OBS 直播要用支援 VST3 的版本，33.1 起。</li>
+      <li data-en="It's a new project. Expect rough edges, and please report them.">這是新專案，遇到毛邊請回報。</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <p class="logo"><b>Scissor</b><b>Sound</b></p>
+  <p data-en="Cut. Paste. Sing.">剪一剪，貼一貼，開唱。</p>
+  <p class="fl">© 2026 <a href="https://github.com/Subaiyaya" rel="noopener">蘇白（Subaiyaya）</a>　<a href="CREDITS.txt" data-en="Credits and licences">素材與字型授權</a></p>
+  <p class="fine" data-en="This page has no tracking and never plays sound on its own. VST is a trademark of Steinberg Media Technologies GmbH.">本頁不追蹤，也不會自己發出聲音。VST 是 Steinberg Media Technologies GmbH 的商標。</p>
+</footer>
+<noscript><p class="nojs">請開啟 JavaScript 才能看到工具牆與切換語言。Please enable JavaScript for the tool wall and language switch.</p></noscript>
+<script src="app.js"></script>
+</body>
+</html>
