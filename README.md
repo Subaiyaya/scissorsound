@@ -42,21 +42,21 @@
 
 ## 工具總覽
 
-| | 名字 | 一般叫什麼 | 什麼時候用 |
-|:-:|---|---|---|
-| <img src="assets/art/daw.svg" width="64" alt=""> | [**Cover Cooker**](studio/daw) | DAW | 放伴奏、錄人聲、剪一剪、混完匯出。錄翻唱夠用了。 |
-| <img src="assets/art/magnet.svg" width="64" alt=""> | [**Pitch Magnet**](studio/plugins/magnet) | Live Pitch | 邊唱邊修，走音會被吸回調上。 |
-| <img src="assets/art/pitch.svg" width="64" alt=""> | [**Pitch Rescuer**](rescuer) | Pitch | 錄完才發現有幾個字走音，一個一個拉回來。 |
-| <img src="assets/art/ess.svg" width="64" alt=""> | [**Snake Silencer**](studio/plugins/ess) | De-ess | ㄙ、ㄘ太刺耳，把蛇嘴夾起來就沒那麼嘶了。 |
-| <img src="assets/art/click.svg" width="64" alt=""> | [**Click Zapper**](studio/plugins/click) | De-click | 嘴巴的啪搭聲都錄進去了。電它。 |
-| <img src="assets/art/room.svg" width="64" alt=""> | [**Room Shaver**](studio/plugins/room) | De-reverb | 房間空空的，錄起來有回音。刮短一點。 |
-| <img src="assets/art/ride.svg" width="64" alt=""> | [**Volume Babysitter**](studio/plugins/ride) | Vocal Rider | 有幾句太小聲，有幾句太大聲，它幫你推音量。 |
-| <img src="assets/art/glue.svg" width="64" alt=""> | [**Vocal Squeezer**](studio/plugins/glue) | Comp | 有些字突然衝出來，把它榨回去。 |
-| <img src="assets/art/eq.svg" width="64" alt=""> | [**Tone Barber**](studio/plugins/eq) | EQ | 聲音悶悶的、太尖，或鼻音很重，就修掉一點。 |
-| <img src="assets/art/space.svg" width="64" alt=""> | [**Space Inflater**](studio/plugins/space) | Reverb | 人聲太乾，加一點空間。開大就變教堂。 |
-| <img src="assets/art/push.svg" width="64" alt=""> | [**Loudness Bouncer**](studio/plugins/push) | Limiter | 放在最後面，擋住太大聲的地方，不然會爆音。 |
-| <img src="assets/art/cloud-a.webp" width="64" alt=""> | [**Air Restorer**](https://github.com/Subaiyaya/AirRestore) | Hi-Freq Restore | 伴奏悶悶的，因為高音被切掉了。用這個補。（[另外下載](https://github.com/Subaiyaya/AirRestore/releases/latest)） |
-| <img src="assets/art/noise.svg" width="64" alt=""> | **Hiss Hunter** | Denoise | 冷氣聲、電腦風扇、底噪，拿網子撈一撈。（還沒做完，這包沒有） |
+| 名字 | 一般叫什麼 | 什麼時候用 |
+|:-:|---|---|
+| <img src="assets/art/daw.svg" width="64" alt=""><br>[**Cover Cooker**](studio/daw) | DAW | 放伴奏、錄人聲、剪一剪、混完匯出。錄翻唱夠用了。 |
+| <img src="assets/art/magnet.svg" width="64" alt=""><br>[**Pitch Magnet**](studio/plugins/magnet) | Live Pitch | 邊唱邊修，走音會被吸回調上。 |
+| <img src="assets/art/pitch.svg" width="64" alt=""><br>[**Pitch Rescuer**](rescuer) | Pitch | 錄完才發現有幾個字走音，一個一個拉回來。 |
+| <img src="assets/art/ess.svg" width="64" alt=""><br>[**Snake Silencer**](studio/plugins/ess) | De-ess | ㄙ、ㄘ太刺耳，把蛇嘴夾起來就沒那麼嘶了。 |
+| <img src="assets/art/click.svg" width="64" alt=""><br>[**Click Zapper**](studio/plugins/click) | De-click | 嘴巴的啪搭聲都錄進去了。電它。 |
+| <img src="assets/art/room.svg" width="64" alt=""><br>[**Room Shaver**](studio/plugins/room) | De-reverb | 房間空空的，錄起來有回音。刮短一點。 |
+| <img src="assets/art/ride.svg" width="64" alt=""><br>[**Volume Babysitter**](studio/plugins/ride) | Vocal Rider | 有幾句太小聲，有幾句太大聲，它幫你推音量。 |
+| <img src="assets/art/glue.svg" width="64" alt=""><br>[**Vocal Squeezer**](studio/plugins/glue) | Comp | 有些字突然衝出來，把它榨回去。 |
+| <img src="assets/art/eq.svg" width="64" alt=""><br>[**Tone Barber**](studio/plugins/eq) | EQ | 聲音悶悶的、太尖，或鼻音很重，就修掉一點。 |
+| <img src="assets/art/space.svg" width="64" alt=""><br>[**Space Inflater**](studio/plugins/space) | Reverb | 人聲太乾，加一點空間。開大就變教堂。 |
+| <img src="assets/art/push.svg" width="64" alt=""><br>[**Loudness Bouncer**](studio/plugins/push) | Limiter | 放在最後面，擋住太大聲的地方，不然會爆音。 |
+| <img src="assets/art/cloud-a.webp" width="64" alt=""><br>[**Air Restorer**](https://github.com/Subaiyaya/AirRestore) | Hi-Freq Restore | 伴奏悶悶的，因為高音被切掉了。用這個補。（[另外下載](https://github.com/Subaiyaya/AirRestore/releases/latest)） |
+| <img src="assets/art/noise.svg" width="64" alt=""><br>**Hiss Hunter** | Denoise | 冷氣聲、電腦風扇、底噪，拿網子撈一撈。（還沒做完，這包沒有） |
 
 前 11 款都在同一包裡。每一款怎麼調、有什麼限制，寫在[效果器手冊](studio/release/Guide.md)和 [Pitch Rescuer 手冊](rescuer/release/Guide.md)。
 

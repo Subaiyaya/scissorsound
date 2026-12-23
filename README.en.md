@@ -42,21 +42,21 @@ Updating, removing and backups are covered in the [install notes](README-INSTALL
 
 ## The tools
 
-| | Name | Normally called | When you need it |
-|:-:|---|---|---|
-| <img src="assets/art/daw.svg" width="64" alt=""> | [**Cover Cooker**](studio/daw) | DAW | Add a backing track, record, cut, mix, export. Enough for a cover. |
-| <img src="assets/art/magnet.svg" width="64" alt=""> | [**Pitch Magnet**](studio/plugins/magnet) | Live Pitch | Fixes your pitch while you sing. |
-| <img src="assets/art/pitch.svg" width="64" alt=""> | [**Pitch Rescuer**](rescuer) | Pitch | A few notes are off in the recording? Drag them back one by one. |
-| <img src="assets/art/ess.svg" width="64" alt=""> | [**Snake Silencer**](studio/plugins/ess) | De-ess | S sounds that stab your ears. Clip the snake's mouth. |
-| <img src="assets/art/click.svg" width="64" alt=""> | [**Click Zapper**](studio/plugins/click) | De-click | Mouth clicks all over the take. Zap them. |
-| <img src="assets/art/room.svg" width="64" alt=""> | [**Room Shaver**](studio/plugins/room) | De-reverb | Echoey room. Shaves the echo down a bit. |
-| <img src="assets/art/ride.svg" width="64" alt=""> | [**Volume Babysitter**](studio/plugins/ride) | Vocal Rider | Some lines too quiet, some too loud. It rides the volume for you. |
-| <img src="assets/art/glue.svg" width="64" alt=""> | [**Vocal Squeezer**](studio/plugins/glue) | Comp | A word jumped out way too loud. Squeeze it back in. |
-| <img src="assets/art/eq.svg" width="64" alt=""> | [**Tone Barber**](studio/plugins/eq) | EQ | Muddy, too sharp, kind of nasal. Trim a bit off. |
-| <img src="assets/art/space.svg" width="64" alt=""> | [**Space Inflater**](studio/plugins/space) | Reverb | Dry vocals. Add some space, or crank it into a cathedral. |
-| <img src="assets/art/push.svg" width="64" alt=""> | [**Loudness Bouncer**](studio/plugins/push) | Limiter | Goes last. Holds back the loud peaks so it doesn't clip. |
-| <img src="assets/art/cloud-a.webp" width="64" alt=""> | [**Air Restorer**](https://github.com/Subaiyaya/AirRestore) | Hi-Freq Restore | For backing tracks that sound dull because the highs got cut. ([separate download](https://github.com/Subaiyaya/AirRestore/releases/latest)) |
-| <img src="assets/art/noise.svg" width="64" alt=""> | **Hiss Hunter** | Denoise | AC, computer fans, background hiss. Scoop it out. (not finished, not in this ZIP) |
+| Name | Normally called | When you need it |
+|:-:|---|---|
+| <img src="assets/art/daw.svg" width="64" alt=""><br>[**Cover Cooker**](studio/daw) | DAW | Add a backing track, record, cut, mix, export. Enough for a cover. |
+| <img src="assets/art/magnet.svg" width="64" alt=""><br>[**Pitch Magnet**](studio/plugins/magnet) | Live Pitch | Fixes your pitch while you sing. |
+| <img src="assets/art/pitch.svg" width="64" alt=""><br>[**Pitch Rescuer**](rescuer) | Pitch | A few notes are off in the recording? Drag them back one by one. |
+| <img src="assets/art/ess.svg" width="64" alt=""><br>[**Snake Silencer**](studio/plugins/ess) | De-ess | S sounds that stab your ears. Clip the snake's mouth. |
+| <img src="assets/art/click.svg" width="64" alt=""><br>[**Click Zapper**](studio/plugins/click) | De-click | Mouth clicks all over the take. Zap them. |
+| <img src="assets/art/room.svg" width="64" alt=""><br>[**Room Shaver**](studio/plugins/room) | De-reverb | Echoey room. Shaves the echo down a bit. |
+| <img src="assets/art/ride.svg" width="64" alt=""><br>[**Volume Babysitter**](studio/plugins/ride) | Vocal Rider | Some lines too quiet, some too loud. It rides the volume for you. |
+| <img src="assets/art/glue.svg" width="64" alt=""><br>[**Vocal Squeezer**](studio/plugins/glue) | Comp | A word jumped out way too loud. Squeeze it back in. |
+| <img src="assets/art/eq.svg" width="64" alt=""><br>[**Tone Barber**](studio/plugins/eq) | EQ | Muddy, too sharp, kind of nasal. Trim a bit off. |
+| <img src="assets/art/space.svg" width="64" alt=""><br>[**Space Inflater**](studio/plugins/space) | Reverb | Dry vocals. Add some space, or crank it into a cathedral. |
+| <img src="assets/art/push.svg" width="64" alt=""><br>[**Loudness Bouncer**](studio/plugins/push) | Limiter | Goes last. Holds back the loud peaks so it doesn't clip. |
+| <img src="assets/art/cloud-a.webp" width="64" alt=""><br>[**Air Restorer**](https://github.com/Subaiyaya/AirRestore) | Hi-Freq Restore | For backing tracks that sound dull because the highs got cut. ([separate download](https://github.com/Subaiyaya/AirRestore/releases/latest)) |
+| <img src="assets/art/noise.svg" width="64" alt=""><br>**Hiss Hunter** | Denoise | AC, computer fans, background hiss. Scoop it out. (not finished, not in this ZIP) |
 
 The first 11 come in one ZIP. Settings and limits for each one are in the [effects guide](studio/release/Guide.md) and the [Pitch Rescuer guide](rescuer/release/Guide.md).
 
