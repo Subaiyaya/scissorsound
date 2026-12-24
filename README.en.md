@@ -28,6 +28,12 @@ The de-esser is a snake. The compressor is a juice press. I drew them that way b
 
 Subaiyaya (蘇白)
 
+## Try it in your browser first
+
+Don't feel like downloading anything? The [web version](https://subaiyaya.github.io/scissorsound/try/?lang=en) just opens. Drop in a bit of your own singing or use the demo, pick a preset, then flip between before and after.
+
+It runs the same core code as five of the plug-ins: Volume Babysitter, Tone Barber, Snake Silencer, Vocal Squeezer and Loudness Bouncer. Your audio stays in your browser and is never uploaded. Source and build steps are in [studio/web](studio/web).
+
 ## Up and running in 30 seconds
 
 1. Grab `ScissorSound-v1.0.0-Windows-x64.zip` from the [release page](https://github.com/Subaiyaya/scissorsound/releases/tag/v1.0.0) and extract the whole thing.

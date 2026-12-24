@@ -1,0 +1,34 @@
+{
+  "push": {
+    "預設": {},
+    "加強": {"set": {"drive": 14, "release": 50}, "mid": {"drive": 6, "ceiling": -3}}
+  },
+  "eq": {
+    "常用": {"set": {"on1": 1, "type1": 3, "freq1": 100, "q1": 0.7, "on3": 1, "freq3": 320, "gain3": -4, "on6": 1, "freq6": 3200, "gain6": 3, "range6": -8, "threshold6": -40, "on8": 1, "type8": 2, "freq8": 9000, "gain8": 4}},
+    "加強": {"set": {"on1": 1, "type1": 3, "freq1": 140, "on2": 1, "type2": 1, "gain2": 9, "on3": 1, "gain3": -12, "q3": 6, "on4": 1, "range4": 12, "threshold4": -50, "on5": 1, "gain5": 8, "on6": 1, "range6": -18, "threshold6": -60, "on7": 1, "type7": 2, "gain7": -9, "on8": 1, "type8": 4, "freq8": 12000}, "mid": {"freq3": 900, "gain5": -8, "type2": 0}}
+  },
+  "glue": {
+    "預設": {},
+    "加強": {"set": {"amount": 100, "ratio": 8, "attack": 1, "release": 60}, "mid": {"amount": 30, "mix": 50}}
+  },
+  "ess": {
+    "預設": {},
+    "加強": {"set": {"amount": 18, "sense": 90, "bias": 30}, "mid": {"amount": 6, "release": 120}}
+  },
+  "ride": {
+    "預設": {},
+    "加強": {"set": {"target": -14, "range": 15, "speed": 80}, "mid": {"target": -24, "voice": 55}}
+  },
+  "click": {
+    "預設": {},
+    "加強": {"set": {"sensitivity": 90, "plosive": 100}, "mid": {"repair": 40}}
+  },
+  "room": {
+    "預設": {},
+    "加強": {"set": {"amount": 100, "protect": 20}, "mid": {"amount": 40}}
+  },
+  "space": {
+    "預設": {},
+    "加強": {"set": {"size": 90, "decay": 6, "distance": 70}, "mid": {"size": 30, "predelay": 90}}
+  }
+}

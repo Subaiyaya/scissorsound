@@ -1,0 +1,9 @@
+{
+  "說明": "量測前就寫死的標準，只准收緊，不准為了過關放寬。",
+  "依據": "沿用 core/eq/compare.cpp 對原版 EQ 的 1e-6。約 -120 dBFS，遠低於 16 位元音檔的最小刻度 3.05e-5。",
+  "max_abs": 1e-6,
+  "max_rms_dbfs": -140,
+  "latency_diff": 0,
+  "nonfinite": 0,
+  "min_effect": 1e-3
+}

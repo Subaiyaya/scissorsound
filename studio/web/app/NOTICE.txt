@@ -1,0 +1,34 @@
+ScissorSound 網頁試用版 / web try-it
+© 2026 蘇白（Subaiyaya）. AGPL-3.0-only. 無擔保 / No warranty.
+原始碼 / Source: https://github.com/Subaiyaya/scissorsound
+
+剪紙插圖與紙紋 / Illustrations and paper textures
+  © 蘇白, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  縮放、旋轉、裁切、加上投影。Resized, rotated, cropped, shadows added.
+
+示範歌聲 / Demo voice
+  VocalSet: A Singing Voice Dataset 1.0
+  Julia Wilkins, Prem Seetharaman, Alison Wahl, Bryan Pardo
+  https://doi.org/10.5281/zenodo.1193957
+  CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+  改自 f9_row_straight.wav：剪短、改變音色與音量、加入微量底噪、轉成 MP3。
+  Changes: trimmed, tone and level altered, faint noise added, converted to MP3.
+  原作者沒有為本站背書。No endorsement by the original authors is implied.
+
+聲音處理 / Audio processing
+  Tone Barber adapts ZLEqualizer 1.4.2, Copyright (C) 2026 zsliu98, GNU AGPL v3
+    https://github.com/ZL-Audio/ZLEqualizer
+  Loudness Bouncer adapts libebur128 1.2.6, Copyright (c) 2011 Jan Kokemüller, MIT
+    https://github.com/jiixyj/libebur128 （全文在後 / text below）
+
+編譯工具帶入的執行環境 / Runtime linked by the compiler
+  Emscripten 7.0.5, MIT or University of Illinois/NCSA, https://github.com/emscripten-core/emscripten
+  musl libc, MIT, https://musl.libc.org
+  LLVM libc++ and compiler-rt, Apache-2.0 WITH LLVM-exception, https://llvm.org
+
+字型 / Fonts, SIL Open Font License 1.1, subset and renamed for this page
+  SS Sans, SS Serif, SS Sans JP, SS Serif JP: Noto Sans/Serif TC, Noto Sans/Serif JP
+  SS Poster: Anton
+
+以下依序為 libebur128、各字型與 AGPL-3.0 授權全文。
+Full texts follow: libebur128, fonts, AGPL-3.0.

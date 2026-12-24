@@ -16,6 +16,10 @@ Illustrations © Subaiyaya, CC BY 4.0. Resized, rotated, cropped and converted f
   本站轉為 320 kbps MP3，並把頻譜畫成網點圖。
   Synthesized from code. Converted to 320 kbps MP3 and drawn as halftone dots here.
 
+網頁試用版 / Web try-it (try/)
+  示範歌聲、字型與程式授權見 studio/web/app/NOTICE.txt，頁尾也有全文。
+  Demo voice, fonts and code licences: studio/web/app/NOTICE.txt, also at the bottom of the page.
+
 字型 / Fonts (SIL Open Font License 1.1, subset for this site)
   Noto Sans TC, Noto Serif TC   assets/fonts/OFL-NotoSansTC.txt, OFL-NotoSerifTC.txt
   Anton                         assets/fonts/OFL-Anton.txt

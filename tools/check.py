@@ -33,6 +33,7 @@ with sync_playwright() as p:
         g.on('response',lambda r:r.status>=400 and bad.append(f'{dev} {r.status} {r.url}')); g.on('requestfailed',lambda r:bad.append(f'{dev} failed {r.url}'))
         g.on('request',lambda r:r.url.startswith((base,'data:','blob:')) or bad.append('外部請求 '+r.url))
         g.goto(base,wait_until='networkidle'); g.evaluate('document.fonts.ready'); g.wait_for_timeout(1500)
+        ok(g.locator('.cta a[href="./try/"]').count()==1 and g.request.get(base+'try/').status==200,f'{dev} 網頁試用入口')
         for l in ('zh','en'):
             if l=='en': g.evaluate('scrollTo(0,0)'); g.click('[data-set=en]')
             ok(g.evaluate('document.documentElement.dataset.lang')==l,f'{dev} 語言 {l}')

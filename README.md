@@ -28,6 +28,12 @@
 
 蘇白（Subaiyaya）
 
+## 先在網頁上玩玩看
+
+不想先下載的話，[網頁試用版](https://subaiyaya.github.io/scissorsound/try/)打開就能用。放一段自己的歌聲，或直接用示範的，選一個情境，再切換前後聽差在哪。
+
+裡面是五款效果器的同一份核心程式：Volume Babysitter、Tone Barber、Snake Silencer、Vocal Squeezer、Loudness Bouncer。聲音只在你的瀏覽器裡處理，不會上傳。原始碼和建置方式在 [studio/web](studio/web)。
+
 ## 30 秒開始用
 
 1. 到[下載頁](https://github.com/Subaiyaya/scissorsound/releases/tag/v1.0.0)抓 `ScissorSound-v1.0.0-Windows-x64.zip`，整包解壓縮。
@@ -111,6 +117,7 @@ Pop-Location
 
 直接開 `index.html` 就能看，沒有建置步驟，也不會連到外部網站。推到 `main` 就會更新。
 
+- `try/index.html` 是網頁試用版，由 [studio/web](studio/web) 產生，不要直接改。
 - `docs/images/` 是 README 用的圖，網站沒有用到。
 - 改完字要跑 `python tools/build.py`，不然新的字會變成系統字型。
 - 樣式改 `tools/styles.src.css`，再跑 `python tools/build.py --css`。

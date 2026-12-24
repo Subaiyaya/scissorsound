@@ -1,0 +1,103 @@
+<!doctype html>
+<!-- ScissorSound web try-it. © 2026 蘇白（Subaiyaya）. AGPL-3.0-only. 第三方聲明在頁尾「授權與出處」。 -->
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="{{csp}}">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="author" content="蘇白（Subaiyaya）">
+<meta name="theme-color" content="#191815">
+<title>ScissorSound</title>
+<link rel="icon" href="{{art:favicon.svg}}">
+<style>{{css}}</style>
+</head>
+<body>
+<header class="bar">
+  <span class="logo" aria-label="ScissorSound"><b>Scissor</b><b>Sound</b></span>
+  <div class="lang" id="langs" role="group" aria-label="語言 / Language / 言語"></div>
+</header>
+<main>
+<section class="hero">
+  <img class="rays" src="{{art:rays_corner.webp}}" alt="">
+  <div class="h-text">
+    <h1 id="h1"></h1>
+    <p class="lead" data-t="lead"></p>
+  </div>
+  <div class="h-art" aria-hidden="true">
+    <img class="a-vinyl" src="{{art:vinyl.webp}}" alt="">
+    <img class="a-mouth" src="{{art:mouth.webp}}" alt="">
+    <img class="a-stk a-snake" src="{{art:ess.svg}}" alt="">
+    <img class="a-stk a-juice" src="{{art:glue.svg}}" alt="">
+  </div>
+  <div class="drop paper" id="drop">
+    <i class="tape t1"></i><i class="tape t2"></i>
+    <div id="empty">
+      <h2 data-t="drop"></h2>
+      <p data-t="dropHint"></p>
+      <div class="acts">
+        <button type="button" class="btn red" id="choose" data-t="choose"></button>
+        <button type="button" class="btn" id="demo" data-t="demo"></button>
+      </div>
+      <p class="fine" data-t="demoCredit"></p>
+    </div>
+    <div id="loaded" hidden>
+      <p class="file"><b id="name"></b><span id="length"></span></p>
+      <button type="button" class="btn" id="change" data-t="change"></button>
+    </div>
+    <p class="alert" id="alert" role="alert" hidden></p>
+    <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg" hidden>
+    <p class="private"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v12H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/></svg><span data-t="private"></span></p>
+  </div>
+</section>
+
+<section class="pick tear" id="pick">
+  <h2 data-t="step2"></h2>
+  <p class="sub" id="pickHint"></p>
+  <div class="scenes" id="scenes" role="group"></div>
+</section>
+
+<section class="result tear" id="result" hidden>
+  <div id="work" class="work paper" hidden>
+    <p class="big" id="workText" role="status" data-t="working"></p>
+    <div class="cutline" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="workText"><i></i><img src="{{art:scissors.svg}}" alt=""></div>
+    <button type="button" class="btn" id="cancel" data-t="cancel"></button>
+  </div>
+  <div id="done" hidden>
+    <h2 data-t="step3"></h2>
+    <div class="deck paper">
+      <i class="tape t1"></i><i class="tape t2"></i>
+      <div class="ab" role="group">
+        <button type="button" id="before" aria-pressed="false" data-t="before"></button><button type="button" id="after" aria-pressed="true" data-t="after"></button>
+      </div>
+      <div class="scope"><canvas id="wave" aria-hidden="true"></canvas><input type="range" id="seek" min="0" max="1000" value="0" step="1"></div>
+      <div class="ctl">
+        <button type="button" class="btn red" id="play"></button>
+        <span class="time" id="time">0:00</span>
+        <button type="button" class="btn ink" id="save" data-t="save"></button>
+      </div>
+      <p class="fair" data-t="fair"></p>
+      <p class="fine" id="savedNote" role="status"></p>
+      <p class="fine phone" data-t="phone"></p>
+    </div>
+    <h3 class="crew-h" data-t="crew"></h3>
+    <ul class="crew" id="crew"></ul>
+    <p class="more"><span data-t="more"></span> <a class="btn" href="https://subaiyaya.github.io/scissorsound/" rel="noopener noreferrer" target="_blank" data-t="site"></a></p>
+  </div>
+</section>
+</main>
+<footer>
+  <p><b data-t="credit"></b> AGPL-3.0 · <a href="https://github.com/Subaiyaya/scissorsound" rel="noopener noreferrer" target="_blank" data-t="source"></a></p>
+  <details><summary data-t="legal"></summary><pre lang="en" tabindex="0">{{legal}}</pre></details>
+</footer>
+<template id="art-ride">{{art:ride.svg}}</template>
+<template id="art-eq">{{art:eq.svg}}</template>
+<template id="art-ess">{{art:ess.svg}}</template>
+<template id="art-glue">{{art:glue.svg}}</template>
+<template id="art-push">{{art:push.svg}}</template>
+<script type="text/plain" id="core">{{wasm}}</script>
+<script type="text/plain" id="voice">{{demo}}</script>
+<script type="text/plain" id="worker">{{worker}}</script>
+<script type="module">{{app}}</script>
+</body>
+</html>
