@@ -8,6 +8,7 @@
 
 using namespace juce;
 #include "slider.h"
+#include "lang.h"
 namespace magnetui {
 using State = AudioProcessorValueTreeState;
 
@@ -94,7 +95,7 @@ struct Processor final : AudioProcessor {
     int getNumPrograms() override { return (int)presets.size(); }
     int getCurrentProgram() override { return program; }
     const String getProgramName(int i) override {
-        return isPositiveAndBelow(i, getNumPrograms()) ? String::fromUTF8(presets[i].name) : String();
+        return isPositiveAndBelow(i, getNumPrograms()) ? ctart::zh(presets[i].name) : String();
     }
     void changeProgramName(int, const String &) override {}
     void setCurrentProgram(int i) override {
@@ -119,6 +120,11 @@ struct Processor final : AudioProcessor {
             auto tree = ValueTree::fromXml(*xml);
             program = jlimit(0, getNumPrograms() - 1, (int)tree.getProperty("preset", 0));
             state.replaceState(tree);
+            // 宿主給過 0.467 這類中間值時，JUCE 的開關參數會留著原始數字，還原後補成乾淨的 0 或 1。
+            for (auto *base : getParameters())
+                if (auto *flag = dynamic_cast<AudioParameterBool *>(base))
+                    if (const float v = flag->get() ? 1.f : 0.f; base->getValue() != v)
+                        base->setValue(v);
         }
     }
     bool hasEditor() const override { return true; }
@@ -128,6 +134,7 @@ struct Processor final : AudioProcessor {
 #include "editor.h"
 } // namespace magnetui
 juce::AudioProcessor *JUCE_CALLTYPE createPluginFilter() {
+    magnetlang::init();
     auto preset = [](const char *name, float speed, float elastic, float sustain, bool octave = false) {
         std::vector<float> v(14);
         v.insert(v.end(), {speed, elastic, sustain, octave ? 1.f : 0.f, octave ? -12.f : 0.f, 0.f,

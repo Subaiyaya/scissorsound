@@ -7,14 +7,14 @@
 歌錄好了，接下來怎麼辦？<br>一個錄音混音軟體，加一堆名字很鬧的人聲工具。免費，開源。
 
 <p>
-  <a href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BC%89-v1.0.0-C32B20?style=for-the-badge&labelColor=191815" alt="下載 v1.0.0"></a>
+  <a href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BC%89-v1.1.0-C32B20?style=for-the-badge&labelColor=191815" alt="下載 v1.1.0"></a>
   <a href="https://subaiyaya.github.io/scissorsound/"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-ScissorSound-FFD045?style=for-the-badge&labelColor=191815" alt="官網"></a>
   <a href="README-INSTALL.txt"><img src="https://img.shields.io/badge/Windows-x64-16478C?style=for-the-badge&labelColor=191815" alt="Windows x64"></a>
   <a href="#工具總覽"><img src="https://img.shields.io/badge/VST3_+_DAW-195743?style=for-the-badge" alt="VST3 + DAW"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPLv3-453B76?style=for-the-badge&labelColor=191815" alt="AGPLv3"></a>
 </p>
 
-<a href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.0.0"><img src="docs/images/hero.webp" width="100%" alt="Cover Cooker 混音畫面，旁邊貼著 Vocal Squeezer、Space Inflater 和 Pitch Magnet"></a>
+<a href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0"><img src="docs/images/hero.webp" width="100%" alt="Cover Cooker 混音畫面，旁邊貼著 Vocal Squeezer、Space Inflater 和 Pitch Magnet"></a>
 
 </div>
 
@@ -36,7 +36,7 @@
 
 ## 30 秒開始用
 
-1. 到[下載頁](https://github.com/Subaiyaya/scissorsound/releases/tag/v1.0.0)抓 `ScissorSound-v1.0.0-Windows-x64.zip`，整包解壓縮。
+1. 到[下載頁](https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0)抓 `ScissorSound-v1.1.0-Windows-x64.zip`，整包解壓縮。
 2. 打開 `Cover Cooker` 資料夾裡的 `cover-daw.exe`。
 3. 把伴奏拖進去，選好麥克風，按錄音。唱完按「一鍵完成整首」，它會先幫你掛好一組效果。
 
@@ -44,14 +44,14 @@
 
 **本來就有在用別的 DAW？** 先關掉它，把 `VST3` 裡的 `ScissorSound` 資料夾整個複製到 `C:\Program Files\Common Files\VST3\`，再打開重新掃描。這步需要管理員權限。Pitch Rescuer 也要裝到這裡，Cover Cooker 才找得到。
 
-更新、移除和備份寫在[安裝說明](README-INSTALL.txt)。
+更新、移除和備份寫在[安裝說明](README-INSTALL.txt)。這版改了什麼，看[更新紀錄](CHANGELOG.md)。
 
 ## 工具總覽
 
 | 名字 | 一般叫什麼 | 什麼時候用 |
 |:-:|---|---|
 | <img src="assets/art/daw.svg" width="64" alt=""><br>[**Cover Cooker**](studio/daw) | DAW | 放伴奏、錄人聲、剪一剪、混完匯出。錄翻唱夠用了。 |
-| <img src="assets/art/magnet.svg" width="64" alt=""><br>[**Pitch Magnet**](studio/plugins/magnet) | Live Pitch | 邊唱邊修，走音會被吸回調上。 |
+| <img src="assets/art/magnet.svg" width="64" alt=""><br>[**Pitch Magnet**](studio/plugins/magnet) | Live Pitch | 邊唱邊修，走音會被吸回調上。介面有五種語言，可以全螢幕。 |
 | <img src="assets/art/pitch.svg" width="64" alt=""><br>[**Pitch Rescuer**](rescuer) | Pitch | 錄完才發現有幾個字走音，一個一個拉回來。 |
 | <img src="assets/art/ess.svg" width="64" alt=""><br>[**Snake Silencer**](studio/plugins/ess) | De-ess | ㄙ、ㄘ太刺耳，把蛇嘴夾起來就沒那麼嘶了。 |
 | <img src="assets/art/click.svg" width="64" alt=""><br>[**Click Zapper**](studio/plugins/click) | De-click | 嘴巴的啪搭聲都錄進去了。電它。 |
@@ -82,7 +82,7 @@
 ## 先講缺點
 
 - 目前只有 Windows x64，Mac 還沒有。
-- 外掛介面現在只有中文。Cover Cooker 可以切中文、英文、日文、韓文。
+- 只有 Pitch Magnet 可以切繁中、簡中、英文、日文、韓文，其他外掛的介面還是中文。Cover Cooker 可以切中文、英文、日文、韓文。
 - 剛放出來，一定還有我沒遇到的問題。重要的錄音請先備份。
 
 壞掉或有怪點子，[開個 issue](https://github.com/Subaiyaya/scissorsound/issues) 跟我說。用起來覺得不錯的話，幫我按顆星星，我會很開心。

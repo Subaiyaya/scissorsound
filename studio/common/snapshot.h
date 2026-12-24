@@ -63,12 +63,12 @@ inline void snapshot(Component &e, String name) {
     if (look.builds > before + 1)
         throw std::runtime_error("frame rebuilt on repaint");
 }
-inline void checkAbout(AudioProcessorEditor &e, String id) {
+inline void checkAbout(Component &e, AudioProcessor &p, String id) {
     // Hit-test the component tree without creating a native window.
     if (e.isOnDesktop()) throw std::runtime_error("expected offscreen editor");
     e.setVisible(true);
     MemoryBlock before, after;
-    e.getAudioProcessor()->getStateInformation(before);
+    p.getStateInformation(before);
     for (auto *c : e.getChildren())
         if (auto *cover = dynamic_cast<Cover *>(c)) {
             if (cover->getToggleState() || cover->getBounds() != Box(343, 0, 68, 68) ||
@@ -86,13 +86,14 @@ inline void checkAbout(AudioProcessorEditor &e, String id) {
             cover->onClick();
             if (!cover->keyPressed(KeyPress(KeyPress::escapeKey)) || cover->getToggleState())
                 throw std::runtime_error("escape");
-            e.getAudioProcessor()->getStateInformation(after);
+            p.getStateInformation(after);
             if (before != after)
                 throw std::runtime_error("about changed processor state");
             return;
         }
     throw std::runtime_error("missing cover");
 }
+inline void checkAbout(AudioProcessorEditor &e, String id) { checkAbout(e, *e.getAudioProcessor(), id); }
 inline void checkReopen(AudioProcessor &p, std::unique_ptr<AudioProcessorEditor> &editor) {
     for (auto *c : editor->getChildren())
         if (auto *about = dynamic_cast<Cover *>(c))

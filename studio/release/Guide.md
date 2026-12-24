@@ -1,6 +1,6 @@
 # ScissorSound · 使用手冊 / Quick guide
 
-Windows x64 · v1.0.0 · 蘇白
+Windows x64 · v1.1.0 · 蘇白
 
 關閉宿主，解壓縮下載的 ZIP。外掛請整個複製 .vst3 資料夾，再讓宿主重新掃描。寫入共用目錄可能需要管理員權限。保留隨附的授權文件。
 
@@ -106,7 +106,9 @@ Trim a harsh frequency only when it sticks out.
 
 1. 在單一人聲軌選調性與音階。不確定時先用半音階，點鍵盤可自訂允許音。
 2. 看「唱到」與「吸到」的差距。速度越小，音高越快靠攏。提高滑音彈性可保留抖音，提高長音穩定可讓尾音收穩。
-3. 開啟移調後，混合 100% 只聽移調聲。低八度疊唱可試 −12 半音、混合 35%。
+3. 開啟移調後，混合 100% 只聽移調聲。低八度疊唱可試 −12 半音、混合 35%。直接拖移調或共振峰，開關會自己打開。
+4. 右上角可以換語言（繁中、簡中、英、日、韓）和開全螢幕，按 Esc 離開。右下角可以拖拉放大縮小。滑過旋鈕時，中間會用白話說明它在做什麼。  
+   Switch language or go fullscreen from the top right (Esc to leave), and drag the bottom-right corner to resize. Hover over a control and the middle of the window tells you what it does.
 
 外掛固定延遲 10 ms，低音起音要先辨識週期。監聽總延遲還包括宿主與音效卡緩衝。使用 Cover Cooker 可搭配 ASIO 小緩衝。OBS 需支援 VST3 的版本，請實錄確認影音同步。
 

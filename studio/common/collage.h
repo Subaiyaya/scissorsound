@@ -6,16 +6,29 @@
 namespace ctart {
 using namespace juce;
 using Box = Rectangle<int>;
-inline String zh(const char *s) { return String::fromUTF8(s); }
+// 語系掛鉤。沒有設定的外掛照原文與原字型顯示。
+inline String (*lookup)(const String &) = nullptr;
+inline const char *uiFont = "Microsoft JhengHei", *titleFont = "PMingLiU";
+// 驗收用：文字縮到下限仍放不下時回報。
+inline void (*tooWide)(const String &, float need, int room) = nullptr;
+inline String zh(const char *s) {
+    auto text = String::fromUTF8(s);
+    return lookup ? lookup(text) : text;
+}
 inline const Colour ink{0xff191815}, card{0xfffffaf0}, paper{0xfff2ede1}, plot{0xff1c2023}, grid{0xff394045},
     axis{0xffc3c9c9}, focus{0xff1555ac}, signal{0xffffd049};
 inline Font face(float size, bool bold = true) {
-    return Font(FontOptions("Microsoft JhengHei", size * 1.17f, bold ? Font::bold : Font::plain));
+    return Font(FontOptions(uiFont, size * 1.17f, bold ? Font::bold : Font::plain));
 }
 inline void type(Graphics &g, Box box, const String &text, Colour colour, float size,
                  Justification align = Justification::centred, bool bold = true) {
     g.setColour(colour);
     g.setFont(face(size, bold));
+    if (tooWide) {
+        const float need = GlyphArrangement::getStringWidth(face(size, bold), text) * .78f;
+        if (need > float(box.getWidth()))
+            tooWide(text, need, box.getWidth());
+    }
     g.drawFittedText(text, box, align, 1, .78f);
     if (bold && size >= 16) {
         Graphics::ScopedSaveState save(g);
@@ -55,6 +68,7 @@ class Print final : public LookAndFeel_V4 {
     std::unique_ptr<Drawable> hero;
     Image frame, cover, fibre;
     int lastW = 0, lastH = 0;
+    float density = 2;
     Random rng{440};
     void scrap(Graphics &g, Box b, Colour colour, float angle = 0, float rough = 2.5f) {
         Graphics::ScopedSaveState save(g);
@@ -329,9 +343,9 @@ class Print final : public LookAndFeel_V4 {
         image(g, {a + m.dx, m.y, m.size, m.size}, degreesToRadians(float(m.angle)));
         Box tag(x + 92, torn ? 150 : 163, 181, 29);
         scrap(g, tag, dark ? bright : torn ? ink : accent, torn ? -.052f : dark ? -.028f : .028f);
-        type(g, tag, action, dark ? ink : card, 18);
+        type(g, tag, zh(action.toRawUTF8()), dark ? ink : card, 18);
         g.setColour(dark ? card : ink);
-        g.setFont(Font(FontOptions("PMingLiU", 37.f, Font::bold)));
+        g.setFont(Font(FontOptions(titleFont, 37.f, Font::bold)));
         for (int i = 0; i < 2; ++i)
             g.drawFittedText(zh(spec.title), x + 22 + i, torn ? 201 : 206, 320, 53, Justification::centred, 1,
                              .78f);
@@ -342,7 +356,7 @@ class Print final : public LookAndFeel_V4 {
         scrap(g, {495, 8, 218, 55}, card, .018f);
         title(g, 350);
         type(g, {503, 13, 197, 25}, zh("ScissorSound    /    蘇白"), ink, 20, Justification::centredRight);
-        type(g, {503, 37, 197, 21}, action, ink, 16, Justification::centredRight);
+        type(g, {503, 37, 197, 21}, zh(action.toRawUTF8()), ink, 16, Justification::centredRight);
         Box hint(spec.right ? 19 : 475, 411, 226, 27);
         scrap(g, hint, card, -.017f);
         type(g, hint, zh(spec.tip), ink, 16);
@@ -353,8 +367,9 @@ class Print final : public LookAndFeel_V4 {
         if (spec.kind == Kind::magnet) {
             scrap(g, {345, 11, 395, 44}, accent, .012f);
             image(g, {343, 0, 68, 68}, -.08f);
-            type(g, {418, 10, 114, 46}, action, card, 20);
-            type(g, {546, 10, 180, 46}, zh("ScissorSound  /  蘇白"), card, 16);
+            type(g, {416, 10, 116, 46}, zh(action.toRawUTF8()), card, 20);
+            type(g, {536, 14, 104, 21}, "ScissorSound", card, 14);
+            type(g, {536, 33, 104, 19}, zh("蘇白"), card, 13);
             scrap(g, {17, 72, 726, 224}, plot, -.002f);
             for (Box b : {Box(18,391,127,94), Box(153,391,224,94), Box(385,391,357,94)}) {
                 scrap(g,b,card,-.006f);
@@ -427,15 +442,61 @@ class Print final : public LookAndFeel_V4 {
         g.fillRoundedRectangle(area.toFloat(), 4);
         type(g, area, zh(hints[int(spec.kind)]), axis, 17, Justification::centred, false);
     }
+    // 放大顯示時用實際倍率重印底圖，文字和紙邊才不會糊。
+    void setDensity(float x) {
+        if (density != x) {
+            density = x;
+            lastW = 0;
+        }
+    }
+    float getDensity() const { return density; }
+    void sticker(Graphics &g, Box b, float angle) { image(g, b, angle); }
+    // 視窗比例和畫面不同時（例如全螢幕），用同一套剪紙把兩側或上下填滿。
+    void margins(Graphics &g, int w, int h, Box hole, float s) {
+        rng.setSeed(911);
+        stock(g, {0, 0, w, h});
+        const bool wide = hole.getX() >= hole.getY();
+        const int room = wide ? hole.getX() : hole.getY();
+        if (room > 12)
+            for (int k : {0, 1}) {
+                Graphics::ScopedSaveState save(g);
+                const int len = wide ? h : w;
+                Box side = wide ? Box(k ? w - room : 0, 0, room, h) : Box(0, k ? h - room : 0, w, room);
+                g.reduceClipRegion(side.expanded(12));
+                auto put = [&](float from, float size, Colour c, float angle) {
+                    int a = roundToInt(from * len), n = roundToInt(size * len);
+                    scrap(g, wide ? Box(side.getX() - 40, a, room + 80, n) : Box(a, side.getY() - 40, n, room + 80), c,
+                          k ? -angle : angle, 7);
+                };
+                put(.06f, .36f, accent, .05f);
+                put(.55f, .37f, bright, -.06f);
+                dots(g, wide ? Box(side.getX(), int(.44f * h), room, int(.16f * h)) : Box(int(.44f * w), side.getY(), int(.16f * w), room));
+                {
+                    Graphics::ScopedSaveState sheet(g);
+                    g.addTransform(AffineTransform::translation(-226.f, -60.f)
+                                       .scaled(s * .8f)
+                                       .rotated(k ? .35f : -.35f)
+                                       .translated(side.toFloat().getCentre()));
+                    score(g, 0, 0, 0);
+                }
+                const int size = roundToInt(jmin(room * .86f, 210 * s));
+                image(g, Box(size, size).withCentre(wide ? Point<int>(side.getCentreX(), int((k ? .72f : .25f) * h))
+                                                         : Point<int>(int((k ? .75f : .25f) * w), side.getCentreY())),
+                      k ? .22f : -.2f);
+            }
+        scrap(g, hole.expanded(jmin(room / 2, roundToInt(9 * s))), card, 0, 5);
+    }
+    // 有語系表的外掛，選單也用該語言的字型。
+    Font getPopupMenuFont() override { return lookup ? face(15, false) : LookAndFeel_V4::getPopupMenuFont(); }
     void background(Graphics &g, int w, int h) {
         if (lastW != w || lastH != h) {
             lastW = w;
             lastH = h;
             ++builds;
             rng.setSeed(440);
-            frame = Image(Image::RGB, w * 2, h * 2, false, SoftwareImageType());
+            frame = Image(Image::RGB, roundToInt(w * density), roundToInt(h * density), false, SoftwareImageType());
             Graphics layer(frame);
-            layer.addTransform(AffineTransform::scale(2.f));
+            layer.addTransform(AffineTransform::scale(density));
             compose(layer, w, h);
         }
         g.drawImage(frame, Rectangle<float>(0, 0, float(w), float(h)));

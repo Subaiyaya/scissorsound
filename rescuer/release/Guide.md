@@ -1,6 +1,6 @@
 # Pitch Rescuer · 使用手冊 / Quick guide
 
-Windows x64 · v1.0.0 · 蘇白
+Windows x64 · v1.1.0 · 蘇白
 
 關閉宿主，解壓縮下載的 ZIP。外掛請整個複製 .vst3 資料夾，再讓宿主重新掃描。寫入共用目錄可能需要管理員權限。保留隨附的授權文件。
 

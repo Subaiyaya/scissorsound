@@ -13,7 +13,7 @@ struct Keys final : Component, SettableTooltipClient {
     explicit Keys(Processor &proc) : p(proc) {
         setWantsKeyboardFocus(true);
         setMouseCursor(MouseCursor::PointingHandCursor);
-        setTooltip(zh("點一下允許或禁用這個音"));
+        setTooltip(zh("點琴鍵選要用的音，劃掉的音不會被吸過去"));
     }
     ~Keys() override { finish(); }
     int val(int i) const { return roundToInt(p.raw[i]->load()); }
@@ -143,7 +143,42 @@ struct Keys final : Component, SettableTooltipClient {
         return true;
     }
 };
-struct Editor final : AudioProcessorEditor, Timer, KeyListener {
+// 右上角的小紙片按鈕：語言代碼，或全螢幕箭頭。
+struct Chip final : Button {
+    bool arrows;
+    explicit Chip(const String &name, bool full) : Button(name), arrows(full) {
+        setTooltip(name);
+        setMouseCursor(MouseCursor::PointingHandCursor);
+    }
+    void paintButton(Graphics &g, bool hover, bool down) override {
+        Box b = getLocalBounds().withTrimmedRight(2).withTrimmedBottom(3);
+        g.setColour(ink);
+        g.fillRect(b.translated(2, 3));
+        if (down)
+            b.translate(1, 2);
+        g.setColour(hover ? ctart::signal : card);
+        g.fillRect(b);
+        g.setColour(hasKeyboardFocus(true) ? focus : ink);
+        g.drawRect(b, 2);
+        if (!arrows) {
+            type(g, b, getButtonText(), ink, 16);
+            return;
+        }
+        auto c = b.toFloat().getCentre();
+        const bool in = getToggleState();
+        g.setColour(ink);
+        for (float sx : {-1.f, 1.f})
+            for (float sy : {-1.f, 1.f}) {
+                Point<float> corner(c.x + sx * (in ? 3.f : 10.f), c.y + sy * (in ? 3.f : 8.f));
+                float k = in ? 1.f : -1.f;
+                g.fillRect(Rectangle<float>(corner, corner.translated(sx * k * 6, sy * 2.5f * k)));
+                g.fillRect(Rectangle<float>(corner, corner.translated(sx * 2.5f * k, sy * k * 6)));
+            }
+    }
+};
+// 固定 760 × 560 的紙面。放大縮小由外層整張等比處理，排版不會跟著變。
+struct Board final : Component, Timer, KeyListener {
+    static constexpr int W = 760, H = 560;
     Processor &p;
     var theme = JSON::parse(String::fromUTF8(themeJSON));
     Print art{"magnet", p.title, theme["tools"]["magnet"], ctBadgeData};
@@ -151,6 +186,12 @@ struct Editor final : AudioProcessorEditor, Timer, KeyListener {
     TooltipWindow tooltip{this, 600};
     Keys keys;
     TextButton bypass, shift;
+    Chip tongue{zh("語言"), false}, expand{zh("全螢幕，Esc 離開"), true};
+    std::function<void()> onExpand;
+    std::vector<std::pair<Component *, const char *>> notesFor;
+    String hint;
+    Image sticker;
+    bool dragging[6]{};
     ComboBox root, scale, program;
     std::array<FineSlider, 6> sliders;
     std::array<std::unique_ptr<State::SliderAttachment>, 6> links;
@@ -159,20 +200,32 @@ struct Editor final : AudioProcessorEditor, Timer, KeyListener {
     float needle = 0, heard = -1, correction = 0;
     int shown = -1, goal = -1, hold = 0;
     double start[6]{};
-    explicit Editor(Processor &owner) : AudioProcessorEditor(owner), p(owner), keys(p) {
+    bool shiftOn = false;
+    explicit Board(Processor &owner) : p(owner), keys(p) {
         setLookAndFeel(&art);
         tooltip.setLookAndFeel(&art);
         setOpaque(true);
+        setDensity(2);
         addAndMakeVisible(keys);
         keys.setBounds(18, 303, 724, 80);
+        tongue.setButtonText(zh2(magnetlang::langs[magnetlang::current].chip));
+        tongue.setBounds(646, 16, 42, 34);
+        expand.setBounds(692, 16, 42, 34);
+        addAndMakeVisible(tongue);
+        addAndMakeVisible(expand);
+        tongue.onClick = [this] { pickLanguage(); };
+        expand.onClick = [this] {
+            if (onExpand)
+                onExpand();
+        };
         for (auto b : {&bypass, &shift}) {
             addAndMakeVisible(b);
             b->setClickingTogglesState(true);
         }
         power = std::make_unique<State::ButtonAttachment>(p.state, "bypass", bypass);
         blend = std::make_unique<State::ButtonAttachment>(p.state, "shift", shift);
-        bypass.setTooltip(zh("比較原音與處理後"));
-        shift.setTooltip(zh("開啟或關閉移調"));
+        bypass.setTooltip(zh("按一下比較原音和修好的聲音"));
+        shift.setTooltip(zh("移調、共振峰、混合的總開關"));
         bypass.setBounds(18, 506, 115, 42);
         shift.setBounds(391, 412, 54, 48);
         for (auto b : {&root, &scale, &program})
@@ -187,16 +240,19 @@ struct Editor final : AudioProcessorEditor, Timer, KeyListener {
         root.setBounds(191, 506, 88, 42);
         scale.setBounds(333, 506, 145, 42);
         program.setBounds(569, 506, 173, 42);
-        root.setTooltip(zh("選擇調性"));
-        scale.setTooltip(zh("選擇音階"));
-        program.setTooltip(zh("預設組合保留調性與鍵盤"));
+        root.setTooltip(zh("歌的主音，不確定就先把音階選成半音階"));
+        scale.setTooltip(zh("只吸到這個音階裡的音，選對了最不容易吸錯"));
+        program.setTooltip(zh("選最像你的用法，調性和琴鍵不會被改掉"));
         keyLink = std::make_unique<State::ComboBoxAttachment>(p.state, "root", root);
         modeLink = std::make_unique<State::ComboBoxAttachment>(p.state, "scale", scale);
         program.onChange = [this] {
             if (program.getSelectedId())
                 p.setCurrentProgram(program.getSelectedId() - 1);
         };
-        int x[] = {31, 163, 271, 453, 549, 647};
+        int x[] = {31, 163, 271, 450, 542, 636};
+        const char *says[] = {"越小吸得越快，0 就是電音感，越大越自然", "越大越保留滑音和轉音，越小越貼著音準",
+                              "長音要多穩，越大抖音越少",               "整體升高或降低幾個半音，12 是一個八度",
+                              "改聲音粗細，往左厚、往右細，音高不變",   "移調聲要放多少，拉低就像多疊一軌"};
         for (int i = 0; i < 6; i++) {
             auto &s = sliders[i];
             auto &a = p.params[i < 3 ? 14 + i : 15 + i];
@@ -214,15 +270,51 @@ struct Editor final : AudioProcessorEditor, Timer, KeyListener {
             s.onDragStart = [this, i] {
                 start[i] = sliders[i].getValue();
                 sliders[i].grabKeyboardFocus();
+                dragging[i] = true;
             };
+            s.onDragEnd = [this, i] { dragging[i] = false; };
+            // 動了移調或共振峰卻沒聲音變化最讓人困惑，所以順手把總開關打開。
+            if (i == 3 || i == 4)
+                s.onValueChange = [this, i] {
+                    if (dragging[i] && sliders[i].getValue() != 0 && !shift.getToggleState())
+                        shift.setToggleState(true, sendNotificationSync);
+                };
+            notesFor.push_back({&s, says[i]});
         }
+        notesFor.insert(notesFor.end(), {{&keys, "點琴鍵選要用的音，劃掉的音不會被吸過去"},
+                                         {&root, "歌的主音，不確定就先把音階選成半音階"},
+                                         {&scale, "只吸到這個音階裡的音，選對了最不容易吸錯"},
+                                         {&program, "選最像你的用法，調性和琴鍵不會被改掉"},
+                                         {&bypass, "按一下比較原音和修好的聲音"},
+                                         {&shift, "移調、共振峰、混合的總開關"}});
         addAndMakeVisible(cover);
-        setSize(760, 560);
+        setSize(W, H);
         cover.place();
         timerCallback();
         startTimerHz(30);
     }
-    ~Editor() override {
+    static String zh2(const char *s) { return String::fromUTF8(s); }
+    void pickLanguage() {
+        PopupMenu menu;
+        menu.setLookAndFeel(&art);
+        for (int i = 0; i < magnetlang::count; ++i)
+            menu.addItem(i + 1, zh2(magnetlang::langs[i].name), true, i == magnetlang::current);
+        // 外層的計時器看到語言變了，會重建整張紙面。
+        menu.showMenuAsync(PopupMenu::Options().withTargetComponent(tongue), [](int i) {
+            if (i > 0)
+                magnetlang::choose(i - 1);
+        });
+    }
+    void setDensity(float x) {
+        art.setDensity(x);
+        const int n = roundToInt(96 * x);
+        sticker = Image(Image::ARGB, n, n, true, SoftwareImageType());
+        Graphics g(sticker);
+        g.addTransform(AffineTransform::scale(x));
+        art.sticker(g, {7, 7, 82, 82}, .95f); // 磁極朝向中央光環
+        repaint();
+    }
+    ~Board() override {
         stopTimer();
         for (auto &s : sliders)
             s.removeKeyListener(this);
@@ -258,6 +350,14 @@ struct Editor final : AudioProcessorEditor, Timer, KeyListener {
         keys.goal = goal;
         bypass.setButtonText(zh(bypass.getToggleState() ? "原音" : "處理後"));
         shift.setButtonText(zh(shift.getToggleState() ? "開" : "關"));
+        if (shiftOn != shift.getToggleState()) {
+            shiftOn = !shiftOn;
+            repaint(385, 391, 357, 94);
+        }
+        hint = {};
+        for (auto &[c, text] : notesFor)
+            if (c->isMouseOverOrDragging(true))
+                hint = zh(text);
         int j = p.getCurrentProgram();
         bool changed = false;
         for (int i = 14; i < 21; i++)
@@ -277,7 +377,8 @@ struct Editor final : AudioProcessorEditor, Timer, KeyListener {
         type(g, {478, 506, 91, 42}, zh("預設組合"), ink, 16);
         const char *labels[] = {"修音速度", "滑音彈性", "長音穩定", "移調", "共振峰", "混合"};
         for (int i = 0; i < 6; i++)
-            type(g, sliders[i].getBounds().withHeight(22), zh(labels[i]), ink, 15);
+            type(g, sliders[i].getBounds().withHeight(22), zh(labels[i]),
+                 i > 2 && !shift.getToggleState() ? ink.withAlpha(.5f) : ink, 15);
         for (int j = 0; j < 2; j++) {
             int x = j ? 532 : 38;
             g.setColour(ink);
@@ -292,6 +393,8 @@ struct Editor final : AudioProcessorEditor, Timer, KeyListener {
                            : (shown < 0 ? zh("—") : cents(roundToInt((heard - std::round(heard)) * 100)));
             type(g, {x, 205, 190, 30}, sub, art.accent, 17);
         }
+        g.setImageResamplingQuality(Graphics::highResamplingQuality);
+        g.drawImage(sticker, Rectangle<float>(664, 60, 96, 96));
         float pull = goal < 0 || heard < 0 ? 0 : jlimit(0.f, 1.f, (25 - std::abs(goal - heard) * 100) / 20);
         for (int i = -12; i <= 12; i++) {
             float a = i * .227f, r = 84 + (1 - pull) * (i % 3) * 4;
@@ -315,12 +418,174 @@ struct Editor final : AudioProcessorEditor, Timer, KeyListener {
         type(g, {262, 232, 62, 24}, "-50", axis, 13);
         type(g, {436, 232, 62, 24}, "+50", axis, 13);
         type(g, {34, 260, 150, 26}, zh("延遲  10 ms"), axis, 15, Justification::centredLeft);
-        if (heard < 0)
-            type(g, {190, 262, 380, 28}, zh("先唱一句，看看磁鐵吸到哪個音"), card, 15);
+        if (hint.isNotEmpty() || heard < 0)
+            type(g, {150, 264, 440, 26}, hint.isNotEmpty() ? hint : zh("先唱一句，看看磁鐵吸到哪個音"),
+                 hint.isNotEmpty() ? ctart::signal : card, 14);
         type(g, {531, 248, 176, 21}, zh("輸入  ") + ctart::db(meter(0)) + " dBFS", axis, 14,
              Justification::centredRight);
         type(g, {531, 267, 176, 21}, zh("輸出  ") + ctart::db(meter(1)) + " dBFS", axis, 14,
              Justification::centredRight);
+    }
+};
+// 把紙面等比置中，多出來的地方用剪紙補滿。平常放在宿主視窗裡，全螢幕時整個搬到桌面上。
+struct Stage final : Component, Timer {
+    Processor &p;
+    std::unique_ptr<Board> board;
+    std::function<void()> onExpand;
+    Image edge;
+    int lang = -1;
+    explicit Stage(Processor &owner) : p(owner) {
+        setOpaque(true);
+        setWantsKeyboardFocus(true);
+        rebuild();
+        startTimerHz(10);
+    }
+    ~Stage() override { stopTimer(); }
+    float fit() const { return jmin(getWidth() / float(Board::W), getHeight() / float(Board::H)); }
+    void rebuild() {
+        const bool full = board && board->expand.getToggleState();
+        board = std::make_unique<Board>(p);
+        lang = magnetlang::current;
+        board->expand.setToggleState(full, dontSendNotification);
+        board->onExpand = [this] {
+            if (onExpand)
+                onExpand();
+        };
+        addAndMakeVisible(*board);
+        resized();
+    }
+    // 拖拉中先沿用舊底圖，停手後再照實際倍率重印一次。
+    void sharpen() {
+        if (getWidth() < 1)
+            return;
+        float dpi = 1;
+        if (getPeer())
+            if (auto *screen = Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds()))
+                dpi = float(screen->scale);
+        const float outer = Component::getApproximateScaleFactorForComponent(this);
+        const float x = jlimit(2.f, 4.f, fit() * outer * dpi);
+        if (std::abs(board->art.getDensity() - x) > .01f)
+            board->setDensity(x);
+        const auto hole = board->getBounds().transformedBy(board->getTransform());
+        if (jmax(hole.getX(), hole.getY()) > 2) {
+            const float k = jlimit(1.f, 2.f, outer * dpi);
+            edge = Image(Image::RGB, roundToInt(getWidth() * k), roundToInt(getHeight() * k), false, SoftwareImageType());
+            Graphics g(edge);
+            g.addTransform(AffineTransform::scale(k));
+            board->art.margins(g, getWidth(), getHeight(), hole, fit());
+        }
+        repaint();
+    }
+    void resized() override {
+        if (!board || getWidth() < 1)
+            return;
+        const float s = fit();
+        board->setTransform(AffineTransform::scale(s).translated((getWidth() - Board::W * s) * .5f,
+                                                                 (getHeight() - Board::H * s) * .5f));
+        edge = {};
+        settle = 2;
+    }
+    int settle = 0;
+    void timerCallback() override {
+        if (lang != magnetlang::current)
+            rebuild();
+        if (settle && !--settle)
+            sharpen();
+    }
+    void paint(Graphics &g) override {
+        g.fillAll(paper);
+        if (edge.isValid())
+            g.drawImage(edge, getLocalBounds().toFloat(), RectanglePlacement::stretchToFit);
+    }
+    bool keyPressed(const KeyPress &k) override {
+        if (k != KeyPress::escapeKey || !board->expand.getToggleState() || !onExpand)
+            return false;
+        onExpand();
+        return true;
+    }
+    void userTriedToCloseWindow() override {
+        if (board->expand.getToggleState() && onExpand)
+            onExpand();
+    }
+};
+struct Editor final : AudioProcessorEditor {
+    Stage stage;
+    bool full = false;
+    explicit Editor(Processor &owner) : AudioProcessorEditor(owner), stage(owner) {
+        setOpaque(true);
+        addAndMakeVisible(stage);
+        SafePointer<Editor> self(this);
+        stage.onExpand = [self] {
+            MessageManager::callAsync([self] {
+                if (self)
+                    const_cast<Editor *>(self.getComponent())->toggleFull();
+            });
+        };
+        int w = Board::W, h = Board::H;
+        if (magnetlang::prefs().existsAsFile()) {
+            auto file = magnetlang::open();
+            w = file->getIntValue("magnetWidth", w);
+            h = file->getIntValue("magnetHeight", h);
+        }
+        if (auto *screen = Desktop::getInstance().getDisplays().getPrimaryDisplay()) {
+            w = jmin(w, screen->userArea.getWidth() - 40);
+            h = jmin(h, screen->userArea.getHeight() - 90);
+        }
+        setResizable(true, true);
+        setResizeLimits(532, 392, 3840, 2830);
+        setSize(jmax(w, 532), jmax(h, 392));
+        opened = getBounds();
+        stage.sharpen();
+    }
+    ~Editor() override {
+        if (full)
+            toggleFull();
+        // 只有真的改過大小才寫偏好檔。
+        if (getWidth() != opened.getWidth() || getHeight() != opened.getHeight()) {
+            auto file = magnetlang::open();
+            file->setValue("magnetWidth", getWidth());
+            file->setValue("magnetHeight", getHeight());
+            file->save();
+        }
+    }
+    Box opened;
+    // 不靠宿主配合，直接把紙面搬到自己的無框視窗，任何宿主都能全螢幕。
+    void toggleFull() {
+        full = !full;
+        stage.board->expand.setToggleState(full, dontSendNotification);
+        if (full) {
+            auto *screen = Desktop::getInstance().getDisplays().getDisplayForRect(getScreenBounds());
+            const auto area = screen ? screen->totalArea : getScreenBounds();
+            removeChildComponent(&stage);
+            stage.setName(processor.getName());
+            stage.addToDesktop(ComponentPeer::windowAppearsOnTaskbar);
+            stage.setBounds(area);
+            stage.setVisible(true);
+            stage.toFront(true);
+            stage.grabKeyboardFocus();
+        } else {
+            stage.removeFromDesktop();
+            addAndMakeVisible(stage);
+            stage.toBack();
+            resized();
+        }
+        repaint();
+    }
+    void mouseUp(const MouseEvent &) override {
+        if (full)
+            toggleFull();
+    }
+    void resized() override {
+        if (!full)
+            stage.setBounds(getLocalBounds());
+    }
+    void paint(Graphics &g) override {
+        g.fillAll(paper);
+        if (full) {
+            const auto note = getLocalBounds().withSizeKeepingCentre(jmin(getWidth() - 60, 460), 96);
+            stage.board->art.margins(g, getWidth(), getHeight(), note, 1);
+            type(g, note, zh("正在全螢幕顯示，點這裡收回來"), ink, 18);
+        }
     }
 };
 AudioProcessorEditor *Processor::createEditor() { return new Editor(*this); }

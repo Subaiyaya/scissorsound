@@ -1,7 +1,7 @@
 'use strict'
 const RELEASE = {
   github: 'https://github.com/Subaiyaya/scissorsound',
-  download: 'https://github.com/Subaiyaya/scissorsound/releases/tag/v1.0.0'
+  download: 'https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0'
 }
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)]
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -33,7 +33,7 @@ function drawWall() {
   $('#cards').innerHTML = list.map(x => {
     const [a, b] = x.name.split(' ')
     const art = x.id === 'air' ? '<img class="cloudy" src="assets/art/cloud-a.webp" alt="" width="420" height="200" loading="lazy">' : `<img src="assets/art/${x.id}.svg" alt="" width="360" height="360" loading="lazy">`
-    const tag = x.id === 'air' ? t('可下載', 'Out now') : x.id === 'noise' ? t('晚一點', 'Later') : 'v1.0.0'
+    const tag = x.id === 'air' ? t('可下載', 'Out now') : x.id === 'noise' ? t('晚一點', 'Later') : 'v1.1.0'
     return `<li class="card id-${x.id}" style="--c:${x.c};--k:${x.k}"><div class="pic">${art}${tag ? `<em>${tag}</em>` : ''}</div>
       <div class="txt"><h3 class="mark"><span>${a}</span> <span>${b}</span></h3><p class="code">${x.name} (${x.code})</p><p class="say">${t(x.zh, x.en)}</p><p class="hand">${t(x.nz, x.ne)}</p><p class="meta"><span>${x.kind === 'App' ? t('獨立程式', 'Standalone app') : 'VST3'}</span><span>${x.id === 'noise' ? t('預告', 'Preview') : x.lic}</span></p></div></li>`
   }).join('') + (cat === 'all' ? `<li class="card yours"><div class="txt"><p class="q">?</p><h3>${t('還缺什麼？', 'Missing something?')}</h3><p class="say">${t('有想到什麼奇怪的工具，可以到 GitHub 留言。', 'Got a weird idea for a tool? Leave me a note on GitHub.')}</p><a class="btn" href="${RELEASE.github}" rel="noopener">GitHub</a></div></li>` : '')
