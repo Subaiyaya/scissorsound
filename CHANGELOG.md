@@ -10,7 +10,7 @@
 - 直接拖移調或共振峰，移調開關會自己打開。
 - 修正有些情況下重開專案，移調開關沒有照存檔還原。
 - 修音的聲音和 10 ms 延遲沒有變，v1.0.0 的專案可以直接開。
-- [網頁試用版](https://subaiyaya.github.io/scissorsound/try/)上線了。五款效果器不用下載，打開瀏覽器就能玩。
+- [網頁試用版](https://scissorsoundaudio.com/try/)上線了。五款效果器不用下載，打開瀏覽器就能玩。
 
 This one is mostly about Pitch Magnet. Cover Cooker and the other nine plug-ins are identical to v1.0.0.
 
@@ -20,7 +20,7 @@ This one is mostly about Pitch Magnet. Cover Cooker and the other nine plug-ins 
 - Dragging Pitch or Formant turns the shift switch on for you.
 - Fixed a case where the shift switch didn't come back the way you saved it.
 - The sound and the 10 ms latency haven't changed. Projects from v1.0.0 open as they are.
-- There's a [web version](https://subaiyaya.github.io/scissorsound/try/?lang=en) now. Try five of the effects in your browser, no download.
+- There's a [web version](https://scissorsoundaudio.com/try/?lang=en) now. Try five of the effects in your browser, no download.
 
 ## v1.0.0
 

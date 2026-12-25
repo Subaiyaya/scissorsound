@@ -8,7 +8,7 @@ Recorded it. Now what?<br>A small DAW and a pile of vocal tools with silly names
 
 <p>
   <a href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/Download-v1.1.0-C32B20?style=for-the-badge&labelColor=191815" alt="Download v1.1.0"></a>
-  <a href="https://subaiyaya.github.io/scissorsound/?lang=en"><img src="https://img.shields.io/badge/Website-ScissorSound-FFD045?style=for-the-badge&labelColor=191815" alt="Website"></a>
+  <a href="https://scissorsoundaudio.com/?lang=en"><img src="https://img.shields.io/badge/Website-ScissorSound-FFD045?style=for-the-badge&labelColor=191815" alt="Website"></a>
   <a href="README-INSTALL.txt"><img src="https://img.shields.io/badge/Windows-x64-16478C?style=for-the-badge&labelColor=191815" alt="Windows x64"></a>
   <a href="#the-tools"><img src="https://img.shields.io/badge/VST3_+_DAW-195743?style=for-the-badge" alt="VST3 + DAW"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPLv3-453B76?style=for-the-badge&labelColor=191815" alt="AGPLv3"></a>
@@ -30,7 +30,7 @@ Subaiyaya (蘇白)
 
 ## Try it in your browser first
 
-Don't feel like downloading anything? The [web version](https://subaiyaya.github.io/scissorsound/try/?lang=en) just opens. Record 30 seconds from your mic, drop in a bit of your own singing or use the demo, pick a preset, and switch, reorder or tweak all nine tools including Pitch Magnet. Flip between before and after, then save a WAV.
+Don't feel like downloading anything? The [web version](https://scissorsoundaudio.com/try/?lang=en) just opens. Record 30 seconds from your mic, drop in a bit of your own singing or use the demo, pick a preset, and switch, reorder or tweak all nine tools including Pitch Magnet. Flip between before and after, then save a WAV.
 
 It runs the same core code as five of the plug-ins: Volume Babysitter, Tone Barber, Snake Silencer, Vocal Squeezer and Loudness Bouncer. Your audio stays in your browser and is never uploaded. Source and build steps are in [studio/web](studio/web).
 
@@ -77,7 +77,7 @@ The first 11 come in one ZIP. Settings and limits for each one are in the [effec
 </tr>
 </table>
 
-If you'd rather listen first, the [website](https://subaiyaya.github.io/scissorsound/?lang=en) has a before/after of Air Restorer.
+If you'd rather listen first, the [website](https://scissorsoundaudio.com/?lang=en) has a before/after of Air Restorer.
 
 ## The not-so-good bits
 

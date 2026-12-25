@@ -8,7 +8,7 @@
 
 <p>
   <a href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/%E4%B8%8B%E8%BC%89-v1.1.0-C32B20?style=for-the-badge&labelColor=191815" alt="下載 v1.1.0"></a>
-  <a href="https://subaiyaya.github.io/scissorsound/"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-ScissorSound-FFD045?style=for-the-badge&labelColor=191815" alt="官網"></a>
+  <a href="https://scissorsoundaudio.com/"><img src="https://img.shields.io/badge/%E5%AE%98%E7%B6%B2-ScissorSound-FFD045?style=for-the-badge&labelColor=191815" alt="官網"></a>
   <a href="README-INSTALL.txt"><img src="https://img.shields.io/badge/Windows-x64-16478C?style=for-the-badge&labelColor=191815" alt="Windows x64"></a>
   <a href="#工具總覽"><img src="https://img.shields.io/badge/VST3_+_DAW-195743?style=for-the-badge" alt="VST3 + DAW"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-AGPLv3-453B76?style=for-the-badge&labelColor=191815" alt="AGPLv3"></a>
@@ -30,7 +30,7 @@
 
 ## 先在網頁上玩玩看
 
-不想先下載的話，[網頁試用版](https://subaiyaya.github.io/scissorsound/try/)打開就能用。直接用麥克風錄 30 秒、丟一段自己的歌聲，或用示範的，選一個情境，九款工具（含 Pitch Magnet）也能自己開關、排順序、轉參數，再切換前後聽差在哪，滿意就存成 WAV。
+不想先下載的話，[網頁試用版](https://scissorsoundaudio.com/try/)打開就能用。直接用麥克風錄 30 秒、丟一段自己的歌聲，或用示範的，選一個情境，九款工具（含 Pitch Magnet）也能自己開關、排順序、轉參數，再切換前後聽差在哪，滿意就存成 WAV。
 
 裡面是五款效果器的同一份核心程式：Volume Babysitter、Tone Barber、Snake Silencer、Vocal Squeezer、Loudness Bouncer。聲音只在你的瀏覽器裡處理，不會上傳。原始碼和建置方式在 [studio/web](studio/web)。
 
@@ -77,7 +77,7 @@
 </tr>
 </table>
 
-想先聽聽看，[官網](https://subaiyaya.github.io/scissorsound/)有 Air Restorer 的前後對比可以切。
+想先聽聽看，[官網](https://scissorsoundaudio.com/)有 Air Restorer 的前後對比可以切。
 
 ## 先講缺點
 

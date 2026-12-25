@@ -1,6 +1,6 @@
 # ScissorSound 網頁試用版
 
-**線上版：** https://subaiyaya.github.io/scissorsound/try/ · [English](#scissorsound-web-try-it)
+**線上版：** https://scissorsoundaudio.com/try/ · [English](#scissorsound-web-try-it)
 
 30 秒小錄音室：用麥克風錄一段（最長 30 秒，時間到自己停）或丟一段歌聲，九款工具（含 Pitch Magnet）自己開關、排順序、轉參數，前後同音量比較，匯出 WAV。
 `studio/core/` 九款 C++ 核心原封不動，各自編成一個 WebAssembly，用到才編譯，全部包進一個 `index.html`。
@@ -52,7 +52,7 @@ node web/page-test.mjs chromium flow                     # 也可換成 edit、f
 
 # ScissorSound web try-it
 
-**Live:** https://subaiyaya.github.io/scissorsound/try/?lang=en
+**Live:** https://scissorsoundaudio.com/try/?lang=en
 
 A 30-second mini studio: record up to 30 seconds from your mic (it stops by itself) or drop in a vocal, then switch, reorder and tweak nine tools including Pitch Magnet, compare at matched loudness and export a WAV.
 The nine C++ cores from `studio/core/` are compiled unchanged, one WebAssembly module each, compiled on first use and packed into a single `index.html`.

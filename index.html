@@ -10,9 +10,9 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="ScissorSound: free vocal tools with silly names">
 <meta property="og:description" content="Free, open-source tools to learn vocal mixing as you go. 蘇白做的免費人聲混音工具。">
-<meta property="og:url" content="https://subaiyaya.github.io/scissorsound/">
-<meta property="og:image" content="https://subaiyaya.github.io/scissorsound/assets/og.jpg">
-<link rel="canonical" href="https://subaiyaya.github.io/scissorsound/">
+<meta property="og:url" content="https://scissorsoundaudio.com/">
+<meta property="og:image" content="https://scissorsoundaudio.com/assets/og.jpg">
+<link rel="canonical" href="https://scissorsoundaudio.com/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="assets/art/favicon.svg">
 <link rel="stylesheet" href="styles.css">
@@ -228,7 +228,7 @@
   <p class="logo"><b>Scissor</b><b>Sound</b></p>
   <p data-en="Thanks for scrolling all the way down.">謝謝你滑到最下面。</p>
   <p class="fl">© 2026 <a href="https://github.com/Subaiyaya" rel="noopener">蘇白（Subaiyaya）</a>　<a href="CREDITS.txt" data-en="Credits and licences">素材與字型授權</a></p>
-  <p class="fine" data-en="No tracking here, and nothing plays unless you press play. VST is a trademark of Steinberg Media Technologies GmbH.">這個網站沒有追蹤，你沒按播放就不會有聲音。VST 是 Steinberg Media Technologies GmbH 的商標。</p>
+  <p class="fine" data-en="No cookies and no personal tracking, just anonymous visit counts. Nothing plays unless you press play. VST is a trademark of Steinberg Media Technologies GmbH.">這個網站不用 Cookie、不追蹤個人，只算匿名造訪次數；你沒按播放就不會有聲音。VST 是 Steinberg Media Technologies GmbH 的商標。</p>
 </footer>
 
 <button type="button" id="starFab" class="star-fab" aria-haspopup="dialog" aria-controls="starModal" aria-label="到 GitHub 給 ScissorSound 按顆星星" data-en-label="Star ScissorSound on GitHub">
@@ -293,8 +293,7 @@
 
 <noscript><p class="nojs">JavaScript 被關掉了，工具清單和語言切換會出不來。JavaScript is off, so the tool list and language switch won't show up.</p></noscript>
 <script src="app.js"></script>
-<!-- Cloudflare Web Analytics（免費、免 Cookie；從 Cloudflare Dashboard 複製 token 後，替換下方 YOUR_CLOUDFLARE_BEACON_TOKEN 並移除註解即可啟用）
-<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_CLOUDFLARE_BEACON_TOKEN"}'></script>
--->
+<!-- Cloudflare Web Analytics：不用 Cookie，只在正式網域載入，本機驗收不會連外 -->
+<script>if(location.hostname==="scissorsoundaudio.com"){var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token": "cd2cd34764de423ea598f34d44c6beef"}');document.body.appendChild(s);}</script>
 </body>
 </html>
