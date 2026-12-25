@@ -1,0 +1,64 @@
+
+/* ===== 錄音室補充（mock 沒有、真的程式需要的部分）===== */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ss-toolrack{display:flex;flex-direction:column;flex:1;min-height:0}
+#toolRack{display:flex;flex-direction:column;flex:1;min-height:0}
+.proj-name{border:0;background:transparent;font:inherit;width:12em;padding:0;outline-offset:2px}
+.bpm-val input{width:3.2ch;border:0;background:transparent;font:inherit;padding:0;text-align:right;-moz-appearance:textfield}
+.bpm-val input::-webkit-inner-spin-button,.bpm-val input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.lang-sel{height:30px;border:2px solid var(--ink);background:var(--card);font-weight:800;font-size:12px;padding:0 4px}
+.lat-chip{cursor:pointer}
+.lim-chip{margin-left:6px;padding:1px 6px;background:var(--red);color:#fff;font-size:11px;font-weight:900;border:1.5px solid var(--ink)}
+
+/* 時間軸：真的長度、橫向捲動、拍點格線 */
+.lanes-wrap{overflow:auto;background:
+  repeating-linear-gradient(90deg,rgba(255,255,255,.08) 0 1px,transparent 1px var(--bar,160px)),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px var(--beat,40px)),
+  var(--canvas);background-attachment:local}
+#lanesInner{position:relative;min-width:100%}
+.ruler{overflow:hidden}
+.ruler-ticks{display:block;will-change:transform}
+.r-cell{position:absolute;top:0;bottom:0}
+.clip{cursor:grab;touch-action:none;user-select:none}
+.clip:active{cursor:grabbing}
+.clip.sel{outline:2.5px solid var(--yellow);outline-offset:1px;z-index:3}
+.clip .edge{position:absolute;top:0;bottom:0;width:8px;cursor:ew-resize;z-index:2}
+.clip .edge.l{left:0}.clip .edge.r{right:0}
+.clip .edge:hover{background:rgba(255,255,255,.35)}
+.clip canvas{pointer-events:none}
+.rec-live{position:absolute;top:6px;bottom:6px;background:repeating-linear-gradient(135deg,rgba(195,43,32,.55) 0 6px,rgba(195,43,32,.35) 6px 12px);border:2px solid var(--red);border-radius:3px;pointer-events:none}
+.th-x{margin-left:4px;width:20px;height:20px;border:1.5px solid #555B66;background:transparent;color:#C9CED8;font-weight:900;line-height:1;border-radius:2px}
+.th-x:hover{background:var(--red);color:#fff;border-color:var(--ink)}
+.th-rename{width:9em;font:inherit;font-weight:900;background:#1B1D21;color:#fff;border:1.5px solid var(--yellow);padding:0 4px}
+.th-fx-badge.busy{background:var(--yellow);color:var(--ink)}
+.th-meter i{transition:width .05s linear}
+
+/* 工具面板：圖的狀態小標、拖拉中的貼紙 */
+.viz-busy{position:absolute;left:8px;bottom:8px;padding:2px 7px;background:var(--yellow);border:1.5px solid var(--ink);font-size:11px;font-weight:900}
+.viz-busy.off{background:var(--card);color:var(--ink-soft)}
+.viz-note{position:absolute;left:8px;top:6px;font-size:10.5px;font-weight:800;color:rgba(25,24,21,.5)}
+.tool-graph{touch-action:none}
+.tool-sticker.dragging{z-index:5;box-shadow:6px 7px 0 var(--ink);cursor:grabbing;transition:none}
+.tool-sticker.drop-before{margin-left:26px}
+.tool-sticker:focus-visible{outline:3px solid #2A7AE4;outline-offset:3px}
+
+/* 對話框與通知 */
+.dlg-note{font-size:12.5px;color:var(--ink-soft);margin:0 0 12px;font-weight:700;line-height:1.5}
+.dlg-note.strong{color:var(--ink)}
+.dlg-row{display:flex;align-items:center;gap:12px;margin:0 0 10px}
+.dlg-check{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:800;margin:4px 0 6px}
+#latDlg{width:min(520px,92vw)}
+.picker-all{grid-column:1/-1;margin:0;font-weight:800}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:min(640px,90vw);padding:10px 16px;background:var(--ink);color:var(--yellow);font-weight:800;border:2px solid var(--yellow);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
+.storage-bar{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:8px 16px;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-top:2px solid var(--ink)}
+.fatal{position:fixed;inset:auto 16px 16px;padding:12px;background:var(--red);color:#fff;font-weight:800}
+.phone-notice{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--grain),var(--paper);overflow:auto}
+body:has(.phone-notice:not([hidden])){overflow:auto}
+.pn-card{max-width:520px;padding:22px;border:3px solid var(--ink);background:var(--grain),var(--card);box-shadow:5px 5px 0 var(--ink)}
+.pn-card h1{font-size:22px;margin:16px 0 10px}
+.pn-card p{font-size:15px;line-height:1.6;font-weight:700;color:var(--ink-soft)}
+.lane.empty-lane{justify-content:flex-start;padding-left:0}
+.lane.empty-lane .drop-zone{position:sticky;left:24px}
+.empty-toolbox{flex:1}
+.sync-chip{margin-left:6px;padding:1px 6px;background:var(--yellow);color:var(--ink);font-size:11px;font-weight:900;border:1.5px solid var(--ink);white-space:nowrap}
+.viz-busy.preview,.th-fx-badge.preview{background:#A8DDF0;color:var(--ink)}

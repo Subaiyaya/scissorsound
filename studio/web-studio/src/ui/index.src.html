@@ -1,0 +1,136 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="{{csp}}">
+<title>ScissorSound 翻唱錄音室</title>
+<link rel="icon" type="image/svg+xml" href="{{art:favicon.svg}}">
+<style>{{css}}</style>
+</head>
+<body>
+<div class="studio-shell" id="shell" hidden>
+  <header class="topbar">
+    <div class="top-left">
+      <span class="brand-logo" aria-label="ScissorSound"><b>Scissor</b><b>Sound</b></span>
+      <span class="studio-tag" data-t="studio"></span>
+      <span class="proj-pill"><input class="proj-name" id="projName" spellcheck="false" maxlength="60"></span>
+    </div>
+    <div class="transport" role="group">
+      <button type="button" class="t-btn icon-only" id="btnRewind" data-tip="rewind"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2.5v14H6zm3.5 7 9.5 6.5V5.5z"/></svg></button>
+      <button type="button" class="t-btn play-btn" id="btnPlay" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path id="playIcon" d="M7 5v14l12-7z"/></svg><span id="playTxt"></span></button>
+      <button type="button" class="t-btn rec-btn" id="btnRec" aria-pressed="false"><span class="rec-dot" aria-hidden="true"></span><span id="recTxt"></span></button>
+      <button type="button" class="t-btn icon-only toggle-btn" id="btnLoop" aria-pressed="false" data-tip="loop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button>
+      <div class="time-box"><span class="time-cur" id="timeCur">00:00.0</span><span class="time-sep">/</span><span class="time-tot" id="timeTot">00:00.0</span></div>
+      <div class="bpm-box">
+        <label class="bpm-val" data-tip="bpm"><input id="bpmNum" type="number" min="30" max="300" step="1" inputmode="numeric"><small>BPM</small></label>
+        <button type="button" class="metro-btn" id="btnMetro" aria-pressed="true" data-t="metro"></button>
+      </div>
+    </div>
+    <div class="top-right">
+      <select id="langSel" class="lang-sel" aria-label="Language"></select>
+      <span class="local-pill" data-tip="localTip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v11H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/></svg><span data-t="local"></span></span>
+      <button type="button" class="t-btn export-btn" id="btnExport" data-t="export"></button>
+    </div>
+  </header>
+
+  <div class="subbar">
+    <div class="sub-left">
+      <span class="track-count" id="trackCount"></span>
+      <div class="sub-acts">
+        <button type="button" class="mini-btn mint" id="btnImportBacking" data-t="addBacking"></button>
+        <button type="button" class="mini-btn peach" id="btnAddVocal" data-t="addVocal"></button>
+      </div>
+    </div>
+    <div class="sub-right">
+      <div class="edit-group">
+        <button type="button" class="mini-btn" id="btnCut"><img src="{{art:scissors.svg}}" alt=""><span data-t="cut"></span></button>
+        <button type="button" class="mini-btn" id="btnUndo" data-t="undo"></button>
+        <button type="button" class="mini-btn" id="btnRedo" data-t="redo"></button>
+        <span class="sep-v"></span>
+        <button type="button" class="mini-btn" id="btnSnap" aria-pressed="true" data-t="snap"></button>
+        <button type="button" class="mini-btn" id="btnZoomOut" data-tip="zoomOut">－</button>
+        <button type="button" class="mini-btn" id="btnZoomIn" data-tip="zoomIn">＋</button>
+      </div>
+      <div class="master-strip">
+        <button type="button" class="lat-chip" id="latChip" aria-haspopup="dialog"></button>
+        <div class="master-meter-wrap">
+          <span data-t="master"></span>
+          <div class="master-meter" aria-hidden="true"><div class="m-bar"><i id="mBarL"></i></div><div class="m-bar"><i id="mBarR"></i></div></div>
+          <span class="master-db" id="masterDb">-- dB</span>
+          <span class="lim-chip" id="limChip" hidden></span>
+          <span class="sync-chip" id="syncChip" role="status" hidden></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <main class="workspace">
+    <aside class="headers-col">
+      <div class="ruler-corner"><span data-t="trackCol"></span><span id="rateTxt">48 kHz</span></div>
+      <div class="track-headers scroller scroller-dark" id="trackHeaders"></div>
+      <button type="button" class="add-track-row" id="btnAddTrackRow"></button>
+    </aside>
+    <section class="timeline-col">
+      <div class="ruler" id="ruler"><div class="ruler-ticks" id="rulerTicks"></div></div>
+      <div class="lanes-wrap scroller scroller-dark" id="lanesWrap">
+        <div id="lanesInner"><div id="lanes"></div><div class="playhead" id="playhead"></div></div>
+        <div class="lane-empty-footer" id="laneFooter"></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="rack">
+    <div class="rack-top">
+      <div class="rack-who">
+        <span class="rack-track-pill" id="rackTrackPill"></span>
+        <span class="rack-label" id="rackLabel"></span>
+        <button type="button" class="bypass-all-btn" id="btnBypassAll" aria-pressed="false"></button>
+      </div>
+      <div class="presets-bar scroller" id="presetsBar" role="group"></div>
+    </div>
+    <div id="toolRack"></div>
+    <div class="empty-toolbox scroller" id="emptyBox" hidden></div>
+  </section>
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<div class="phone-notice" id="phone" hidden>
+  <div class="pn-card"><span class="brand-logo"><b>Scissor</b><b>Sound</b></span><h1 id="phoneTitle"></h1><p id="phoneBody"></p><p id="phoneTry"></p></div>
+</div>
+
+<dialog id="pickerDlg" class="ss-dialog"><h2 class="dlg-title" data-t="pickerTitle"></h2><div class="picker-grid" id="pickerGrid"></div><div class="dlg-acts"><button type="button" class="t-btn" id="pickerClose" data-t="close"></button></div></dialog>
+
+<dialog id="exportDlg" class="ss-dialog">
+  <h2 class="dlg-title" data-t="exportTitle"></h2>
+  <p class="dlg-meta" id="exportMeta"></p>
+  <ul class="dlg-list" id="exportList"></ul>
+  <p class="dlg-note" data-t="exportNote"></p>
+  <p class="dlg-note strong" id="exportStatus"></p>
+  <label class="dlg-check"><input type="checkbox" id="limiterOn"> <span data-t="limiter"></span></label>
+  <div class="dlg-acts"><button type="button" class="t-btn" id="exportClose" data-t="exportNo"></button><button type="button" class="t-btn rec-btn" id="exportGo" data-t="exportGo"></button></div>
+</dialog>
+
+<dialog id="latDlg" class="ss-dialog">
+  <h2 class="dlg-title" data-t="latTitle"></h2>
+  <p class="dlg-note" data-t="latHelp"></p>
+  <label class="param-item"><span class="param-top"><span class="param-name" data-t="latManual"></span><span class="param-val" id="latVal"></span></span><input type="range" class="ss-range" id="latRange" min="0" max="400" step="1"></label>
+  <p class="dlg-note" id="latGuess"></p>
+  <div class="dlg-row"><button type="button" class="t-btn" id="latMeasure" data-t="latMeasure"></button><span class="dlg-note" id="latResult"></span></div>
+  <p class="dlg-note" data-t="latHow"></p>
+  <label class="param-item"><span class="param-top"><span class="param-name" data-t="countIn"></span><span class="param-val" id="countVal"></span></span><input type="range" class="ss-range" id="countRange" min="0" max="2" step="1"></label>
+  <label class="dlg-check"><input type="checkbox" id="procOn"> <span data-t="processing"></span></label>
+  <p class="dlg-note" data-t="processingHelp"></p>
+  <div class="dlg-acts"><button type="button" class="t-btn" id="latClose" data-t="close"></button></div>
+</dialog>
+
+<script type="text/plain" id="code-worker">{{worker}}</script>
+<script type="text/plain" id="code-mixer">{{mixer}}</script>
+<script type="text/plain" id="code-recorder">{{recorder}}</script>
+{{cores}}
+{{arts}}
+<script>{{app}}</script>
+<template id="legal"><pre>{{legal}}</pre></template>
+</body>
+</html>
