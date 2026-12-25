@@ -191,6 +191,177 @@ function setLang(l, save) {
 $$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.set, true)))
 $('[data-link=github]').href = RELEASE.github
 $('[data-link=download]').href = RELEASE.download || RELEASE.github
+$('[data-link=star]').href = RELEASE.github
 let saved; try { saved = localStorage.getItem('ss-lang') } catch { }
-const asked = new URLSearchParams(location.search).get('lang')
+const params = new URLSearchParams(location.search)
+const asked = params.get('lang')
 setLang(['zh', 'en'].find(l => l === asked) || ['zh', 'en'].find(l => l === saved) || (/^zh/i.test(navigator.language) ? 'zh' : 'en'))
+
+/* ---------- GitHub 按星星彈窗（零追蹤、低摩擦） ---------- */
+;(function initStarModal() {
+  const dialog = $('#starModal')
+  const card = dialog?.querySelector('.star-card')
+  const fab = $('#starFab')
+  const goBtn = $('#starGo')
+  const laterBtn = $('#starLater')
+  const closeBtn = $('#starClose')
+  const doneBtn = $('#starDone')
+  if (!dialog || !card || !fab) return
+
+  const STORE_KEY = 'ss-star-v1'
+  const COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000
+  const DOWNLOAD_DELAY_MS = 1200
+  const DWELL_MS = 25000
+  const SCROLL_RATIO = 0.55
+
+  let autoShown = false
+  let reachedDepth = false
+  let downloadTimer = 0
+  let dwellTimer = 0
+  let autoCloseTimer = 0
+  let supportsDisplayTransition
+  const enteredAt = Date.now()
+
+  function readStore() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY)
+      return raw ? JSON.parse(raw) : null
+    } catch { return null }
+  }
+  function writeStore(state) {
+    try {
+      const prev = readStore()
+      if (prev?.state === 'starred' && state !== 'starred') return
+      localStorage.setItem(STORE_KEY, JSON.stringify({ state, at: Date.now() }))
+    } catch { }
+  }
+  function canAutoShow() {
+    if (autoShown) return false
+    const s = readStore()
+    if (!s) return true
+    if (s.state === 'starred') return false
+    if (s.state === 'dismissed' && Date.now() - (s.at || 0) < COOLDOWN_MS) return false
+    return true
+  }
+  function syncFab() {
+    const starred = readStore()?.state === 'starred'
+    fab.classList.toggle('is-starred', starred)
+  }
+
+  function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) return false
+    const probe = document.createElement('div')
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;'
+    document.body.appendChild(probe)
+    getComputedStyle(probe).display
+    probe.style.display = 'none'
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block'
+    probe.remove()
+    return supportsDisplayTransition
+  }
+  function supportsTopLayerExit() {
+    return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay())
+  }
+  async function closeModal() {
+    clearTimeout(autoCloseTimer)
+    if (!dialog.open) return
+    if (!calm && !supportsTopLayerExit()) {
+      dialog.setAttribute('data-closing', '')
+      const anims = dialog.getAnimations({ subtree: true })
+      if (anims.length) {
+        await Promise.race([
+          Promise.allSettled(anims.map(a => a.finished)),
+          new Promise(r => setTimeout(r, 400))
+        ])
+      }
+      if (!dialog.hasAttribute('data-closing')) return
+      dialog.removeAttribute('data-closing')
+    }
+    if (dialog.open) dialog.close()
+  }
+
+  function openModal({ manual = false } = {}) {
+    clearTimeout(autoCloseTimer)
+    if (dialog.open) return
+    dialog.removeAttribute('data-closing')
+    dialog.dataset.state = 'ask'
+    if (!manual) {
+      autoShown = true
+      clearTimeout(downloadTimer)
+      clearTimeout(dwellTimer)
+    }
+    dialog.showModal()
+  }
+
+  // Backdrop click light-dismiss (covers card padding and browsers without closedby)
+  const isOutsideCard = e => {
+    const r = card.getBoundingClientRect()
+    return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom
+  }
+  let pressedOutside = false
+  dialog.addEventListener('pointerdown', e => { pressedOutside = isOutsideCard(e) })
+  dialog.addEventListener('pointerup', e => {
+    if (pressedOutside && isOutsideCard(e)) closeModal()
+    pressedOutside = false
+  })
+
+  dialog.addEventListener('cancel', e => {
+    if (!calm && !supportsTopLayerExit()) {
+      e.preventDefault()
+      closeModal()
+    }
+  })
+
+  dialog.addEventListener('close', () => {
+    clearTimeout(autoCloseTimer)
+    dialog.removeAttribute('data-closing')
+    if (dialog.dataset.state !== 'thanks') writeStore('dismissed')
+    dialog.returnValue = ''
+    syncFab()
+  })
+
+  closeBtn?.addEventListener('click', () => closeModal())
+  laterBtn?.addEventListener('click', () => closeModal())
+  doneBtn?.addEventListener('click', () => closeModal())
+
+  goBtn?.addEventListener('click', () => {
+    autoShown = true
+    writeStore('starred')
+    syncFab()
+    dialog.dataset.state = 'thanks'
+    doneBtn?.focus()
+    clearTimeout(autoCloseTimer)
+    autoCloseTimer = setTimeout(() => closeModal(), 2600)
+  })
+
+  fab.addEventListener('click', () => openModal({ manual: true }))
+
+  // 高意願觸發：點擊下載按鈕後 1.2 秒溫柔彈出
+  $$('[data-star-trigger=download]').forEach(el => {
+    el.addEventListener('click', () => {
+      if (!canAutoShow() || dialog.open) return
+      clearTimeout(downloadTimer)
+      downloadTimer = setTimeout(() => {
+        if (canAutoShow() && !dialog.open) openModal({ manual: false })
+      }, DOWNLOAD_DELAY_MS)
+    })
+  })
+
+  // 深度瀏覽備援觸發：捲動超過 55% 且停留滿 25 秒
+  function checkScrollTrigger() {
+    if (!canAutoShow() || dialog.open) return
+    const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+    if (maxScroll > 0 && window.scrollY / maxScroll >= SCROLL_RATIO) reachedDepth = true
+    if (reachedDepth && Date.now() - enteredAt >= DWELL_MS) openModal({ manual: false })
+  }
+  window.addEventListener('scroll', checkScrollTrigger, { passive: true })
+  dwellTimer = setTimeout(checkScrollTrigger, DWELL_MS)
+
+  syncFab()
+
+  // 預覽參數：?preview-star=1 直接預覽，不影響一般訪客
+  if (params.get('preview-star') === '1') {
+    requestAnimationFrame(() => openModal({ manual: true }))
+  }
+})()

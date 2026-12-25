@@ -44,9 +44,9 @@
     <h1 class="only-en" lang="en"><span class="slab">Recorded it.</span><span class="line2"><span class="slip">Now</span><i class="cut c1">wh</i><i class="cut c2">a</i><i class="cut c3">t?</i></span></h1>
     <p class="lead" data-en="Learning to mix takes more time and money than most people can spare. I made these tools so you can try a simple vocal mix and pick up the basics as you go. 13 tools, free and open source.">學混音的時間跟金錢成本對大多數人來說太高了，所以想做一套免費開源的小工具，讓大家輕鬆動手做簡易人聲混音、邊玩邊懂基礎概念。總共 13 款，免費，開源。</p>
     <div class="cta">
-      <a class="btn red" href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0" data-en="Download v1.1.0">下載 v1.1.0</a>
+      <a class="btn red" href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0" data-star-trigger="download" target="_blank" rel="noopener noreferrer" data-en="Download v1.1.0">下載 v1.1.0</a>
       <a class="btn sky" href="./try/" data-en="Try in browser">網頁試用</a>
-      <a class="btn ink" href="https://github.com/Subaiyaya/scissorsound" data-link="github" rel="noopener">GitHub</a>
+      <a class="btn ink" href="https://github.com/Subaiyaya/scissorsound" data-link="github" target="_blank" rel="noopener noreferrer">GitHub</a>
       <a class="btn paper-btn" href="#listen" data-en="Hear the difference">先聽聽看差在哪</a>
     </div>
   </div>
@@ -192,7 +192,7 @@
       <footer class="hand" data-en="Subaiyaya 蘇白">蘇白 Subaiyaya</footer>
     </blockquote>
     <ol class="road">
-      <li class="paper"><span class="when" data-en="Now">現在</span><h3 data-en="v1.1.0 is out">v1.1.0 已經放出來了</h3><p><a href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0" data-en="Download for Windows x64">Windows x64 直接載</a></p></li>
+      <li class="paper"><span class="when" data-en="Now">現在</span><h3 data-en="v1.1.0 is out">v1.1.0 已經放出來了</h3><p><a href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0" data-star-trigger="download" target="_blank" rel="noopener noreferrer" data-en="Download for Windows x64">Windows x64 直接載</a></p></li>
       <li class="paper"><span class="when" data-en="In the ZIP">打開 ZIP</span><h3 data-en="Where to start">第一次用？</h3><p data-en="Start with Cover Cooker. To use the ten plug-ins in your DAW, follow README-INSTALL.txt.">先打開 Cover Cooker 玩玩看。想在自己的 DAW 用這十款外掛，照 README-INSTALL.txt 裝就好。</p></li>
       <li class="paper"><span class="when" data-en="Later">之後</span><h3 data-en="Still on my list">還想做的</h3><p data-en="Add Hiss Hunter, then try macOS builds of the effects. I can't look after Linux on my own, so I'd need some help there.">先把 Hiss Hunter 放進來，再試試效果器的 macOS 版。Linux 我一個人顧不來，想找人一起弄。</p></li>
     </ol>
@@ -206,11 +206,11 @@
       <div class="coupon c-main"><img src="assets/art/daw.svg" alt="" width="360" height="360" loading="lazy">
         <div><h3 data-en="ScissorSound for Windows">ScissorSound Windows 版</h3>
         <p data-en="Cover Cooker and ten VST3 plug-ins in one ZIP for Windows x64.">Cover Cooker 加十款 VST3，Windows x64 一包下載。</p>
-        <a class="btn red" data-link="download" href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0" rel="noopener" data-en="Download v1.1.0">點這裡下載 v1.1.0</a></div></div>
+        <a class="btn red" data-link="download" data-star-trigger="download" href="https://github.com/Subaiyaya/scissorsound/releases/tag/v1.1.0" target="_blank" rel="noopener noreferrer" data-en="Download v1.1.0">點這裡下載 v1.1.0</a></div></div>
       <div class="coupon c-air"><img src="assets/art/cloud-a.webp" alt="" width="420" height="200" loading="lazy">
         <div><h3>Air Restorer</h3>
         <p data-en="This one's ready. Windows x64, with a CPU version and an NVIDIA one.">這個現在就能用。Windows x64，有 CPU 版和 NVIDIA 顯示卡版。</p>
-        <a class="btn ink" href="https://github.com/Subaiyaya/AirRestore/releases/latest" rel="noopener" data-en="Download">下載</a></div></div>
+        <a class="btn ink" data-star-trigger="download" href="https://github.com/Subaiyaya/AirRestore/releases/latest" target="_blank" rel="noopener noreferrer" data-en="Download">下載</a></div></div>
     </div>
     <h3 class="known" data-en="The not-so-good bits">先講缺點</h3>
     <ul class="limits">
@@ -230,7 +230,71 @@
   <p class="fl">© 2026 <a href="https://github.com/Subaiyaya" rel="noopener">蘇白（Subaiyaya）</a>　<a href="CREDITS.txt" data-en="Credits and licences">素材與字型授權</a></p>
   <p class="fine" data-en="No tracking here, and nothing plays unless you press play. VST is a trademark of Steinberg Media Technologies GmbH.">這個網站沒有追蹤，你沒按播放就不會有聲音。VST 是 Steinberg Media Technologies GmbH 的商標。</p>
 </footer>
+
+<button type="button" id="starFab" class="star-fab" aria-haspopup="dialog" aria-controls="starModal" aria-label="到 GitHub 給 ScissorSound 按顆星星" data-en-label="Star ScissorSound on GitHub">
+  <svg class="star-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg>
+  <span class="star-fab-txt" data-en="Star on GitHub">GitHub 按顆星</span>
+</button>
+
+<dialog id="starModal" class="star-dialog" closedby="any" aria-labelledby="starTitle" data-state="ask">
+  <div class="star-card paper">
+    <i class="tape star-tape" aria-hidden="true"></i>
+    <button type="button" id="starClose" class="star-x" aria-label="關閉" data-en-label="Close">
+      <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M4 4l12 12M16 4L4 16"/></svg>
+    </button>
+
+    <div class="star-ask">
+      <div class="star-head">
+        <div class="star-badge" aria-hidden="true">
+          <img src="assets/art/star.webp" alt="" width="220" height="220">
+        </div>
+        <div class="star-hgroup">
+          <p class="star-tag" data-en="<span>Free &amp; open</span> Quick note"><span>免費開源</span> 給你的小紙條</p>
+          <h1 id="starTitle" class="star-title" tabindex="-1" autofocus data-en="If it helped, drop a star on GitHub"><span>喜歡的話，</span><span>送我一顆星星吧</span></h1>
+        </div>
+      </div>
+
+      <p class="star-copy" data-en="ScissorSound is free and open source—no ads, no account needed. If it's useful to you, a star on GitHub genuinely keeps me going and helps more people learning to mix find it.">這套工具全程免費開源，沒有廣告也不用帳號。如果剛好幫上你的忙，去 GitHub 按顆星星就是對我最大的鼓勵，也能讓更多想學混音的人看到它。</p>
+
+      <div class="star-guide">
+        <div class="star-mock" aria-hidden="true">
+          <span class="star-repo">Subaiyaya / <b>scissorsound</b></span>
+          <span class="star-pill-wrap">
+            <span class="star-pill">★ Star</span>
+            <span class="star-arrow" data-en="← click this">← 按這顆</span>
+          </span>
+        </div>
+        <p class="star-tip" data-en="Never used GitHub? Just open the page and click <b>★ Star</b> in the top-right corner—takes 3 seconds.">沒用過 GitHub 也沒關係：點開頁面後，按右上角那顆 <b>★ Star</b> 就完成了（只要 3 秒！）。</p>
+      </div>
+
+      <div class="star-actions">
+        <a id="starGo" class="btn red star-go" data-link="star" href="https://github.com/Subaiyaya/scissorsound" target="_blank" rel="noopener noreferrer">
+          <svg class="star-ico" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2.4l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.2l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg>
+          <span data-en="Star on GitHub">去 GitHub 按顆星星</span>
+        </a>
+        <button type="button" id="starLater" class="star-later" data-en="Maybe later">先逛逛，下次再說</button>
+      </div>
+
+      <div class="star-foot">
+        <p class="fine" data-en="No tracking. Close this and it won't bug you for two weeks.">不追蹤、不煩人，關掉後兩週內不會再跳出來。</p>
+        <span class="hand star-sig" data-en="— Subaiyaya">— 蘇白</span>
+      </div>
+    </div>
+
+    <div class="star-thanks" aria-live="polite">
+      <img class="star-thx-art" src="assets/art/star.webp" alt="" width="220" height="220">
+      <h2 class="star-thx-title" data-en="Thank you for the star!">謝謝你的星星！</h2>
+      <p class="star-thx-copy" data-en="That genuinely means a lot. Have fun recording and mixing—I won't pop this up again.">真的超感謝你，祝你錄音混音都順順利利。之後就不會再跳出來打擾你囉！</p>
+      <p class="hand star-thx-sig" data-en="Subaiyaya">蘇白 Subaiyaya</p>
+      <button type="button" id="starDone" class="btn sky star-done" data-en="Back to the page">好的，收起來</button>
+    </div>
+  </div>
+</dialog>
+
 <noscript><p class="nojs">JavaScript 被關掉了，工具清單和語言切換會出不來。JavaScript is off, so the tool list and language switch won't show up.</p></noscript>
 <script src="app.js"></script>
+<!-- Cloudflare Web Analytics（免費、免 Cookie；從 Cloudflare Dashboard 複製 token 後，替換下方 YOUR_CLOUDFLARE_BEACON_TOKEN 並移除註解即可啟用）
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "YOUR_CLOUDFLARE_BEACON_TOKEN"}'></script>
+-->
 </body>
 </html>
