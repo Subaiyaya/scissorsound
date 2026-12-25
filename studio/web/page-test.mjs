@@ -117,7 +117,8 @@ if (part === 'flow') {
   const jobs = [[44100, 1, 'auto'], [48000, 2, 'muffled'], [44100, 2, 'uneven'], [48000, 1, 'hissy'], [44100, 1, 'thin'], [48000, 2, 'roomy'], [44100, 2, 'dry'], [48000, 1, 'pitchy']];
   let worst = 0;
   for (const [rate, channels, scene] of jobs) {
-    const page = await visit(), tag = `${rate} Hz ${channels} 聲道 ${scene}`, x = voice(rate, channels, 6);
+    // 播放那組用 20 秒：雲端無聲音效卡的時鐘比真實快，6 秒可能在按暫停前就播完。
+    const page = await visit(), tag = `${rate} Hz ${channels} 聲道 ${scene}`, x = voice(rate, channels, scene === 'muffled' ? 20 : 6);
     check(await load(page, wav(`${rate}-${channels}.wav`, x, rate)) === null, `${tag} 沒跑完`);
     if (scene !== 'auto') { const n = await renders(page); await page.click(`[data-scene=${scene}]`); await fresh(page, n); }
     const i = await info(page), saved = await download(page);
@@ -145,7 +146,7 @@ if (part === 'flow') {
       const later = await page.evaluate(() => [tryit.place, tryit.state.player.playing, tryit.state.stats.renders]);
       check(at[0] === later[0] && !later[1], `暫停後還在走 ${JSON.stringify([at, later])}`);
       await page.focus('#seek'); await page.keyboard.press('End');
-      check(await page.evaluate(() => tryit.place) > 5.9, '鍵盤拉不到結尾');
+      check(await page.evaluate(() => tryit.place) > 19.9, '鍵盤拉不到結尾');
     }
     outsideOk(page, tag);
     await page.context().close();
