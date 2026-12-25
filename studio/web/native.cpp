@@ -18,7 +18,7 @@ struct Api {
     const ct_param *(*params)(int *);
 };
 #define API(t) {#t, ct_##t##_create, ct_##t##_prepare, ct_##t##_set_param, ct_##t##_process, ct_##t##_latency, ct_##t##_destroy, ct_##t##_params}
-const Api all[] = {API(push), API(eq), API(glue), API(ess), API(ride), API(click), API(room), API(space)};
+const Api all[] = {API(push), API(eq), API(glue), API(ess), API(ride), API(click), API(room), API(space), API(magnet)};
 int main(int argc, char **argv) {
     if (argc < 7) return 2;
     const Api *a = nullptr;
