@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // 不靠任何產生的膠水程式，瀏覽器和 Node 共用。
 export async function load(bytes) {
-  const module = await WebAssembly.compile(bytes);
+  const module = bytes instanceof WebAssembly.Module ? bytes : await WebAssembly.compile(bytes);
   const imports = {};
   for (const {module: ns, name, kind} of WebAssembly.Module.imports(module)) {
     if (kind !== 'function') throw new Error(`未預期的匯入 ${ns}.${name}`);

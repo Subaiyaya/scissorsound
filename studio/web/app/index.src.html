@@ -28,22 +28,45 @@
     <img class="a-vinyl" src="{{art:vinyl.webp}}" alt="">
     <img class="a-mouth" src="{{art:mouth.webp}}" alt="">
     <img class="a-stk a-snake" src="{{art:ess.svg}}" alt="">
-    <img class="a-stk a-juice" src="{{art:glue.svg}}" alt="">
+    <img class="a-stk a-juice" src="{{art:magnet.svg}}" alt="">
   </div>
   <div class="drop paper" id="drop">
     <i class="tape t1"></i><i class="tape t2"></i>
     <div id="empty">
-      <h2 data-t="drop"></h2>
-      <p data-t="dropHint"></p>
+      <h2 data-t="srcTitle"></h2>
+      <p data-t="srcHint"></p>
       <div class="acts">
-        <button type="button" class="btn red" id="choose" data-t="choose"></button>
+        <button type="button" class="btn red" id="record"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.93V21h3v2H8v-2h3v-3.07A7 7 0 0 1 5 11z"/></svg><span data-t="record"></span></button>
+        <button type="button" class="btn" id="choose" data-t="choose"></button>
         <button type="button" class="btn" id="demo" data-t="demo"></button>
       </div>
       <p class="fine" data-t="demoCredit"></p>
     </div>
+    <div id="rec" hidden>
+      <h2 data-t="recTitle"></h2>
+      <p class="fine" id="recNote"></p>
+      <div class="clock" aria-live="off"><b id="recTime">0:00.0</b><span>/ 0:30.0</span><em id="recLeft"></em></div>
+      <div class="timebar" id="timebar" role="progressbar" aria-valuemin="0" aria-valuemax="30"><i></i></div>
+      <div class="meter-row"><span data-t="recLevel"></span><div class="meter" id="meter" role="meter" aria-valuemin="-60" aria-valuemax="0"><i></i><s></s></div></div>
+      <p class="fine" id="recLevelNote" role="status"></p>
+      <label class="check"><input type="checkbox" id="raw"><span><b data-t="rawTitle"></b><small data-t="rawHint"></small></span></label>
+      <div class="acts">
+        <button type="button" class="btn red" id="recGo"></button>
+        <button type="button" class="btn" id="recCancel" data-t="recCancel"></button>
+      </div>
+    </div>
     <div id="loaded" hidden>
       <p class="file"><b id="name"></b><span id="length"></span></p>
-      <button type="button" class="btn" id="change" data-t="change"></button>
+      <div id="window" class="window" hidden>
+        <h3 data-t="windowTitle"></h3>
+        <p class="fine" data-t="windowHint"></p>
+        <div class="scope mini"><canvas id="overview" aria-hidden="true"></canvas><i id="frame"></i><input type="range" id="from" min="0" max="1000" value="0" step="1"></div>
+        <p class="fine" id="windowText"></p>
+      </div>
+      <div class="acts">
+        <button type="button" class="btn red" id="retake" data-t="retake" hidden></button>
+        <button type="button" class="btn" id="change" data-t="change"></button>
+      </div>
     </div>
     <p class="alert" id="alert" role="alert" hidden></p>
     <input type="file" id="file" accept="audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg" hidden>
@@ -57,45 +80,67 @@
   <div class="scenes" id="scenes" role="group"></div>
 </section>
 
-<section class="result tear" id="result" hidden>
-  <div id="work" class="work paper" hidden>
-    <p class="big" id="workText" role="status" data-t="working"></p>
-    <div class="cutline" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="workText"><i></i><img src="{{art:scissors.svg}}" alt=""></div>
-    <button type="button" class="btn" id="cancel" data-t="cancel"></button>
-  </div>
-  <div id="done" hidden>
-    <h2 data-t="step3"></h2>
-    <div class="deck paper">
-      <i class="tape t1"></i><i class="tape t2"></i>
-      <div class="ab" role="group">
-        <button type="button" id="before" aria-pressed="false" data-t="before"></button><button type="button" id="after" aria-pressed="true" data-t="after"></button>
-      </div>
-      <div class="scope"><canvas id="wave" aria-hidden="true"></canvas><input type="range" id="seek" min="0" max="1000" value="0" step="1"></div>
-      <div class="ctl">
-        <button type="button" class="btn red" id="play"></button>
-        <span class="time" id="time">0:00</span>
-        <button type="button" class="btn ink" id="save" data-t="save"></button>
-      </div>
-      <p class="fair" data-t="fair"></p>
-      <p class="fine" id="savedNote" role="status"></p>
-      <p class="fine phone" data-t="phone"></p>
+<section class="studio tear" id="studio">
+  <div class="cols">
+    <div class="rack">
+      <h2 data-t="chainTitle"></h2>
+      <p class="sub" data-t="chainHint"></p>
+      <ol class="chain" id="chain"></ol>
     </div>
-    <h3 class="crew-h" data-t="crew"></h3>
-    <ul class="crew" id="crew"></ul>
-    <p class="more"><span data-t="more"></span> <a class="btn" href="https://subaiyaya.github.io/scissorsound/" rel="noopener noreferrer" target="_blank" data-t="site"></a></p>
+    <aside class="listen" id="result">
+      <h2 data-t="step3"></h2>
+      <div class="deck paper">
+        <i class="tape t1"></i><i class="tape t2"></i>
+        <p class="wait" id="wait"></p>
+        <div id="work" class="work" hidden>
+          <p class="big" id="workText" role="status"></p>
+          <div class="cutline" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-labelledby="workText"><i></i><img src="{{art:scissors.svg}}" alt=""></div>
+        </div>
+        <div id="done" hidden>
+          <div class="ab" role="group">
+            <button type="button" id="before" aria-pressed="false" data-t="before"></button><button type="button" id="after" aria-pressed="true" data-t="after"></button>
+          </div>
+          <div class="scope"><canvas id="wave" aria-hidden="true"></canvas><input type="range" id="seek" min="0" max="1000" value="0" step="1"></div>
+          <div class="ctl">
+            <button type="button" class="btn red" id="play"></button>
+            <span class="time" id="time">0:00</span>
+            <button type="button" class="btn ink" id="save" data-t="save"></button>
+          </div>
+          <p class="busy" id="busy" role="status"></p>
+          <p class="fair" data-t="fair"></p>
+          <p class="fine" id="took"></p>
+          <p class="fine" id="allOff" data-t="allOff" hidden></p>
+          <p class="fine phone" data-t="phone"></p>
+        </div>
+      </div>
+    </aside>
+  </div>
+  <div class="funnel paper" id="funnel">
+    <img src="{{art:daw.svg}}" alt="">
+    <p data-t="funnel"></p>
+    <a class="btn red" href="https://subaiyaya.github.io/scissorsound/#get" rel="noopener noreferrer" target="_blank" data-t="funnelGo"></a>
   </div>
 </section>
 </main>
+<dialog id="export" class="paper" aria-labelledby="exportTitle">
+  <i class="tape t1"></i>
+  <h2 id="exportTitle" data-t="exportTitle"></h2>
+  <p id="exportInfo"></p>
+  <h3 data-t="exportChain"></h3>
+  <ol id="exportList"></ol>
+  <div class="acts">
+    <button type="button" class="btn red" id="exportGo" data-t="exportGo"></button>
+    <button type="button" class="btn" id="exportClose" data-t="exportClose"></button>
+  </div>
+  <p class="fine" id="savedNote" role="status"></p>
+  <p class="fine funnel-line"><span data-t="funnel"></span> <a href="https://subaiyaya.github.io/scissorsound/#get" rel="noopener noreferrer" target="_blank" data-t="funnelGo"></a></p>
+</dialog>
 <footer>
   <p><b data-t="credit"></b> AGPL-3.0 · <a href="https://github.com/Subaiyaya/scissorsound" rel="noopener noreferrer" target="_blank" data-t="source"></a></p>
   <details><summary data-t="legal"></summary><pre lang="en" tabindex="0">{{legal}}</pre></details>
 </footer>
-<template id="art-ride">{{art:ride.svg}}</template>
-<template id="art-eq">{{art:eq.svg}}</template>
-<template id="art-ess">{{art:ess.svg}}</template>
-<template id="art-glue">{{art:glue.svg}}</template>
-<template id="art-push">{{art:push.svg}}</template>
-<script type="text/plain" id="core">{{wasm}}</script>
+{{arts}}
+{{cores}}
 <script type="text/plain" id="voice">{{demo}}</script>
 <script type="text/plain" id="worker">{{worker}}</script>
 <script type="module">{{app}}</script>

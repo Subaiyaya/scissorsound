@@ -5,7 +5,9 @@ import {execFileSync} from 'node:child_process';
 import {voice} from './signal.mjs';
 export const limit = JSON.parse(readFileSync(new URL('tolerance.json', import.meta.url)));
 export const build = 'build-web', block = 512;
-mkdirSync(`${build}/tmp`, {recursive: true});
+// 每個行程用自己的暫存資料夾，平行跑的測試才不會互相蓋掉對照檔。
+export const scratch = `${build}/tmp/${process.pid}`;
+mkdirSync(scratch, {recursive: true});
 
 export function difference(a, b) {
   let max = 0, sum = 0, bad = 0, n = 0;
@@ -38,8 +40,8 @@ function fetchRaw(name, channels) {
 }
 export function native(tool, id, rate, channels, setup) {
   const flags = (values, mark) => Object.entries(values ?? {}).map(([k, v]) => `${mark}${tool.index(k)}=${v}`);
-  const out = `${build}/tmp/out.f32`;
-  const info = JSON.parse(execFileSync(`${build}/render`, [id, rate, channels, block, `${build}/tmp/in.f32`, out,
+  const out = `${scratch}/out.f32`;
+  const info = JSON.parse(execFileSync(`${build}/render`, [id, rate, channels, block, `${scratch}/in.f32`, out,
     ...flags(setup.set, ''), ...flags(setup.mid, '@')].map(String)));
   return {...info, audio: fetchRaw(out, channels)};
 }

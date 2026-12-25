@@ -30,7 +30,7 @@ Subaiyaya (蘇白)
 
 ## Try it in your browser first
 
-Don't feel like downloading anything? The [web version](https://subaiyaya.github.io/scissorsound/try/?lang=en) just opens. Drop in a bit of your own singing or use the demo, pick a preset, then flip between before and after.
+Don't feel like downloading anything? The [web version](https://subaiyaya.github.io/scissorsound/try/?lang=en) just opens. Record 30 seconds from your mic, drop in a bit of your own singing or use the demo, pick a preset, and switch, reorder or tweak all nine tools including Pitch Magnet. Flip between before and after, then save a WAV.
 
 It runs the same core code as five of the plug-ins: Volume Babysitter, Tone Barber, Snake Silencer, Vocal Squeezer and Loudness Bouncer. Your audio stays in your browser and is never uploaded. Source and build steps are in [studio/web](studio/web).
 

@@ -1,77 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// 五款工具串成一條鏈。瀏覽器的背景執行緒和雲端測試共用這一份。
+// 工具串成一條鏈。瀏覽器的背景執行緒和雲端測試共用這一份。
 import {load, Tool} from '../host.mjs';
 
-export const BLOCK = 512, CHUNK = BLOCK * 96, TARGET = -20;
-export const ORDER = ['ride', 'eq', 'ess', 'glue', 'push'];
+export const BLOCK = 512, CHUNK = BLOCK * 96, TARGET = -20, LIMIT = 30;
 
-const clean = {on1: 1, type1: 3, freq1: 80, q1: .7};
-// 每個情境五款都會出場，只是輕重不同。數字是對 -20 LUFS 的人聲調的。
-export const SCENES = {
-  auto: {
-    ride: {target: -20, range: 7, speed: 220},
-    eq: {...clean, on3: 1, freq3: 300, gain3: -3, q3: .9, on6: 1, freq6: 3600, gain6: 3.5, q6: .8, range6: -3, threshold6: -24, on8: 1, type8: 2, freq8: 9000, gain8: 3, q8: .7},
-    ess: {amount: 7, sense: 50},
-    glue: {amount: 45, ratio: 3, attack: 12, release: 120},
-    push: {drive: 1, ceiling: -1, release: 120}
-  },
-  muffled: {
-    ride: {target: -20, range: 4, speed: 300},
-    eq: {...clean, freq1: 100, on3: 1, freq3: 280, gain3: -5, q3: .8, on5: 1, freq5: 2200, gain5: 2, q5: .7, on6: 1, freq6: 4500, gain6: 4, q6: .7, on8: 1, type8: 2, freq8: 8000, gain8: 6, q8: .7},
-    ess: {amount: 10, sense: 60},
-    glue: {amount: 35, ratio: 2.5, attack: 15, release: 120},
-    push: {drive: 1, ceiling: -1, release: 120}
-  },
-  uneven: {
-    ride: {target: -19, range: 11, speed: 150, floor: -50},
-    eq: {...clean, on3: 1, freq3: 300, gain3: -1.5, q3: .9},
-    ess: {amount: 6, sense: 45},
-    glue: {amount: 65, ratio: 4, attack: 8, release: 110},
-    push: {drive: 1, ceiling: -1, release: 100}
-  },
-  hissy: {
-    ride: {target: -20, range: 4, speed: 300},
-    eq: {...clean, on7: 1, freq7: 7000, gain7: -1.5, q7: 1.2, range7: -5, threshold7: -42},
-    ess: {amount: 15, sense: 80, release: 40},
-    glue: {amount: 30, ratio: 2.5, attack: 15, release: 130},
-    push: {drive: 0, ceiling: -1, release: 120}
-  },
-  thin: {
-    ride: {target: -20, range: 5, speed: 260},
-    eq: {...clean, freq1: 70, on2: 1, type2: 1, freq2: 220, gain2: 4, q2: .7, on5: 1, freq5: 900, gain5: 1.5, q5: .7, on6: 1, freq6: 3500, gain6: -1.5, q6: .9},
-    ess: {amount: 6, sense: 50},
-    glue: {amount: 75, ratio: 3.5, attack: 20, release: 160},
-    push: {drive: 2, ceiling: -1, release: 140}
-  }
-};
-
+// 開著的工具依序串起來。每款是自己的 WASM 模組，用到才載入，彼此不共用記憶體。
 export class Chain {
-  static async open(bytes, rate, channels, scene) {
-    if (!SCENES[scene]) throw new Error('scene');
-    const wasm = await load(bytes), chain = new Chain();
-    chain.wasm = wasm;
+  // modules：{工具: 位元組或已編譯的 WebAssembly.Module}；slots：[{id, set}]，順序就是處理順序。
+  static async open(modules, rate, channels, slots) {
+    const chain = new Chain();
     chain.channels = channels;
-    chain.tools = ORDER.map(id => {
-      const tool = new Tool(wasm, id);
-      tool.set(SCENES[scene][id]);
+    chain.tools = [];
+    for (const {id, set} of slots) {
+      const tool = new Tool(await load(modules[id]), id);
+      tool.set(set);
       tool.prepare(rate, BLOCK, channels);
-      return tool;
-    });
+      Object.assign(tool, {id, ms: 0});
+      chain.tools.push(tool);
+    }
     chain.latency = chain.tools.reduce((n, t) => n + t.latency, 0);
     return chain;
   }
   // 就地處理，長度可以不是 512 的倍數，但只有最後一段能這樣。
+  // 每款各自處理整段再交給下一款，和逐區塊輪流處理的結果一樣，因為每款只看得到自己的輸入。
   run(audio) {
-    const {wasm, tools, channels} = this, {list} = tools[0], frames = audio[0].length;
-    const at = c => list + 8 + c * BLOCK * 4;
-    new Uint32Array(wasm.memory.buffer, list, 2).set([at(0), at(1)].slice(0, channels));
-    for (let i = 0; i < frames; i += BLOCK) {
-      const n = Math.min(BLOCK, frames - i), heap = new Float32Array(wasm.memory.buffer);
-      for (let c = 0; c < channels; ++c) heap.set(audio[c].subarray(i, i + n), at(c) / 4);
-      for (const t of tools) t.call('process', t.handle, list, n);
-      for (let c = 0; c < channels; ++c) audio[c].set(heap.subarray(at(c) / 4, at(c) / 4 + n), i);
+    for (const t of this.tools) {
+      const start = performance.now();
+      t.run(audio);
+      t.ms += performance.now() - start;
     }
   }
+  close() { for (const t of this.tools) t.close(); this.tools = []; }
 }
 
 // ITU-R BS.1770 整體響度：K 加權、400 ms 視窗、兩段門檻。

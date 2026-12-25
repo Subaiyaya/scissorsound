@@ -1,4 +1,4 @@
-ScissorSound 網頁試用版 / web try-it
+ScissorSound 網頁試用版（30 秒小錄音室）/ web try-it (30-second studio)
 © 2026 蘇白（Subaiyaya）. AGPL-3.0-only. 無擔保 / No warranty.
 原始碼 / Source: https://github.com/Subaiyaya/scissorsound
 
@@ -20,6 +20,14 @@ ScissorSound 網頁試用版 / web try-it
     https://github.com/ZL-Audio/ZLEqualizer
   Loudness Bouncer adapts libebur128 1.2.6, Copyright (c) 2011 Jan Kokemüller, MIT
     https://github.com/jiixyj/libebur128 （全文在後 / text below）
+  Click Zapper adapts the click detection of Audacity 3.7.9 ClickRemovalBase.cpp (Craig DeForest),
+    GPL-2.0-or-later, used under GPLv3 and combined with AGPLv3. https://github.com/audacity/audacity
+  Room Shaver adapts NARA-WPE 0.0.11, Copyright (c) 2018 Communications Engineering Group,
+    Paderborn University, MIT. https://github.com/fgnt/nara_wpe （全文在後 / text below）
+  Space Inflater adapts CloudSeed, Copyright (c) 2024 Ghost Note Audio / Ghost Note Engineering Ltd, MIT.
+    https://github.com/GhostNoteAudio/CloudSeedCore （全文在後 / text below）
+  Pitch Magnet is original work by 蘇白, based on published papers only (YIN; McLeod & Wyvill 2005;
+    Moulines & Charpentier 1990). No code from the papers' authors is included.
 
 編譯工具帶入的執行環境 / Runtime linked by the compiler
   Emscripten 7.0.5, MIT or University of Illinois/NCSA, https://github.com/emscripten-core/emscripten
@@ -30,5 +38,5 @@ ScissorSound 網頁試用版 / web try-it
   SS Sans, SS Serif, SS Sans JP, SS Serif JP: Noto Sans/Serif TC, Noto Sans/Serif JP
   SS Poster: Anton
 
-以下依序為 libebur128、各字型與 AGPL-3.0 授權全文。
-Full texts follow: libebur128, fonts, AGPL-3.0.
+以下依序為 libebur128、NARA-WPE、CloudSeed、各字型與 AGPL-3.0 授權全文。
+Full texts follow: libebur128, NARA-WPE, CloudSeed, fonts, AGPL-3.0.

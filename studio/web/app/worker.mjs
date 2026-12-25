@@ -1,55 +1,49 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// 主畫面一次給一小段，處理完就還回去，長歌也不用在這裡放一整份。
-import {Chain, Loudness, inputGain, match} from './engine.mjs';
+// 背景執行緒：收到一段最長 30 秒的聲音和整條鏈的設定，處理完整段還回去。
+// 每處理一小段就讓出一次，主畫面改了設定可以馬上叫停，換新的一輪。
+import {Chain, Loudness, CHUNK, inputGain, match} from './engine.mjs';
 import {tidy} from './tidy.mjs';
 
-let job = null, bytes = null;
+const compiled = {}, compileMs = {};
+let current = 0;
+const pause = () => new Promise(r => setTimeout(r));
 self.onmessage = async ({data}) => {
+  if (data.type === 'stop') { current = 0; return; }
+  if (data.type !== 'render') return;
+  const job = current = data.job;
+  let chain = null;
   try {
-    if (data.type === 'load') { bytes = data.bytes; return; }
-    if (data.type === 'start') {
-      const {rate, channels} = data;
-      job = {before: new Loudness(rate, channels), after: new Loudness(rate, channels), skip: 0, ...data};
-      if (data.known) await open(data.known);
-      else self.postMessage({type: 'measure'});
-      return;
+    for (const [id, bytes] of Object.entries(data.modules ?? {})) {
+      const start = performance.now();
+      compiled[id] = await WebAssembly.compile(bytes);
+      compileMs[id] = performance.now() - start;
     }
-    if (data.type === 'measure') {
-      tidy(data.audio[0]); if (data.audio[1]) tidy(data.audio[1]);
-      job.before.add(data.audio);
-      self.postMessage({type: 'measured', index: data.index});
-      return;
+    const {rate, audio, slots} = data, channels = audio.length, frames = audio[0].length;
+    for (const x of audio) tidy(x);
+    const before = new Loudness(rate, channels);
+    for (let i = 0; i < frames; i += CHUNK) before.add(audio.map(x => x.subarray(i, i + CHUNK)));
+    if (!(before.value > -70) || before.peak < 1e-4) return self.postMessage({type: 'silent', job});
+    const gain = inputGain(before.value), began = performance.now();
+    chain = await Chain.open(compiled, rate, channels, slots);
+    const total = frames + chain.latency;
+    const work = audio.map(x => { const y = new Float32Array(total); y.set(x); tidy(y, gain); return y; });
+    for (let i = 0; i < total; i += CHUNK) {
+      chain.run(work.map(y => y.subarray(i, Math.min(total, i + CHUNK))));
+      self.postMessage({type: 'progress', job, value: Math.min(1, (i + CHUNK) / total)});
+      await pause();
+      if (current !== job) return;
     }
-    if (data.type === 'measured') {
-      const {value, peak} = job.before;
-      if (!(value > -70) || peak < 1e-4) self.postMessage({type: 'silent'});
-      else await open({value, peak});
-      return;
-    }
-    if (data.type === 'process') {
-      const {audio} = data;
-      for (const x of audio) tidy(x, job.gain);
-      job.chain.run(audio);
-      // 開頭是工具的延遲，剪掉之後才會跟原本對齊。
-      const cut = Math.min(job.skip, audio[0].length);
-      job.skip -= cut;
-      const out = cut ? audio.map(x => x.slice(cut)) : audio;
-      if (out[0].length) job.after.add(out);
-      self.postMessage({type: 'processed', index: data.index, audio: out}, out.map(x => x.buffer));
-      return;
-    }
-    if (data.type === 'finish') {
-      const {value, peak} = job.after;
-      self.postMessage({type: 'done', known: job.known, after: {value, peak}, gains: match(job.known, {value, peak})});
-    }
+    // 開頭是工具的延遲，剪掉之後才會跟原本對齊。
+    const out = work.map(y => y.slice(chain.latency)), after = new Loudness(rate, channels);
+    for (let i = 0; i < frames; i += CHUNK) after.add(out.map(x => x.subarray(i, i + CHUNK)));
+    const known = {value: before.value, peak: before.peak}, done = {value: after.value, peak: after.peak};
+    self.postMessage({
+      type: 'done', job, audio: out, gain, latency: chain.latency, before: known, after: done, gains: match(known, done),
+      ms: performance.now() - began, tools: chain.tools.map(t => ({id: t.id, ms: t.ms, latency: t.latency})), compile: {...compileMs}
+    }, out.map(x => x.buffer));
   } catch (error) {
-    self.postMessage({type: 'error', message: String(error?.message ?? error)});
+    self.postMessage({type: 'error', job, message: String(error?.message ?? error)});
+  } finally {
+    chain?.close();
   }
 };
-async function open(known) {
-  job.known = known;
-  job.gain = inputGain(known.value);
-  job.chain = await Chain.open(bytes, job.rate, job.channels, job.scene);
-  job.skip = job.chain.latency;
-  self.postMessage({type: 'ready', known, latency: job.chain.latency});
-}
