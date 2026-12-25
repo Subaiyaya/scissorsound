@@ -29,5 +29,5 @@ const html = read('index.src.html').replace(/\{\{(?:art:([\w.-]+)|(\w+))\}\}/g, 
 mkdirSync(out, {recursive: true});
 writeFileSync(`${out}/index.html`, html);
 const size = {html: Buffer.byteLength(html), gzip: gzipSync(html, {level: 9}).length, wasm: Object.fromEntries(ORDER.map(id => [id, {bytes: wasm[id].length, gzip: gzipSync(wasm[id], {level: 9}).length}]))};
-writeFileSync(`${out}/size.json`, JSON.stringify(size, null, 1));
+writeFileSync(`${wasmDir}/size.json`, JSON.stringify(size, null, 1)); // 放在 WASM 旁邊，不混進要發布的資料夾
 console.log(`index.html ${(size.html / 1e6).toFixed(2)} MB，gzip ${(size.gzip / 1e6).toFixed(2)} MB`);
