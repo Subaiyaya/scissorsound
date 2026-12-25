@@ -216,7 +216,7 @@ footer pre{max-height:320px;overflow:auto;margin:6px 0 0;padding:14px;background
 .funnel img{width:110px;height:110px;flex:none;filter:drop-shadow(3px 4px 0 rgba(25,24,21,.8))}
 .funnel p{flex:1;font-weight:900;font-size:18px;line-height:1.55}
 /* 匯出視窗 */
-dialog.paper{position:fixed;inset:0;margin:auto;height:fit-content;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;padding:34px 28px 22px;background:transparent;color:var(--ink);overflow:hidden auto;overscroll-behavior:contain}
+dialog.paper{position:fixed;inset:0;margin:auto;height:fit-content;width:min(560px,calc(100vw - 32px));max-height:calc(100dvh - 32px);border:0;padding:46px 28px 22px;background:transparent;color:var(--ink);overflow:hidden auto;overscroll-behavior:contain}
 dialog .tape{top:4px}
 dialog::backdrop{background:rgba(25,24,21,.6)}
 dialog h2{font-size:clamp(26px,4vw,36px)}
@@ -240,7 +240,7 @@ dialog h3{font-size:20px;margin-top:14px!important}
 .side .open{flex:1}
 .knobs{grid-template-columns:minmax(0,1fr)}
 .funnel{padding:20px 18px}.funnel .btn{flex:1 1 100%}
-dialog.paper{padding:30px 18px 18px}
+dialog.paper{padding:42px 18px 18px}
 #exportList{font-size:15px;line-height:1.45}
 #exportList span{display:none}
 dialog .acts{margin:12px 0 8px}

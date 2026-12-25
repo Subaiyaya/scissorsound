@@ -3,7 +3,7 @@
 import {readFileSync, appendFileSync, writeFileSync, statSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {cpus} from 'node:os';
-import {limit, build, difference, within, store, native} from './native.mjs';
+import {limit, build, difference, within, store, native, scratch} from './native.mjs';
 import {voice} from './signal.mjs';
 import {Chain, Loudness, CHUNK, LIMIT, inputGain, match} from './app/engine.mjs';
 import {TOOLS, ORDER, PRESETS, preset, slots, defaults} from './app/tools.mjs';
@@ -25,7 +25,7 @@ async function web(x, list) { // 和背景執行緒同樣的切法
 function reference(x, list, chain) {
   let y = x.map(v => { const z = new Float32Array(v.length + chain.latency); z.set(v); return z; }), ms = 0;
   list.forEach(({id, set}, k) => {
-    store(`${build}/tmp/in.f32`, y);
+    store(`${scratch}/in.f32`, y);
     const r = native(chain.tools[k], id, rate, y.length, {set});
     check(r.latency === chain.tools[k].latency, `${id} 延遲不同`);
     y = r.audio; ms += r.ms;

@@ -4,7 +4,7 @@ import {gzipSync} from 'node:zlib';
 import {cpus} from 'node:os';
 import {load, Tool} from './host.mjs';
 import {voice} from './signal.mjs';
-import {limit, build, block, difference, within, store, native} from './native.mjs';
+import {limit, build, block, difference, within, store, native, scratch} from './native.mjs';
 
 const json = name => JSON.parse(readFileSync(new URL(name, import.meta.url)));
 const cases = json('cases.json');
@@ -20,7 +20,7 @@ for (const label of wanted) {
   sizes.push({id: label, bytes: statSync(file).size, gzip: gzipSync(bytes, {level: 9}).length});
   const check = async (rate, channels, seconds, name, repeats = 1, budget = 25000) => {
     const setup = setups[name], input = voice(rate, channels, seconds);
-    store(`${build}/tmp/in.f32`, input);
+    store(`${scratch}/in.f32`, input);
     const times = [];
     let audio, tool;
     // 太慢的核心跑滿 25 秒就不再重複。

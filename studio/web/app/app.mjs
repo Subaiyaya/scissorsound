@@ -401,7 +401,7 @@ function finishRec() {
 }
 
 /* 處理：背景執行緒留著，九款模組各只編譯一次；設定一改就叫停舊的，換新的一輪 */
-let worker = null, jobs = 0, timer = 0;
+let worker = null, jobs = 0, timer = 0, queued = false;
 const sent = new Set(), decoded = {};
 function hire() {
   if (worker) return worker;
@@ -418,16 +418,16 @@ function hire() {
   return worker;
 }
 function retire() { worker?.terminate(); worker = null; sent.clear(); }
-function stopJob() { clearTimeout(timer); if (busy) { worker?.postMessage({type: 'stop'}); busy = null; } }
+function stopJob() { clearTimeout(timer); queued = false; if (busy) { worker?.postMessage({type: 'stop'}); busy = null; } }
 function progress(v) { $('bar').style.setProperty('--p', v); $('bar').setAttribute('aria-valuenow', Math.round(v * 100)); $('busy').style.setProperty('--p', v); }
 function clip() {
   const b = song.buffer, rate = b.sampleRate, from = Math.round(song.start * rate), n = Math.min(b.length - from, Math.round(LIMIT * rate));
   return Array.from({length: song.channels}, (_, c) => b.getChannelData(c).slice(from, from + n));
 }
 function render(now) {
-  clearTimeout(timer);
+  clearTimeout(timer); queued = false;
   if (!song) return;
-  if (!now) { timer = setTimeout(render, 250, true); return; }
+  if (!now) { queued = true; timer = setTimeout(render, 250, true); if ($('export').open) paintExport(); return; }
   problem = null;
   const list = slots(chain), audio = clip(), before = audio.map(x => x.slice()), modules = {}, w = hire();
   for (const {id} of list) if (!sent.has(id)) {
@@ -530,14 +530,17 @@ function paintExport() {
   if (!b) return;
   $('exportInfo').textContent = fmt(t.exportInfo, b.sampleRate, b.numberOfChannels > 1 ? t.stereo : t.mono, b.duration.toFixed(1));
   $('exportList').replaceChildren(...(result.used.length ? result.used.map(id => { const n = el('b', {textContent: TOOLS[id].name}); n.lang = 'en'; return el('li', {}, n, el('span', {textContent: ` ${t.tools[id].nick}`})); }) : [el('li', {textContent: t.exportNone})]));
-  $('exportGo').disabled = note === 'saving';
-  $('exportGo').textContent = note === 'saving' ? t.saving : t.exportGo;
+  // 設定剛改、還在重剪時先不給存，存下來的一定是畫面上這組設定的結果。
+  const stale = !!busy || queued;
+  $('exportGo').disabled = note === 'saving' || stale;
+  $('exportGo').textContent = note === 'saving' ? t.saving : stale ? t.rendering : t.exportGo;
   $('savedNote').textContent = note === 'saved' ? t.saved : '';
 }
 $('save').onclick = () => { if (!result) return; note = ''; paintExport(); $('export').showModal(); $('exportGo').focus(); };
 $('exportClose').onclick = () => $('export').close();
 $('export').addEventListener('click', e => { if (e.target === $('export')) $('export').close(); });
 $('exportGo').onclick = async () => {
+  if (busy || queued || !result) return;
   note = 'saving'; paintExport();
   const mine = result, b = mine.after, ch = b.numberOfChannels, size = b.length * ch * 3, head = new DataView(new ArrayBuffer(44));
   const word = (o, s) => [...s].forEach((c, i) => head.setUint8(o + i, c.charCodeAt(0)));
@@ -566,6 +569,6 @@ speak(guess());
 document.fonts?.ready.then(() => { if (result) draw(); });
 // 給自動檢查看的唯讀狀態，不含任何對外功能。
 Object.defineProperty(window, 'tryit', {value: {
-  get state() { return {song, scene, chain, result, working: !!busy, player, problem, rec: rec && {phase: rec.phase, frames: rec.frames, rate: rec.rate, level: rec.level, hold: rec.hold}, stats}; },
+  get state() { return {song, scene, chain, result, working: !!busy || queued, player, problem, rec: rec && {phase: rec.phase, frames: rec.frames, rate: rec.rate, level: rec.level, hold: rec.hold}, stats}; },
   get place() { return player && result ? place() : 0; }
 }});

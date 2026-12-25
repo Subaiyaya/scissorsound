@@ -97,11 +97,11 @@ async function againstNative(page, saved, tag) {
     const native = await import('./native.mjs'), {Chain} = await import('./app/engine.mjs');
     return {...native, Chain, modules: Object.fromEntries(ORDER.map(id => [id, readFileSync(`${native.build}/${id}-simd.wasm`)]))};
   })();
-  const {limit, difference, store, native, build, Chain, modules} = reference, i = await info(page), input = await clipOf(page);
+  const {limit, difference, store, native, build, scratch, Chain, modules} = reference, i = await info(page), input = await clipOf(page);
   const chain = await Chain.open(modules, i.rate, i.channels, i.values);
   check(chain.latency === i.latency, `${tag} 延遲 ${chain.latency} / ${i.latency}`);
   let y = input.map(v => { const z = new Float32Array(v.length + chain.latency); z.set(v); tidy(z); tidy(z, i.gain); return z; });
-  i.values.forEach(({id, set}, k) => { store(`${build}/tmp/in.f32`, y); y = native(chain.tools[k], id, i.rate, i.channels, {set}).audio; });
+  i.values.forEach(({id, set}, k) => { store(`${scratch}/in.f32`, y); y = native(chain.tools[k], id, i.rate, i.channels, {set}).audio; });
   const d = difference(saved.out, y.map(v => v.slice(chain.latency)));
   chain.close();
   check(d.max <= limit.max_abs && !d.bad, `${tag} 和原生差 ${d.max}`);
@@ -140,8 +140,10 @@ if (part === 'flow') {
         check(Math.abs(v[k] - g[k]) < 1e-3 && Math.abs(v[1 - k]) < 1e-3 && count === 2, `切換 ${button} 音量不對 ${v}`);
       }
       await page.click('#play');
-      const at = await page.evaluate(() => tryit.place); await page.waitForTimeout(150);
-      check(at === await page.evaluate(() => tryit.place), '暫停後還在走');
+      await page.waitForFunction(() => !tryit.state.player.playing, null, {timeout: 3000}).catch(() => {});
+      const at = await page.evaluate(() => [tryit.place, tryit.state.player.playing, document.querySelector('#play').textContent]); await page.waitForTimeout(150);
+      const later = await page.evaluate(() => [tryit.place, tryit.state.player.playing, tryit.state.stats.renders]);
+      check(at[0] === later[0] && !later[1], `暫停後還在走 ${JSON.stringify([at, later])}`);
       await page.focus('#seek'); await page.keyboard.press('End');
       check(await page.evaluate(() => tryit.place) > 5.9, '鍵盤拉不到結尾');
     }
@@ -179,6 +181,13 @@ if (part === 'edit') {
   await page.click(`${slot('eq')} .chip >> nth=3`);
   await step('Tone Barber 第 4 段', () => page.click(`${slot('eq')} [data-param=on4]`));
   await step('Tone Barber 第 4 段頻率', () => page.locator(`${slot('eq')} input[data-param=freq4]`).fill('500'));
+  // 剛改完設定就按匯出：重剪完之前不能存，存下來的一定是新設定
+  await page.locator(`${slot('glue')} input[data-param=amount]`).fill('81');
+  await page.click('#save'); await page.waitForSelector('#export[open]');
+  check(await page.isDisabled('#exportGo'), '重剪中還能匯出');
+  await page.waitForFunction(() => !tryit.state.working && !document.querySelector('#exportGo').disabled, null, {timeout: 90000});
+  await page.click('#exportClose');
+  await page.locator(`${slot('glue')} input[data-param=amount]`).fill('80'); await page.waitForFunction(() => !tryit.state.working, null, {timeout: 90000});
   const i = await info(page), order = i.values.map(s => s.id);
   check(order.join() === 'click,room,magnet,ride,eq,ess,push,glue,space', `順序 ${order}`);
   const glue = i.values.find(s => s.id === 'glue').set, eq = i.values.find(s => s.id === 'eq').set, magnet = i.values.find(s => s.id === 'magnet').set;
