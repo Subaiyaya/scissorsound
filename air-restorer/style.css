@@ -150,6 +150,22 @@ figure canvas{display:block;width:100%;height:252px}
 footer{padding-block:6px 26px;font-size:14px;font-weight:600;color:var(--sub);flex-wrap:wrap}
 footer div{gap:8px 22px;flex-wrap:wrap}
 
+/* Star 小紙條 */
+#star{width:min(430px,calc(100vw - 36px));max-height:none;padding:0;border:0;background:none;color:inherit;overflow:visible;outline:0}
+#star::backdrop{background:#1e243373}
+#star[open]{animation:drop .32s cubic-bezier(.2,.85,.3,1)}
+#star[open]::backdrop{animation:fade .25s}
+@keyframes drop{from{opacity:0;transform:translateY(-22px) rotate(-2deg)}}
+@keyframes fade{from{opacity:0}}
+.note{position:relative;padding:36px 28px 20px;text-align:center;background:#fffefa url(art/paper.webp) 0 0/1400px auto;border:1px solid #d6d0c3;border-radius:12px;box-shadow:0 18px 40px -14px #1e243380}
+.note:before{content:"";position:absolute;top:-13px;left:calc(50% - 56px);width:112px;height:27px;transform:rotate(-2.5deg);background:repeating-linear-gradient(90deg,#ffffff2e 0 3px,transparent 3px 9px),#369ee8eb;clip-path:polygon(0 0,2% 25%,0 50%,2% 75%,0 100%,100% 100%,98% 75%,100% 50%,98% 25%,100% 0)}
+.note img{display:block;width:92px;height:auto;margin:0 auto 14px;filter:drop-shadow(0 2px 1px #1e243338)}
+.note h2{font-size:23px;font-weight:850;line-height:1.38;word-break:keep-all;text-wrap:balance}
+.note p{margin-top:11px;color:var(--sub);font-size:15.5px;line-height:1.7;text-align:left}
+.note .primary{margin-top:20px}
+#starlater{margin-top:9px;padding:8px 18px;font-size:15px;color:var(--sub);text-decoration:underline;text-underline-offset:4px}
+#starlater:hover{color:var(--ink)}
+
 @media(max-width:1080px){
  main{grid-template-columns:minmax(0,1fr);max-width:720px;gap:26px}
  .c3,.scraps{display:none}

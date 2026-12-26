@@ -21,6 +21,9 @@ const copy = {
  download:["下載 24 位元 WAV","Download 24-bit WAV"], again:["換一首","New track"],
  win:["下載 Windows 版","Get the Windows app"], space:["開啟 Hugging Face","Open on Hugging Face"], credits:["素材與授權","Credits"],
  demo:["示範","Demo"], demoname:["合成伴奏","Synthetic track"], mine:["你的音檔","Your track"],
+ startitle:["覺得高頻回來了嗎？幫我們點顆 ⭐ Star 吧","Hear the air come back? Leave a ⭐ Star"],
+ starbody:["Air Restorer 是完全免費、開源的小工具。如果它幫你救回了這首歌，花 2 秒到 GitHub 按個 Star，就能讓更多音樂人和創作者找到它！","Air Restorer is 100% free and open-source. If it rescued your track, a 2-second Star on GitHub helps more creators discover it!"],
+ stargo:["⭐ 前往 GitHub 按 Star","⭐ Star on GitHub"], starlater:["下次再說","Maybe later"],
  play:["播放","Play"], pause:["暫停","Pause"], seek:["播放位置","Playback position"], match:["等響度","Loudness matched"], unity:["原始音量","Unity gain"],
  wake:["正在喚醒免費 Space，第一次可能要等幾分鐘。","Waking up the Space. The first run can take a few minutes."], connect:["正在連接本機服務…","Connecting to the local server…"],
  upload:["上傳中…","Uploading…"], queued:["排隊等免費 GPU，請保持分頁開啟。","Waiting for a free GPU. Keep this tab open."], analyzing:["正在找被切掉的地方…","Looking for the cut…"],
@@ -361,6 +364,28 @@ $("again").onclick=()=>{
  ticket++;stats=null;file=null;panel="pick";home();
  URL.revokeObjectURL(download);$("download").removeAttribute("href");show();render();$("drop").focus();
 };
+
+// ── Star 小紙條：下載照常開始，稍後才跳出。按過 Star 不再出現，關掉則隔 7 天 ──
+const STAR_KEY="air-star-v1",STAR_REST=7*864e5;
+let starNote,starTimer;
+try{starNote=JSON.parse(localStorage.getItem(STAR_KEY))}catch{}
+function starSave(state){
+ if(starNote?.state==="starred")return;
+ starNote={state,at:Date.now()};
+ try{localStorage.setItem(STAR_KEY,JSON.stringify(starNote))}catch{} // 無法儲存時，這次開啟期間仍有效
+}
+function starAsk(){
+ if(starNote?.state==="starred"||Date.now()-(starNote?.at||0)<STAR_REST)return;
+ clearTimeout(starTimer);starTimer=setTimeout(()=>{if(!$("star").open)$("star").showModal()},400);
+}
+for(const id of ["download","windows","helpwin"])$(id).addEventListener("click",starAsk);
+$("stargo").onclick=()=>{starSave("starred");$("star").close()};
+$("starlater").onclick=()=>$("star").close();
+$("star").onclose=()=>starSave("dismissed");
+let onBackdrop=false; // 尚未支援 closedby 的瀏覽器用
+$("star").onpointerdown=e=>{onBackdrop=e.target===$("star")};
+$("star").onclick=e=>{if(onBackdrop&&e.target===$("star"))$("star").close()};
+
 new ResizeObserver(paint).observe($("bench"));
 document.fonts.ready.then(paint);
 for(const img of Object.values(Scope.art))img.addEventListener("load",paint);

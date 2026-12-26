@@ -51,7 +51,7 @@
     <a class="primary" id="download" download><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg><span data-t="download">下載 24 位元 WAV</span></a>
    </div>
    <p id="status" role="status" aria-live="polite"></p>
-   <div class="help" id="help" hidden><a id="helpspace" target="_blank" rel="noopener" data-t="space">開啟 Hugging Face</a><a href="https://github.com/Subaiyaya/AirRestore/releases/latest/download/AirRestore-CPU-Setup.exe" data-t="win">下載 Windows 版</a></div>
+   <div class="help" id="help" hidden><a id="helpspace" target="_blank" rel="noopener" data-t="space">開啟 Hugging Face</a><a href="https://github.com/Subaiyaya/AirRestore/releases/latest/download/AirRestore-CPU-Setup.exe" data-t="win" id="helpwin">下載 Windows 版</a></div>
    <button id="again" hidden data-t="again">換一首</button>
   </section>
   <div class="scraps" aria-hidden="true"><img src="art/cloud-script.webp" alt=""><img src="art/kraft-star.webp" alt=""><img src="art/kraft-sparkle.webp" alt=""></div>
@@ -74,6 +74,15 @@
 <footer>
  <div><a id="windows" href="https://github.com/Subaiyaya/AirRestore/releases/latest/download/AirRestore-CPU-Setup.exe" data-t="win">下載 Windows 版</a>
  <a id="space" target="_blank" rel="noopener" hidden data-t="space">開啟 Hugging Face</a></div>
- <div><a href="https://github.com/Subaiyaya/AirRestore" target="_blank" rel="noopener">GitHub</a><a href="../CREDITS.txt" data-t="credits">素材與授權</a></div>
+ <div><a href="https://github.com/Subaiyaya/AirRestore" target="_blank" rel="noopener">⭐ GitHub</a><a href="../CREDITS.txt" data-t="credits">素材與授權</a></div>
 </footer>
+<dialog id="star" closedby="any" aria-labelledby="startitle" aria-describedby="starbody" tabindex="-1" autofocus>
+ <div class="note">
+  <img src="art/cloud-cobalt.webp" alt="" width="257" height="115">
+  <h2 id="startitle" data-t="startitle">覺得高頻回來了嗎？幫我們點顆 ⭐ Star 吧</h2>
+  <p id="starbody" data-t="starbody">Air Restorer 是完全免費、開源的小工具。如果它幫你救回了這首歌，花 2 秒到 GitHub 按個 Star，就能讓更多音樂人和創作者找到它！</p>
+  <a class="primary" id="stargo" href="https://github.com/Subaiyaya/AirRestore" target="_blank" rel="noopener" data-t="stargo">⭐ 前往 GitHub 按 Star</a>
+  <button id="starlater" data-t="starlater">下次再說</button>
+ </div>
+</dialog>
 </body></html>
