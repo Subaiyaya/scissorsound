@@ -38,7 +38,7 @@ const copy = {
 let lang = 0, panel = "pick", message = "", detail = "", file, stats, download;
 let ctx, buffers, sources = [], gains, offset = 0, start = 0, ab = 1, frame, peaks = [];
 const tr = id => copy[id][lang];
-const stamp = sec => Math.floor(sec/60)+":"+String(Math.floor(sec%60)).padStart(2,"0");
+const stamp = sec => buffers?.[0].duration<1 ? "0:0"+sec.toFixed(2) : Math.floor(sec/60)+":"+String(Math.floor(sec%60)).padStart(2,"0");
 function show(id="", extra="") {
  message=id;detail=extra;$("status").textContent=id ? tr(id)+extra : "";
 }
