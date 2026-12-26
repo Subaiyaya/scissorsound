@@ -4,66 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#f2ede1">
+<meta name="theme-color" content="#fbfaf7">
 <meta name="description" content="伴奏聽起來悶悶的？偵測被截斷的高頻，試聽修復前後的差別，下載 24 位元 WAV。">
 <title>Air Restorer · 伴奏高頻修復 | ScissorSound</title>
-<link rel="icon" href="../assets/art/favicon.svg">
+<link rel="icon" href="art/logo.svg">
+<link rel="preload" href="fonts/air.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
-<script defer src="config.js"></script><script defer src="app.js"></script>
+<script defer src="config.js"></script><script defer src="scope.js"></script><script defer src="app.js"></script>
 </head>
 <body>
+<div class="sky" aria-hidden="true">
+ <img class="c1" src="art/cloud-sky.webp" alt=""><img class="c2" src="art/cloud-night.webp" alt="">
+ <img class="c3" src="art/cloud-pale.webp" alt=""><img class="c4" src="art/cloud-floral.webp" alt="">
+</div>
 <header>
- <a class="brand" href="https://scissorsoundaudio.com/"><img src="../assets/art/scissors.svg" alt="">ScissorSound</a>
+ <div class="brand"><img src="art/logo.svg" alt="" width="38" height="38"><b>Air Restorer</b>
+  <a class="ss" href="https://scissorsoundaudio.com/" aria-label="ScissorSound"><span>Scissor</span><span>Sound</span></a></div>
  <nav><a href="https://scissorsoundaudio.com/cover-studio/" data-t="studio">翻唱錄音室</a><button id="lang" lang="en">English</button></nav>
 </header>
 <main>
- <section class="intro">
-  <h1><span>AIR</span> RESTORER</h1>
-  <h2 data-t="headline">把伴奏裡消失的高頻補回來。</h2>
-  <p data-t="lead">先找出壓縮留下的截頻點，再用 Overtone 推估缺少的高頻。前後音量配平，讓你聽清楚差別。</p>
-  <div class="collage" aria-hidden="true">
-   <img class="cloud one" src="../assets/art/cloud-a.webp" alt="">
-   <img class="cloud two" src="../assets/art/cloud-b.webp" alt="">
-   <img class="tape" src="../assets/art/cassette.webp" alt="">
-   <img class="star" src="../assets/art/star.webp" alt="">
-   <span class="seal">24 BIT<br>WAV</span>
-  </div>
- </section>
- <section class="card" aria-label="Air Restorer">
-  <div class="strip"><b id="step">01</b><h2 id="title">挑一首伴奏</h2><span aria-hidden="true">✶</span></div>
-  <div id="pick">
-   <input type="file" id="file" accept=".wav,.flac,.mp3" hidden>
-   <button id="drop">
-    <svg viewBox="0 0 88 68" aria-hidden="true"><g stroke="currentColor" stroke-width="4" stroke-linecap="round" fill="none"><path d="M4 30v8m9-19v30m9-37v44m9-32v20m26-20v20m9-32v44m9-37v30m9-19v8"/><path d="M44 55V5M34 15 44 5l10 10" stroke="#c32b20"/></g></svg>
-    <strong id="filename">把音檔拖到這裡</strong>
-    <span class="formats">WAV · FLAC · MP3</span>
-    <span class="choose" id="choose">選擇音檔</span>
-   </button>
-   <p class="limits" data-t="limits">最長 5 分鐘・25 MiB 以內・44.1 或 48 kHz</p>
-   <p class="fine" id="privacy"></p>
-   <button id="send" class="primary" hidden data-t="send">上傳並修復 ↗</button>
-  </div>
-  <div id="busy" hidden>
-   <p class="metric" id="detect"></p>
-   <progress max="100" id="progress"></progress>
-   <p class="fine" data-t="wait">處理較長的音檔需要一些時間，請保持分頁開啟。</p>
-  </div>
-  <div id="result" hidden>
-   <div class="stats"><div><small data-t="edge">截頻點</small><b id="hz"></b></div><div><small data-t="change">截頻以上能量變化</small><b id="db"></b></div></div>
-   <div id="player">
-    <div class="ab"><button id="dry" aria-pressed="false" data-t="dry">A　原音</button><button id="wet" aria-pressed="true" data-t="wet">B　修復後</button></div>
-    <div class="line"><button id="play" aria-label="播放">▶</button><div class="wave"><canvas width="720" height="96"></canvas><input type="range" id="seek" min="0" max="1" step=".001" value="0" aria-label="時間"></div></div>
-    <div class="clock"><span id="pos">0:00</span><span id="match"></span><span id="duration"></span></div>
+ <div class="side">
+  <h1 data-t="headline">把被切掉的高頻，貼回去。</h1>
+  <p class="lead" data-t="lead">找出壓縮切在哪裡，再由 Overtone 模型推估缺少的高頻。</p>
+  <section class="card" id="card" aria-labelledby="title">
+   <div class="cardhead"><h2 id="title">挑一首伴奏</h2><span class="gpu" id="gpu"></span></div>
+   <div id="pick">
+    <input type="file" id="file" accept=".wav,.flac,.mp3" hidden>
+    <button id="drop">
+     <img src="art/ink-drop.webp" alt="" width="96" height="96">
+     <strong id="filename">把音檔拖到這裡</strong>
+     <span class="choose" id="choose">選擇音檔</span>
+     <span class="formats" data-t="limits">WAV · FLAC · MP3　5 分鐘、25 MiB 以內</span>
+    </button>
+    <button id="send" class="primary" hidden data-t="send">上傳並修復</button>
+    <p class="fine" id="privacy"></p>
    </div>
-   <a class="primary" id="download" download data-t="download">下載 24 位元 WAV ↓</a>
+   <div id="busy" hidden>
+    <p class="trackname" id="busyname"></p>
+    <ol class="steps" id="steps"><li data-t="s0">上傳</li><li data-t="s1">排隊</li><li data-t="s2">補回高頻</li><li data-t="s3">輸出</li></ol>
+    <progress max="100" id="progress"></progress>
+    <div class="metric"><span id="detect"></span><time id="elapsed"></time></div>
+   </div>
+   <div id="result" hidden>
+    <div class="diag"><img id="verdict" src="art/cloud-cobalt.webp" alt=""><p><b id="hz"></b><span id="diagnosis"></span></p></div>
+    <dl class="stats" id="stats"><div><dt data-t="change">截頻以上能量</dt><dd id="db"></dd></div><div><dt data-t="gputime">模型運算</dt><dd id="took"></dd></div></dl>
+    <a class="primary" id="download" download><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M4 19h16"/></svg><span data-t="download">下載 24 位元 WAV</span></a>
+   </div>
+   <p id="status" role="status" aria-live="polite"></p>
+   <div class="help" id="help" hidden><a id="helpspace" target="_blank" rel="noopener" data-t="space">開啟 Hugging Face</a><a href="https://github.com/Subaiyaya/AirRestore/releases/latest/download/AirRestore-CPU-Setup.exe" data-t="win">下載 Windows 版</a></div>
+   <button id="again" hidden data-t="again">換一首</button>
+  </section>
+  <div class="scraps" aria-hidden="true"><img src="art/cloud-script.webp" alt=""><img src="art/kraft-star.webp" alt=""><img src="art/kraft-sparkle.webp" alt=""></div>
+ </div>
+ <section class="card bench" id="bench" aria-labelledby="deckname">
+  <div class="benchhead"><p class="taped"><b id="decktag"></b><span id="deckname"></span></p><span class="bypass" id="bypass" hidden>BYPASS</span><span class="match" id="match"></span></div>
+  <div class="prints">
+   <figure id="printA"><figcaption><b>A</b><span data-t="dry">修復前</span></figcaption><canvas role="img"></canvas><i class="head"></i></figure>
+   <figure id="printB"><figcaption><b>B</b><span data-t="wet">修復後</span></figcaption><canvas role="img"></canvas><i class="head"></i></figure>
   </div>
-  <p id="status" role="status" aria-live="polite"></p>
-  <button id="again" hidden data-t="again">換一首</button>
+  <div id="player">
+   <div class="line"><button id="play" aria-label="播放"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="tri" d="M8 5v14l11-7z"/><path class="bars" d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+    <div class="wave"><canvas id="wave"></canvas><input type="range" id="seek" min="0" max="1" step=".001" value="0" aria-label="時間"></div>
+    <div class="clock"><span id="pos">0:00</span> / <span id="duration">0:00</span></div></div>
+   <div class="ab" id="ab"><button id="dry" aria-pressed="false"><b>A</b><span data-t="dry">修復前</span></button><button id="wet" aria-pressed="true"><b>B</b><span data-t="wet">修復後</span></button></div>
+  </div>
+  <div class="curve"><div class="legend"><span class="la" data-t="dry">修復前</span><span class="lb" data-t="wet">修復後</span><span class="ll" data-t="live">播放中</span><output id="probe"></output></div><canvas id="curve" role="img"></canvas></div>
  </section>
 </main>
 <footer>
- <div><a id="windows" href="https://github.com/Subaiyaya/AirRestore/releases/latest/download/AirRestore-CPU-Setup.exe" data-t="win">下載 Windows 離線版 ↓</a>
- <a id="space" target="_blank" rel="noopener" hidden data-t="space">直接開啟 Space ↗</a></div>
- <div><a href="https://github.com/Subaiyaya/AirRestore" target="_blank" rel="noopener">AirRestore ↗</a><a href="../CREDITS.txt" data-t="credits">素材與授權</a></div>
+ <div><a id="windows" href="https://github.com/Subaiyaya/AirRestore/releases/latest/download/AirRestore-CPU-Setup.exe" data-t="win">下載 Windows 版</a>
+ <a id="space" target="_blank" rel="noopener" hidden data-t="space">開啟 Hugging Face</a></div>
+ <div><a href="https://github.com/Subaiyaya/AirRestore" target="_blank" rel="noopener">GitHub</a><a href="../CREDITS.txt" data-t="credits">素材與授權</a></div>
 </footer>
 </body></html>
