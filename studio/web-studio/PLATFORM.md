@@ -11,11 +11,14 @@ platform.audio
   onRecorder(fn)               收錄音：first / chunk {first, data} / level / stopped
   openMic({processing})        開麥克風（預設關掉降噪、回音消除、自動音量）；失敗丟出 {code: denied|nomic|nosecure}
   closeMic()
+  micMissing()                 這個瀏覽器根本沒有麥克風 API（手機 App 內建瀏覽器常見）
+  keepAwake(on)                錄音、匯出時不讓手機關螢幕
   guessMs()                    系統自己報的延遲（只當參考）
 platform.files
   pick({accept, multiple})     讓使用者選檔，回傳 File 陣列
   decode(file)                 解碼成 48 kHz 的 Float32Array[]
   save(name, bytes, type)      存檔（網頁是下載）
+  shareable(name, bytes, type) 能用系統分享面板就回傳 () => Promise，不能就回傳 null
 platform.storage
   open()                       回傳鍵值儲存 {get, put, del, keys}；不能用就丟錯（畫面會警告）
   persist(), estimate()

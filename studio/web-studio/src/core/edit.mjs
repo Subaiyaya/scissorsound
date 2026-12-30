@@ -107,3 +107,12 @@ export function moveTool(p, id, from, to) {
   t.chain.splice(to, 0, s);
   t.preset = null;
 }
+// 整軌往前（負）或往後（正）挪一點點，補手機錄音慢半拍用。先動音檔裡的起點，片段位置不變；音檔前面不夠了才移片段。
+export function nudgeTrack(p, id, frames) {
+  const d = Math.round(frames);
+  for (const c of track(p, id).clips) {
+    const total = p.sources[c.source].frames, offset = Math.min(total - MIN, c.offset - d);
+    if (offset < 0) { c.at -= offset; c.offset = 0; } else c.offset = offset;
+    c.length = Math.min(c.length, total - c.offset);
+  }
+}

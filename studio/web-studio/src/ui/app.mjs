@@ -14,6 +14,7 @@ import {wav24Writer} from '../core/wav.mjs';
 import {EqProbe} from '../core/probe.mjs';
 import {createToolRack} from './toolrack.mjs';
 import {GRAPHS} from './graphs.mjs';
+import {createMobile, isPhone} from './mobile.mjs';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
@@ -22,27 +23,18 @@ const fmtDb = v => `${v >= 0 ? '+' : ''}${v.toFixed(1)} dB`;
 const fmtPan = v => Math.round(v * 50) === 0 ? 'C' : v < 0 ? `L${Math.round(-v * 50)}` : `R${Math.round(v * 50)}`;
 const MAX_FILE_FRAMES = 12 * 60 * 48000;
 
-export async function startStudio(platform, {art, eqModule, lang: wanted, onLang}) {
+export async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}) {
   const langs = LANG_ORDER;
   let lang = langs.includes(wanted) ? wanted : 'en';
   let S = STUDIO[lang], L = LANGS[lang];
   const RATE = 48000;
 
-  // 手機：老實說還不支援，不給壞掉的編輯器。
-  const phone = matchMedia('(max-width: 720px)').matches || (matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 1100px)').matches);
+  // 手機：同一套引擎、草稿、錄音與匯出，換成直式的畫面（mobile.mjs）。mob 有值時，下面的桌機畫面一律不畫。
+  const phone = isPhone();
+  let mob = null;
   const langOptions = () => langs.map(k => `<option value="${k}" lang="${k}"${k === lang ? ' selected' : ''}>${esc(LANGS[k].name)}</option>`).join('');
   const htmlLang = () => ({'zh-TW': 'zh-Hant-TW', 'zh-CN': 'zh-Hans-CN'})[lang] ?? lang;
-  if (phone) {
-    $('phone').hidden = false;
-    const paint = () => {
-      $('phoneTitle').textContent = S.phoneTitle; $('phoneBody').textContent = S.phoneBody; $('phoneTry').textContent = S.phoneTry;
-      document.title = S.title; document.documentElement.lang = htmlLang(); $('phoneLang').innerHTML = langOptions(); $('phoneLang').setAttribute('aria-label', S.langLabel);
-    };
-    $('phoneLang').onchange = e => { lang = e.target.value; S = STUDIO[lang]; onLang?.(lang); paint(); };
-    paint();
-    return {phone: true};
-  }
-  $('shell').hidden = false;
+  $('shell').hidden = phone;
 
   const ui = {sel: null, clip: null, band: 6, more: false, zoom: 40, playing: false, rec: null, pos: 0, loop: false, busy: {}, storage: 'ok',
     meters: {tracks: {}, L: 0, R: 0, acted: 0}, processing: false, focus: null, curve: null, curveKey: ''};
@@ -98,7 +90,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   };
   const engine = new Engine({rate: RATE, renderer: platform.renderer, sink, parallel: platform.renderer.parallel ?? 2, onState: (id, st) => { ui.busy[id] = st; paintBusy(id); if (st.error) { console.warn(st.error); toast(S.renderFail, 9000); } }});
 
-  // 草稿
+  // 草稿（手機的復原只留 12 步：每一步用到的錄音都要留在記憶體裡）
   let store, doc;
   try { store = new DraftStore(await platform.storage.open()); } catch { ui.storage = 'off'; store = new DraftStore(new MemoryKV()); }
   let loaded = await store.load(), notice = '';
@@ -106,10 +98,12 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   else if (loaded.error) { ui.storage = 'off'; }
   if (loaded.project) {
     for (const [id, a] of loaded.audio) { engine.addSource(id, a); sourcePeaks.set(id, peaks(a)); }
-    doc = new Doc(loaded.project, {onChange: changed});
+    doc = new Doc(loaded.project, {onChange: changed, limit: phone ? 12 : 200});
     notice = S.draftLoaded;
   } else {
-    doc = new Doc(emptyProject(''), {onChange: changed});
+    const blank = emptyProject('');
+    if (phone) blank.metronome = false; // 手機播放時不放節拍器，錄音的預備拍還是有
+    doc = new Doc(blank, {onChange: changed, limit: phone ? 12 : 200});
   }
   if (ui.storage === 'ok') platform.storage.persist();
   const P = () => doc.project;
@@ -117,9 +111,9 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
 
   // 工具鏈元件
   const rackText = () => ({tools: L.tools, eqTypes: L.eqTypes, roots: L.roots, scales: L.scales, ui: S});
-  let rack = createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
+  let rack = phone ? null : createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
   let eqProbe = null;
-  EqProbe.open(eqModule, RATE).then(p => { eqProbe = p; paintRack(); });
+  if (!phone) EqProbe.open(eqModule, RATE).then(p => { eqProbe = p; paintRack(); });
 
   // ===== 存檔與重剪排程 =====
   let saveTimer = 0, syncTimer = 0;
@@ -155,13 +149,15 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
     S = STUDIO[lang]; L = LANGS[lang];
     document.documentElement.lang = htmlLang();
     document.title = S.title;
+    if (mob) return mob.speak();
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = S[el.dataset.t]; });
     document.querySelectorAll('[data-tip]').forEach(el => { el.title = S[el.dataset.tip]; el.setAttribute('aria-label', S[el.dataset.tip]); });
     $('langSel').innerHTML = langOptions(); $('langSel').setAttribute('aria-label', S.langLabel);
     rack = createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
     paintAll();
   }
-  $('langSel').onchange = e => { lang = e.target.value; onLang?.(lang); applyLang(); };
+  const setLang = id => { lang = id; onLang?.(lang); applyLang(); };
+  $('langSel').onchange = e => setLang(e.target.value);
 
   // ===== 音軌名稱 =====
   const vocals = () => P().tracks.filter(t => t.kind === 'vocal');
@@ -172,8 +168,9 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   // ===== 畫面 =====
   const lenFrames = () => Math.max(projectFrames(P()) + 10 * RATE, 60 * RATE);
   const px = f => f / RATE * ui.zoom, fr = x => x / ui.zoom * RATE;
-  function paintAll() { paintTop(); paintHeaders(); paintLanes(); paintRuler(); paintRack(); paintUndo(); paintStorage(); paintTransport(); }
+  function paintAll() { if (mob) return mob.paint(); paintTop(); paintHeaders(); paintLanes(); paintRuler(); paintRack(); paintUndo(); paintStorage(); paintTransport(); }
   function paintTop() {
+    if (mob) return mob.paint();
     const p = P();
     if (document.activeElement !== $('projName')) $('projName').value = p.name || S.untitled;
     $('trackCount').textContent = fill(S.tracks, p.tracks.length);
@@ -188,8 +185,9 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
     $('btnAddTrackRow').textContent = full ? S.addVocalFull : S.addVocalRow;
     $('laneFooter').textContent = p.tracks.some(t => t.clips.length) ? S.footer2 : S.footer;
   }
-  function paintUndo() { $('btnUndo').disabled = !doc.canUndo; $('btnRedo').disabled = !doc.canRedo; }
+  function paintUndo() { if (mob) return mob.paint(); $('btnUndo').disabled = !doc.canUndo; $('btnRedo').disabled = !doc.canRedo; }
   function paintTransport() {
+    if (mob) return mob.paint();
     $('btnPlay').setAttribute('aria-pressed', ui.playing && !ui.rec);
     $('playTxt').textContent = ui.playing && !ui.rec ? S.pause : S.play;
     $('playIcon').setAttribute('d', ui.playing && !ui.rec ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M7 5v14l12-7z');
@@ -198,6 +196,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
     $('btnLoop').setAttribute('aria-pressed', ui.loop);
   }
   function paintStorage() {
+    if (mob) return mob.paint();
     const msg = ui.storage === 'off' ? S.storageOff : ui.storage === 'full' ? S.storageFull : ui.storage === 'write' ? S.storageWrite : '';
     let bar = document.querySelector('.storage-bar');
     if (!msg) { bar?.remove(); return; }
@@ -206,6 +205,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   }
   let toastTimer = 0;
   function toast(msg, ms = 4200) {
+    if (mob) return mob.toast(msg, ms);
     const t = $('toast');
     t.textContent = msg; t.hidden = !msg;
     clearTimeout(toastTimer);
@@ -213,6 +213,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   }
 
   function paintHeaders() {
+    if (mob) return mob.paint();
     const p = P();
     $('trackHeaders').innerHTML = p.tracks.map(t => {
       const n = t.chain.filter(s => s.on).length, isSel = t.id === ui.sel, name = esc(trackName(t));
@@ -239,6 +240,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   // 重剪狀態的文字：排隊中／預覽（只有播放頭附近是新的）／重剪中。聽到的不是最終版時一定看得到。
   const busyText = st => st?.queued ? S.queued : st?.preview ? fill(S.busyPreview, Math.round((st.progress ?? 0) * 100)) : fill(S.busy, Math.round((st?.progress ?? 0) * 100));
   function paintBusy(id) {
+    if (mob) return mob.paint();
     const el = document.querySelector(`[data-busy="${id}"]`), t = track(P(), id), st = ui.busy[id];
     if (el && t) {
       el.classList.toggle('busy', !!st?.busy);
@@ -270,6 +272,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   const scrollRuler = () => { $('rulerTicks').style.transform = `translateX(${-$('lanesWrap').scrollLeft}px)`; };
 
   function paintLanes() {
+    if (mob) return mob.paint();
     const p = P(), anySolo = p.tracks.some(t => t.solo && !t.mute), empty = !p.tracks.some(t => t.clips.length);
     $('lanes').innerHTML = p.tracks.map(t => {
       const silent = t.mute || (anySolo && !t.solo);
@@ -312,12 +315,14 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
     }
   }
   function paintPlayhead() {
+    if (mob) return mob.tick();
     $('playhead').style.left = `${px(ui.pos)}px`;
     $('timeCur').textContent = fmtTime(Math.max(0, ui.pos) / RATE);
   }
 
   // ===== 效果鏈 =====
   function paintRack() {
+    if (mob) return mob.paint();
     const t = sel();
     $('rackTrackPill').textContent = trackName(t);
     $('rackTrackPill').style.setProperty('--t-color', t.color);
@@ -430,14 +435,17 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   function sendParams() {
     if (!audioOn) return;
     const p = P();
-    platform.audio.toMixer({type: 'params', tracks: p.tracks.map(({id, vol, pan, mute, solo}) => ({id, vol, pan, mute, solo})), limiter: p.limiter,
+    platform.audio.toMixer({type: 'params', tracks: mob ? mob.mixTracks(p) : p.tracks.map(({id, vol, pan, mute, solo}) => ({id, vol, pan, mute, solo})), limiter: p.limiter,
       metro: {on: p.metronome || !!ui.rec, bpm: p.bpm, perBar: p.beatsPerBar, level: .25}});
   }
 
   // ===== 聲卡 =====
+  let opening = null;
   async function ensureAudio() {
     if (audioOn) { await platform.audio.start(); return true; }
-    try { await platform.audio.start(); } catch (e) { toast(e?.code === 'old' ? S.oldBrowser : e?.code === 'rate' ? S.rateFail : String(e?.message ?? e), 9000); return false; }
+    // 連點兩下時共用同一次開啟，免得第二下在處理器還沒載完前就往下走。
+    try { await (opening ??= platform.audio.start()); } catch (e) { opening = null; toast(mob && e?.code ? mob.M.old : e?.code === 'old' ? S.oldBrowser : e?.code === 'rate' ? S.rateFail : String(e?.message ?? e), 9000); return false; }
+    if (audioOn) return true;
     audioOn = true;
     sink.flush();
     for (const [id, patch] of patches) platform.audio.toMixer({type: 'patch', id, patch});
@@ -455,6 +463,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
     else if (m.type === 'probe-end' && ui.calib) setTimeout(() => ui.calib?.finish(), 700);
   });
   function paintMeters() {
+    if (mob) return;
     const m = ui.meters, w = v => `${Math.max(0, Math.min(100, (20 * Math.log10(Math.max(v, 1e-6)) + 60) / 60 * 100))}%`;
     $('mBarL').style.width = w(m.L ?? 0); $('mBarR').style.width = w(m.R ?? 0);
     const pk = Math.max(m.L ?? 0, m.R ?? 0);
@@ -482,7 +491,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   $('btnMetro').onclick = () => { change('metro', p => { p.metronome = !p.metronome; }); paintTop(); sendParams(); };
   $('bpmNum').onchange = e => { const v = Math.round(Number(e.target.value)); if (v >= 30 && v <= 300) change('bpm', p => { p.bpm = v; }); paintTop(); paintRuler(); sendParams(); };
   $('projName').onchange = e => change('name', p => { p.name = e.target.value.trim(); });
-  function seek(f) { const was = ui.playing && !ui.rec; if (was) stop(); ui.pos = Math.max(0, Math.round(f)); paintPlayhead(); rack.tick(live()); if (was) play(ui.pos); }
+  function seek(f) { const was = ui.playing && !ui.rec; if (was) stop(); ui.pos = Math.max(0, Math.round(f)); paintPlayhead(); rack?.tick(live()); if (was) play(ui.pos); }
   $('ruler').onclick = e => { const r = $('ruler').getBoundingClientRect(); seek(fr(e.clientX - r.left + $('lanesWrap').scrollLeft)); };
 
   // ===== 錄音 =====
@@ -493,8 +502,9 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
     if (ui.playing) stop();
     if (!await ensureAudio()) return;
     toast(S.micAsk, 2500);
-    try { await platform.audio.openMic({processing: ui.processing}); } catch (e) { return toast(S[e.code] ?? S.nomic, 7000); }
+    try { await platform.audio.openMic({processing: ui.processing}); } catch (e) { return mob ? mob.micFail(e.code) : toast(S[e.code] ?? S.nomic, 7000); }
     toast('');
+    mob?.micReady();
     const p = P(), countIn = Math.round(p.countIn * p.beatsPerBar * beatFrames(p.bpm, RATE)), from = ui.pos;
     const rec = ui.rec = {track: t.id, from, start: from - countIn, ctx0: null, chunks: [], counting: countIn > 0};
     rec.off = platform.audio.onRecorder(m => { if (m.type === 'chunk') rec.chunks.push(m); else if (m.type === 'stopped') rec.done?.(); });
@@ -523,8 +533,9 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
     const id = newId('s'), n = P().tracks.reduce((k, t) => k + t.clips.length, 0) + 1, name = fill(S.clipName, n);
     engine.addSource(id, [data]); sourcePeaks.set(id, peaks([data]));
     change('rec', p => { E.addSource(p, id, {frames: total, channels: 1, name}); E.overwrite(p, rec.track, {id: newId('c'), source: id, name, ...take}); });
-    ui.pos = take.at + take.length; ui.sel = rec.track;
+    ui.pos = mob ? take.at : take.at + take.length; ui.sel = rec.track; // 手機：回到這一段開頭，按播放就聽得到剛唱的
     paintAll();
+    return take;
   }
   $('btnRec').onclick = () => ui.rec ? stopRecording() : record();
 
@@ -688,7 +699,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   let waveRaf = 0;
   $('lanesWrap').addEventListener('scroll', () => { scrollRuler(); cancelAnimationFrame(waveRaf); waveRaf = requestAnimationFrame(drawWaves); });
   $('lanesWrap').addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.25 : .8); } }, {passive: false});
-  addEventListener('resize', () => { paintLanes(); rack.tick(live()); });
+  addEventListener('resize', () => { paintLanes(); rack?.tick(live()); });
 
   document.addEventListener('keydown', e => {
     if (e.target.closest?.('input,select,textarea,dialog[open]')) return;
@@ -717,20 +728,25 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
   };
   $('limiterOn').onchange = e => { change('limiter', p => { p.limiter = e.target.checked; }); sendParams(); };
   $('exportClose').onclick = () => $('exportDlg').close();
-  $('exportGo').onclick = async () => {
+  // 混好整首、包成 24-bit WAV（桌機和手機共用）。沒有聲音可以匯出時回傳 null。
+  async function renderWav(progress) {
     const p = P();
-    $('exportGo').disabled = true;
     // 一段一段混、一段一段寫進 WAV，不留整首的浮點數（4 分鐘可以少用約 90 MB）。
     let w = null;
-    const r = await engine.exportMix(p, {progress: v => { $('exportStatus').textContent = fill(S.exporting, Math.round(v * 100)); },
+    const r = await engine.exportMix(p, {progress,
       onChunk: (l, rr, at) => { if (!w) w = wav24Writer(engine.exportFrames(p), 2, RATE); w.write([l, rr], at); }});
-    if (!r?.frames || !w) { $('exportStatus').textContent = S.nothing; $('exportGo').disabled = false; return; }
-    const bytes = w.bytes;
-    platform.files.save(`${(p.name || S.untitled).replace(/[\\/:*?"<>|]/g, '_')}_ScissorSound.wav`, bytes);
-    const lim = !p.limiter ? S.limiterOff : r.limiter.acted ? fill(S.limiterActed, Math.abs(r.limiter.maxReductionDb).toFixed(1)) : S.limiterNone;
-    $('exportStatus').textContent = `${S.exported} ${lim}`;
+    if (!r?.frames || !w) return null;
+    window.__lastExport = {frames: r.frames, limiter: r.limiter, bytes: w.bytes.length}; // 給自動測試看
+    return {bytes: w.bytes, seconds: r.frames / RATE, name: `${(p.name || S.untitled).replace(/[\\/:*?"<>|]/g, '_')}_ScissorSound.wav`,
+      note: !p.limiter ? S.limiterOff : r.limiter.acted ? fill(S.limiterActed, Math.abs(r.limiter.maxReductionDb).toFixed(1)) : S.limiterNone};
+  }
+  $('exportGo').onclick = async () => {
+    $('exportGo').disabled = true;
+    const w = await renderWav(v => { $('exportStatus').textContent = fill(S.exporting, Math.round(v * 100)); });
+    if (!w) { $('exportStatus').textContent = S.nothing; $('exportGo').disabled = false; return; }
+    platform.files.save(w.name, w.bytes);
+    $('exportStatus').textContent = `${S.exported} ${w.note}`;
     $('exportGo').disabled = false;
-    window.__lastExport = {frames: r.frames, limiter: r.limiter, bytes: bytes.length}; // 給自動測試看
   };
 
   // ===== 每一格畫面 =====
@@ -750,11 +766,13 @@ export async function startStudio(platform, {art, eqModule, lang: wanted, onLang
     requestAnimationFrame(frameLoop);
   }
 
+  if (phone) mob = createMobile({platform, engine, ui, art, demo, sourcePeaks, get S() { return S; }, get L() { return L; }, get lang() { return lang; }, get audioOn() { return audioOn; }, project: P, doc: () => doc,
+    langOptions, setLang, vocals, trackName, trackTag, busyText, change, importFiles, ensureAudio, sendParams, sync, play, stop, seek, record, stopRecording, renderWav, afterHistory});
   applyLang();
   paintAll();
   sync();
   if (notice) toast(notice, 6000);
-  requestAnimationFrame(frameLoop);
+  if (mob) mob.start(); else requestAnimationFrame(frameLoop);
   // 給自動測試用的唯讀窗口（不影響使用者）。
-  return {doc, engine, ui, store, fetchAudio: id => sink.fetch(id), get project() { return P(); }, addTool: (tid, id) => change('tool', p => E.addTool(p, tid, id)), play, stop, record, stopRecording, importFiles, split, sync, save, sendParams, ensureAudio};
+  return {doc, engine, ui, store, fetchAudio: id => sink.fetch(id), get project() { return P(); }, addTool: (tid, id) => change('tool', p => E.addTool(p, tid, id)), play, stop, record, stopRecording, importFiles, split, sync, save, sendParams, ensureAudio, mob};
 }

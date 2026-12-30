@@ -30,11 +30,14 @@ function idb(name = 'scissorsound-studio', store = 'draft') {
   });
 }
 
-export function browserPlatform({wasm, code, test = {}}) {
+// phone：手機瀏覽器（尤其 iOS）另外要顧的事：靜音鍵、麥克風與喇叭切換、解碼不必先開聲卡、螢幕別睡著。
+export function browserPlatform({wasm, code, test = {}, phone = false}) {
   let ctx = null, mixer = null, recorder = null, mic = null, micSource = null, loop = null;
   const listeners = {mixer: new Set(), recorder: new Set()};
   const workers = new Map();
-  let serial = 0;
+  let serial = 0, awake = null;
+  // iOS 16.4 起：playback 讓靜音鍵不會把聲音關掉，要錄音時得先換成 play-and-record。
+  const session = type => { if (phone && navigator.audioSession) try { navigator.audioSession.type = type; } catch { /* 舊版沒有這個值 */ } };
 
   const audio = {
     get rate() { return ctx?.sampleRate ?? 48000; },
@@ -42,7 +45,9 @@ export function browserPlatform({wasm, code, test = {}}) {
     async start() {
       if (ctx) { if (ctx.state !== 'running') await ctx.resume(); return; }
       if (!window.AudioContext || !window.AudioWorkletNode) throw Object.assign(new Error('old'), {code: 'old'});
+      session('playback');
       ctx = new AudioContext({sampleRate: 48000, latencyHint: 'interactive'});
+      if (phone) ctx.resume().catch(() => {}); // iOS 要在手指按下的當下就叫醒，等模組載完才叫會太晚
       // 專案與時間軸都是 48 kHz；瀏覽器不給的話，位置會全部算錯，寧可不開。
       if (ctx.sampleRate !== 48000) { ctx.close(); ctx = null; throw Object.assign(new Error('rate'), {code: 'rate'}); }
       await ctx.audioWorklet.addModule(blobUrl(code.mixer));
@@ -73,20 +78,35 @@ export function browserPlatform({wasm, code, test = {}}) {
       }
       if (mic && mic.processing === processing && mic.getAudioTracks()[0]?.readyState === 'live') return {label: mic.getAudioTracks()[0].label};
       audio.closeMic();
+      session('play-and-record');
       if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('mic'), {code: window.isSecureContext === false ? 'nosecure' : 'nomic'});
       try {
-        mic = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: processing, noiseSuppression: processing, autoGainControl: processing, channelCount: {ideal: 1}}});
+        mic = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: processing, noiseSuppression: processing, autoGainControl: processing, channelCount: {ideal: 1}}})
+          // 有些手機瀏覽器不收這些細項：退一步，只要有麥克風就好。
+          .catch(e => { if (phone && (e?.name === 'OverconstrainedError' || e?.name === 'TypeError')) return navigator.mediaDevices.getUserMedia({audio: true}); throw e; });
       } catch (e) {
+        session('playback');
         throw Object.assign(new Error('mic'), {code: e?.name === 'NotAllowedError' || e?.name === 'SecurityError' ? 'denied' : 'nomic'});
       }
       mic.processing = processing;
       micSource = ctx.createMediaStreamSource(mic);
       micSource.connect(recorder);
+      // iOS 跳出詢問視窗時會暫停聲卡，允許之後要再叫醒一次。
+      if (phone && ctx.state !== 'running') await Promise.race([ctx.resume().catch(() => {}), new Promise(r => setTimeout(r, 1000))]);
       return {label: mic.getAudioTracks()[0]?.label ?? ''};
     },
     closeMic() {
       micSource?.disconnect(); micSource = null;
       mic?.getTracks().forEach(t => t.stop()); mic = null;
+      session('playback');
+    },
+    micMissing: () => test.loopback === undefined && !navigator.mediaDevices?.getUserMedia,
+    // 錄音、播放、匯出時別讓手機自己關螢幕（關了麥克風和聲卡都會停）。
+    async keepAwake(on) {
+      try {
+        if (!on) { const w = awake; awake = null; await w?.release(); }
+        else if (!awake || awake.released) awake = await navigator.wakeLock?.request('screen') ?? null;
+      } catch { awake = null; }
     }
   };
 
@@ -95,13 +115,19 @@ export function browserPlatform({wasm, code, test = {}}) {
     pick({accept = 'audio/*,.wav,.mp3,.m4a', multiple = false} = {}) {
       return new Promise(resolve => {
         const input = Object.assign(document.createElement('input'), {type: 'file', accept, multiple});
-        input.onchange = () => resolve([...input.files]);
-        input.oncancel = () => resolve([]);
+        input.onchange = () => { resolve([...input.files]); if (phone) input.remove(); };
+        input.oncancel = () => { resolve([]); if (phone) input.remove(); };
+        if (phone) { input.hidden = true; document.body.append(input); } // iOS 沒掛在頁面上的選檔鈕，選完有時收不到通知
         input.click();
       });
     },
     // 解碼成 48 kHz（和專案一樣），回傳 Float32Array[]。
     async decode(file) {
+      // 手機：用離線的解碼器，不必等聲卡醒來（iOS 選檔時會把聲卡停掉）。
+      if (phone) {
+        const b = await new OfflineAudioContext(2, 1, 48000).decodeAudioData(await file.arrayBuffer());
+        return Array.from({length: Math.min(2, b.numberOfChannels)}, (_, c) => b.getChannelData(c).slice());
+      }
       await audio.start();
       const data = await file.arrayBuffer();
       const b = await ctx.decodeAudioData(data);
@@ -112,6 +138,10 @@ export function browserPlatform({wasm, code, test = {}}) {
       a.href = url; a.download = name;
       document.body.append(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 60000);
+    },
+    // 手機的分享面板（存到檔案、傳到別的 App）。不支援就回傳 null，畫面只留下載鈕。
+    shareable(name, bytes, type = 'audio/wav') {
+      try { const f = new File([bytes], name, {type}); return navigator.canShare?.({files: [f]}) ? () => navigator.share({files: [f]}) : null; } catch { return null; }
     }
   };
 
@@ -148,7 +178,7 @@ export function browserPlatform({wasm, code, test = {}}) {
   };
   const renderer = {
     // 同時算幾軌：依裝置記憶體與核心數決定（瀏覽器回報的記憶體最多 8 GB）。每軌九款全開時一軌約多用 300 MB。
-    parallel: Math.max(1, Math.min((navigator.hardwareConcurrency || 2) - 1, (navigator.deviceMemory ?? 4) >= 8 ? 2 : 1)),
+    parallel: Math.max(1, Math.min((navigator.hardwareConcurrency || 2) - 1, (navigator.deviceMemory ?? 4) >= 8 && !phone ? 2 : 1)),
     render({track, rate, audio: input, slots, input: inputId, keepAt, preview, onPreview, stale, progress}) {
       if (!slots.length) { renderer.forget(track); return Promise.resolve({audio: input, meters: {}, latency: 0, gain: 1, tools: [], ms: 0}); }
       const w = workerFor(track), id = ++serial;

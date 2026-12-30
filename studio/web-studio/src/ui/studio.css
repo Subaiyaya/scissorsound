@@ -10,8 +10,6 @@
 .lang-pill svg{width:16px;height:16px;fill:var(--ink);flex:none}
 .lang-pill:focus-within{outline:2.5px solid #2A7AE4;outline-offset:2px}
 .lang-sel{height:100%;border:0;outline:0;background:transparent;font-weight:900;font-size:13px;padding:0 2px;cursor:pointer}
-.pn-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.pn-top .lang-pill{height:44px;border-radius:22px;padding:0 8px 0 12px}.pn-top .lang-sel{font-size:16px}
 html[lang=ja]{--font:"SS Sans Latin","Yu Gothic UI",Meiryo,"Hiragino Sans","Noto Sans JP",sans-serif}
 html[lang=ko]{--font:"SS Sans Latin","Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif}
 html[lang=ko] body{word-break:keep-all}
@@ -61,11 +59,6 @@ html[lang=zh-Hans-CN]{--font:"SS Sans Latin","Microsoft YaHei","PingFang SC","No
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:50;max-width:min(640px,90vw);padding:10px 16px;background:var(--ink);color:var(--yellow);font-weight:800;border:2px solid var(--yellow);box-shadow:3px 3px 0 rgba(0,0,0,.4)}
 .storage-bar{position:absolute;left:0;right:0;bottom:0;z-index:20;padding:8px 16px;background:var(--red);color:#fff;font-weight:800;font-size:13px;border-top:2px solid var(--ink)}
 .fatal{position:fixed;inset:auto 16px 16px;padding:12px;background:var(--red);color:#fff;font-weight:800}
-.phone-notice{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:var(--grain),var(--paper);overflow:auto}
-body:has(.phone-notice:not([hidden])){overflow:auto}
-.pn-card{max-width:520px;padding:22px;border:3px solid var(--ink);background:var(--grain),var(--card);box-shadow:5px 5px 0 var(--ink)}
-.pn-card h1{font-size:22px;margin:16px 0 10px}
-.pn-card p{font-size:15px;line-height:1.6;font-weight:700;color:var(--ink-soft)}
 .lane.empty-lane{justify-content:flex-start;padding-left:0}
 .lane.empty-lane .drop-zone{position:sticky;left:24px}
 .empty-toolbox{flex:1}

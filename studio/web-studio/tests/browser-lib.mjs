@@ -11,7 +11,8 @@ const LOCK = process.env.BROWSER_LOCK ?? 'browser.lock'; // 同一台機器上�
 export async function launch() {
   if (existsSync(LOCK)) throw new Error(`browser.lock 被占用：${readFileSync(LOCK, 'utf8')}`);
   writeFileSync(LOCK, String(process.pid));
-  const browser = await pw.chromium.launch({executablePath: EDGE, headless: true,
+  // ENGINE=webkit：改用 Playwright 的 WebKit（WEBKIT=執行檔路徑），比較接近 iPhone 的 Safari。
+  const browser = process.env.ENGINE === 'webkit' ? await pw.webkit.launch({headless: true, ...(process.env.WEBKIT ? {executablePath: process.env.WEBKIT} : {})}) : await pw.chromium.launch({executablePath: EDGE, headless: true,
     args: ['--mute-audio', '--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', '--allow-file-access-from-files']});
   const close = browser.close.bind(browser);
   // 看門狗：系統記憶體到 74.5% 就立刻關掉瀏覽器（規矩是不能超過 75%）。

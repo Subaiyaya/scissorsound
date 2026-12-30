@@ -2,6 +2,7 @@
 // 進入點：把網頁裡打包好的 WASM、背景程式交給瀏覽器平台，再開錄音室。桌機版會有自己的進入點。
 import {browserPlatform} from './platform/browser.mjs';
 import {startStudio} from './ui/app.mjs';
+import {isPhone} from './ui/mobile.mjs';
 import {ORDER} from '../../web/app/tools.mjs';
 import {pickLang, savedLang, keepLang} from '../../web/app/lang.mjs';
 
@@ -15,9 +16,9 @@ const test = {};
 if (q.has('loopback')) test.loopback = Number(q.get('loopback'));
 if (q.has('nostorage')) test.noStorage = true;
 if (q.has('mute')) test.gain = 0;
-const platform = browserPlatform({wasm, code: {worker: text('code-worker'), mixer: text('code-mixer'), recorder: text('code-recorder')}, test});
+const platform = browserPlatform({wasm, code: {worker: text('code-worker'), mixer: text('code-mixer'), recorder: text('code-recorder')}, test, phone: isPhone()});
 const lang = pickLang(q.get('lang'), savedLang(), navigator.languages ?? [navigator.language]);
-startStudio(platform, {art, eqModule: wasm.eq, lang, onLang: keepLang}).then(s => { window.__studio = s; }, e => {
+startStudio(platform, {art, eqModule: wasm.eq, demo: () => new Blob([bytes('demo-voice')], {type: 'audio/mpeg'}), lang, onLang: keepLang}).then(s => { window.__studio = s; }, e => {
   document.body.insertAdjacentHTML('beforeend', `<p class="fatal" role="alert">${String(e?.message ?? e).replace(/</g, '&lt;')}</p>`);
   console.error(e);
 });

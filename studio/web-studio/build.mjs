@@ -62,7 +62,7 @@ export function build(wasmDir = 'build-web') {
   const mixer = bundle(resolve(here, 'src/audio/mixer.worklet.mjs'));
   const recorder = bundle(resolve(here, 'src/audio/recorder.worklet.mjs'));
   for (const s of [app, worker, mixer, recorder]) if (/<\/script|<!--/i.test(s)) throw new Error('程式碼不能直接放進網頁');
-  const css = read(resolve(here, 'src/ui/style.css')) + read(resolve(here, 'src/ui/studio.css'));
+  const css = read(resolve(here, 'src/ui/style.css')) + read(resolve(here, 'src/ui/studio.css')) + read(resolve(here, 'src/ui/mobile.css'));
   const cssDone = css.replace(/url\((art|fonts)\/([\w.-]+)\)/g, (_, d, n) => `url(${d === 'art' ? art(n) : font(n)})`);
   const hash = createHash('sha256').update(app).digest('base64');
   // connect-src 'none'：瀏覽器自己擋掉所有連線，想上傳也傳不出去。blob: 只給自己產生的背景程式與 AudioWorklet。
@@ -73,7 +73,7 @@ export function build(wasmDir = 'build-web') {
   const escape = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const legalFiles = ['web/app/NOTICE.txt', 'core/push/COPYING.libebur128', 'core/room/LICENSE.nara-wpe', 'core/space/LICENSE.CloudSeed', 'web/app/fonts/OFL-Anton.txt', 'web/app/fonts/OFL-NotoSansTC.txt', 'LICENSE'];
   const legal = ['ScissorSound 翻唱錄音室：AGPL-3.0-only。完整原始碼就在這個檔案裡（沒有壓縮），C++ 核心在 studio/core。', ...legalFiles.map(f => read(resolve(studio, f)).trim())].join(`\n\n${'='.repeat(60)}\n\n`);
-  const fill = {csp, css: cssDone, app, worker, mixer, recorder, cores, arts, legal: escape(legal)};
+  const fill = {csp, css: cssDone, app, worker, mixer, recorder, cores, arts, voice: readFileSync(resolve(studio, 'web/app/art/demo.mp3')).toString('base64'), legal: escape(legal)};
   const html = read(resolve(here, 'src/ui/index.src.html')).replace(/\{\{(?:art:([\w.-]+)|(\w+))\}\}/g, (_, a, k) => a ? art(a) : fill[k]);
   return {html, app, worker, mixer, recorder};
 }

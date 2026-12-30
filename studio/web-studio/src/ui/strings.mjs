@@ -32,8 +32,7 @@ export const STUDIO = {
     savedAt: '草稿已自動存好', saving: '存草稿中…', storageOff: '這個瀏覽器現在不能存草稿（可能是無痕視窗或空間被鎖）。關掉分頁前請先匯出，否則會不見。',
     storageFull: '裝置空間不夠，最新的改動沒存進草稿（上一份還在）。刪掉一些錄音或清出空間，再改任何東西就會重存。', storageWrite: '草稿這次沒存成功，下次改動會再試。',
     draftBroken: '上次的草稿壞掉了，打不開（已另外留著，沒有刪）。現在從空白開始。', draftLoaded: '已打開上次的草稿', newProject: '開新的', newConfirm: '確定清空？目前的草稿會被刪掉（建議先匯出）。',
-    phoneTitle: '手機版還沒做好', phoneBody: '這個翻唱錄音室要在電腦的 Chrome 或 Edge 上用：多軌剪輯、錄音延遲補償和九款工具一起跑，手機的記憶體和錄音延遲撐不住，我們不想給你一個會壞掉的編輯器。',
-    phoneTry: '想先在手機上試九款工具，可以用 ScissorSound 網頁試用版（1 分鐘小錄音室）。', oldBrowser: '這個瀏覽器太舊，錄音室跑不動。請換成新版 Chrome 或 Edge。',
+    oldBrowser: '這個瀏覽器太舊，錄音室跑不動。請換成新版 Chrome 或 Edge。',
     peak: '峰值', renderFail: '這軌重剪失敗，播放的是上一版。關掉其他分頁再改一次參數試試。', rateFail: '這台電腦的聲卡設定不能用 48 kHz，錄音室沒辦法對齊時間。請換成新版 Chrome 或 Edge。', clipName: '錄音 {a}', langLabel: '語言', storageHint: '草稿', help: '說明'
   },
   en: {
@@ -66,8 +65,7 @@ export const STUDIO = {
     savedAt: 'Draft saved', saving: 'Saving draft…', storageOff: 'This browser cannot store drafts right now (private window or storage blocked). Export before closing the tab or your work will be lost.',
     storageFull: 'Not enough space: your latest changes are not in the draft (the previous one is safe). Free some space; the next change will save again.', storageWrite: 'The draft did not save this time. It will retry on your next change.',
     draftBroken: 'Your last draft is damaged and cannot be opened (it was kept, not deleted). Starting fresh.', draftLoaded: 'Opened your last draft', newProject: 'New', newConfirm: 'Clear everything? The current draft will be deleted (export first if you want to keep it).',
-    phoneTitle: 'Not ready for phones yet', phoneBody: 'This cover studio needs Chrome or Edge on a computer. Multitrack editing, latency compensation and nine tools at once are too much for phone memory and recording latency, and we would rather not give you a broken editor.',
-    phoneTry: 'To try the nine tools on your phone, use the ScissorSound web try-it (1-minute mini studio).', oldBrowser: 'This browser is too old for the studio. Please use a current Chrome or Edge.',
+    oldBrowser: 'This browser is too old for the studio. Please use a current Chrome or Edge.',
     peak: 'Peak', renderFail: 'Rendering this track failed; you are hearing the previous version. Close other tabs and change a setting to retry.', rateFail: 'This audio device cannot run at 48 kHz, so the studio cannot keep time. Please use a current Chrome or Edge.', clipName: 'Take {a}', langLabel: 'Language', storageHint: 'Draft', help: 'Help'
   },
   ja: {
@@ -100,8 +98,7 @@ export const STUDIO = {
     savedAt: '下書きを保存しました', saving: '下書きを保存中…', storageOff: 'このブラウザは今、下書きを保存できません（シークレットウィンドウか保存が制限されています）。タブを閉じる前に書き出してください。',
     storageFull: '空き容量が足りず、最新の変更は下書きに入っていません（前の下書きは無事です）。空きを作れば次の変更で保存し直します。', storageWrite: '今回は下書きを保存できませんでした。次の変更でもう一度試します。',
     draftBroken: '前回の下書きが壊れていて開けません（削除せず残しています）。新しく始めます。', draftLoaded: '前回の下書きを開きました', newProject: '新規', newConfirm: 'すべて消しますか？今の下書きは削除されます（残したいなら先に書き出してください）。',
-    phoneTitle: 'スマホ版はまだです', phoneBody: 'このカバー録音スタジオはパソコンの Chrome か Edge で使います。マルチトラック編集、レイテンシー補正、9 種のツールを同時に動かすには、スマホのメモリと録音遅延では足りません。壊れたエディターを渡したくないのです。',
-    phoneTry: 'スマホで 9 種のツールを試すなら、ScissorSound ウェブ体験版（1 分ミニスタジオ）をどうぞ。', oldBrowser: 'このブラウザは古すぎます。新しい Chrome か Edge を使ってください。',
+    oldBrowser: 'このブラウザは古すぎます。新しい Chrome か Edge を使ってください。',
     peak: 'ピーク', renderFail: 'このトラックの処理に失敗しました。前のバージョンを再生しています。ほかのタブを閉じて設定を変えるともう一度試します。', rateFail: 'このオーディオ環境は 48 kHz で動かせないため、時間をそろえられません。新しい Chrome か Edge を使ってください。', clipName: 'テイク {a}', langLabel: '言語', storageHint: '下書き', help: 'ヘルプ'
   },
   ko: {
@@ -134,8 +131,7 @@ export const STUDIO = {
     savedAt: '초안이 저장됐어요', saving: '초안 저장 중…', storageOff: '지금 이 브라우저에는 초안을 저장할 수 없어요(시크릿 창이거나 저장이 차단됨). 탭을 닫기 전에 내보내지 않으면 작업이 사라집니다.',
     storageFull: '공간이 부족해 최근 변경이 초안에 저장되지 않았어요(이전 초안은 안전해요). 공간을 비우면 다음 변경 때 다시 저장합니다.', storageWrite: '이번에는 초안을 저장하지 못했어요. 다음 변경 때 다시 시도합니다.',
     draftBroken: '지난 초안이 손상되어 열 수 없어요(삭제하지 않고 따로 보관했어요). 새로 시작합니다.', draftLoaded: '지난 초안을 열었어요', newProject: '새로 만들기', newConfirm: '모두 지울까요? 지금 초안이 삭제됩니다(필요하면 먼저 내보내세요).',
-    phoneTitle: '휴대폰 버전은 아직 준비 중이에요', phoneBody: '이 커버곡 녹음실은 컴퓨터의 Chrome이나 Edge에서 사용해 주세요. 멀티트랙 편집, 녹음 지연 보정, 도구 9종을 함께 돌리기에는 휴대폰의 메모리와 녹음 지연이 감당하기 어려워요. 고장 난 편집기를 드리고 싶지 않았습니다.',
-    phoneTry: '휴대폰에서 도구 9종을 먼저 써 보려면 ScissorSound 웹 체험판(1분 미니 녹음실)을 이용하세요.', oldBrowser: '브라우저가 너무 오래되어 녹음실을 실행할 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.',
+    oldBrowser: '브라우저가 너무 오래되어 녹음실을 실행할 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.',
     peak: '피크', renderFail: '이 트랙을 처리하지 못해 이전 버전을 재생하고 있어요. 다른 탭을 닫고 설정을 한 번 바꿔 다시 시도하세요.', rateFail: '이 오디오 장치는 48 kHz로 작동하지 않아 시간을 맞출 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.', clipName: '녹음 {a}', langLabel: '언어', storageHint: '초안', help: '도움말'
   },
   'zh-CN': {
@@ -168,8 +164,7 @@ export const STUDIO = {
     savedAt: '草稿已自动保存', saving: '正在保存草稿…', storageOff: '这个浏览器现在不能保存草稿（可能是无痕窗口或存储被禁用）。关闭标签页前请先导出，否则会丢失。',
     storageFull: '设备空间不够，最新的改动没存进草稿（上一份还在）。清出空间后，再改任何东西就会重新保存。', storageWrite: '草稿这次没保存成功，下次改动会再试。',
     draftBroken: '上次的草稿损坏了，打不开（已另外保留，没有删除）。现在从空白开始。', draftLoaded: '已打开上次的草稿', newProject: '新建', newConfirm: '确定清空？当前草稿会被删除（建议先导出）。',
-    phoneTitle: '手机版还没做好', phoneBody: '这个翻唱录音室要在电脑的 Chrome 或 Edge 上用：多轨剪辑、录音延迟补偿和九款工具一起跑，手机的内存和录音延迟撑不住，我们不想给你一个会坏掉的编辑器。',
-    phoneTry: '想先在手机上试九款工具，可以用 ScissorSound 网页试用版（1 分钟小录音室）。', oldBrowser: '这个浏览器太旧，录音室跑不动。请换成新版 Chrome 或 Edge。',
+    oldBrowser: '这个浏览器太旧，录音室跑不动。请换成新版 Chrome 或 Edge。',
     peak: '峰值', renderFail: '这轨处理失败，播放的是上一版。关掉其他标签页再改一次参数试试。', rateFail: '这台电脑的声卡设置不能用 48 kHz，录音室没办法对齐时间。请换成新版 Chrome 或 Edge。', clipName: '录音 {a}', langLabel: '语言', storageHint: '草稿', help: '帮助'
   }
 };

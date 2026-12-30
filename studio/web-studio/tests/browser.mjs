@@ -248,16 +248,7 @@ try {
     await p3.close();
   }
 
-  // 13. 手機：老實的通知，不是壞掉的編輯器
-  const phone = await browser.newContext({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
-  const pp = await phone.newPage();
-  await pp.goto(url());
-  await pp.waitForTimeout(800);
-  check(await pp.locator('#phone').isVisible() && !(await pp.locator('#shell').isVisible()), '手機：顯示說明，不開編輯器');
-  await pp.screenshot({path: `${shots}/phone.png`});
-  await phone.close();
-
-  // 13b. 真的走 getUserMedia（Chromium 假麥克風裝置，會發出嗶聲），在 file:// 下錄 1.5 秒
+  // 13. 真的走 getUserMedia（Chromium 假麥克風裝置，會發出嗶聲），在 file:// 下錄 1.5 秒
   const pm = await ctx.newPage();
   await pm.goto(url('&nostorage'));
   await pm.waitForFunction(() => window.__studio);

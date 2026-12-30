@@ -4,10 +4,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {LANGS, LANG_ORDER, matchLang, pickLang} from '../../web/app/lang.mjs';
 import {STUDIO} from '../src/ui/strings.mjs';
+import {MOBILE} from '../src/ui/mobile-strings.mjs';
 
 const flat = (o, at = '') => typeof o === 'string' ? [[at, o]] : Object.entries(o).flatMap(([k, v]) => flat(v, `${at}.${k}`));
 const holes = s => (s.match(/\{[a-c]\}/g) ?? []).sort().join();
-for (const [name, table] of Object.entries({LANGS, STUDIO})) test(`${name} 五語齊全`, () => {
+for (const [name, table] of Object.entries({LANGS, STUDIO, MOBILE})) test(`${name} 五語齊全`, () => {
   assert.deepEqual(Object.keys(table).sort(), [...LANG_ORDER].sort());
   const base = new Map(flat(table['zh-TW']));
   for (const id of LANG_ORDER) {
