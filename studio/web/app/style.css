@@ -6,6 +6,9 @@
 :root{--paper:#F2EDE1;--card:#FFFAF0;--ink:#191815;--red:#C32B20;--yellow:#FFD045;--sky:#A8DDF0;--body:"SS Sans","Noto Sans TC",system-ui,sans-serif;--head:"SS Serif","Noto Serif TC",serif;--dots:radial-gradient(circle,rgba(25,24,21,.2) 1.4px,transparent 1.8px) 0 0/9px 9px;--grain:url(art/grain.png);--pad:clamp(18px,4.5vw,64px)}
 html[lang=en]{--head:"SS Poster",Impact,sans-serif}
 html[lang=ja]{--body:"SS Sans JP","SS Sans","Noto Sans JP",system-ui,sans-serif;--head:"SS Serif JP","Noto Serif JP",serif}
+html[lang=ko]{--body:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;--head:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+html[lang=zh-CN]{--body:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif;--head:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif}
+html[lang=ko] body{word-break:keep-all;overflow-wrap:anywhere}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-behavior:smooth;scroll-padding-top:74px;-webkit-text-size-adjust:100%}
@@ -42,7 +45,11 @@ button:disabled{cursor:default}
 .logo b{background:var(--card);padding:7px 7px 9px;clip-path:var(--strip-b)}
 .logo b+b{background:var(--red);color:#fff;transform:rotate(-2deg);margin-left:-3px}
 .lang{display:flex;border:2px solid #fff}
-.lang button{min-width:50px;min-height:44px;padding:0 9px;border:0;background:none;color:#fff;font:900 15px/1 var(--body)}
+.lang button{min-width:50px;min-height:44px;padding:0 9px;border:0;background:none;color:#fff;font:900 15px/1 "Microsoft JhengHei","PingFang TC","Noto Sans TC",system-ui,sans-serif}
+.lang button[lang=ja]{font-family:"Yu Gothic UI","Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
+.lang button[lang=ko]{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif}
+.lang button[lang=zh-CN]{font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",system-ui,sans-serif}
+@media(max-width:520px){.bar{flex-wrap:wrap}.lang{flex:1 1 100%}.lang button{flex:1;min-width:0;padding:0 4px}html{scroll-padding-top:126px}}
 .lang button[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
 
 .hero{position:relative;overflow:clip;background:var(--grain),var(--dots),var(--yellow);display:grid;grid-template:"text art" auto "drop art" 1fr/minmax(0,1.25fr) minmax(0,1fr);gap:30px 48px;padding:44px max(var(--pad),calc(50% - 600px)) 92px}
@@ -51,6 +58,7 @@ button:disabled{cursor:default}
 .h-text{grid-area:text}
 h1{font:900 clamp(44px,6.2vw,82px)/1.12 var(--head);margin:0 0 20px -4px;filter:drop-shadow(5px 6px 0 rgba(25,24,21,.88))}
 html[lang=en] h1{font-size:clamp(40px,6.2vw,82px);line-height:1.02}
+html:is([lang=ko],[lang=zh-CN]) h1{font-size:clamp(38px,5.4vw,70px)}
 html[lang=ja] h1{font-size:clamp(40px,5.8vw,76px)}
 .slab,.slip{display:inline-block;padding:.08em .22em .14em;white-space:nowrap}
 .slab{background:var(--grain),var(--red);color:#fff;clip-path:var(--torn-b);transform:rotate(-2deg)}

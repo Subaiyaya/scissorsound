@@ -39,7 +39,7 @@ node web/page-test.mjs chromium flow                     # 也可換成 edit、f
 
 ## 檔案
 
-- `app/`：頁面、樣式、三語文字（`lang.mjs`）、九款參數與一鍵情境（`tools.mjs`）、處理流程（`engine.mjs`、`worker.mjs`）、圖、字型與示範歌聲
+- `app/`：頁面、樣式、五語文字（英日韓、繁中、簡中）（`lang.mjs`）、九款參數與一鍵情境（`tools.mjs`）、處理流程（`engine.mjs`、`worker.mjs`）、圖、字型與示範歌聲
 - `host.mjs`：載入 WASM 並呼叫核心
 - `native.cpp`、`native.mjs`、`compare.mjs`、`chain-test.mjs`、`page-test.mjs`：測試
 

@@ -31,7 +31,7 @@ npm i --no-save playwright && node web-studio/tests/browser.mjs   # 真的瀏覽
 - `src/core/`：不碰瀏覽器的部分（專案格式、剪輯、復原、時間軸、混音、渲染、延遲量測、草稿、WAV）
 - `src/audio/`：播放與錄音的 AudioWorklet、背景渲染
 - `src/platform/browser.mjs`：唯一碰聲卡、麥克風、檔案、儲存的地方（見 `PLATFORM.md`）
-- `src/ui/`：畫面、工具鏈元件、三語文字、樣式
+- `src/ui/`：畫面、工具鏈元件、五語文字（英日韓、繁中、簡中）、樣式
 - `FORMAT.md`：專案檔格式 v1
 
 ## 授權

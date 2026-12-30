@@ -239,8 +239,8 @@ try {
   check(await p2.locator('.storage-bar').isVisible() && (await p2.textContent('.storage-bar')).includes('不能存草稿'), '不能存草稿：畫面上方紅色警告');
   await p2.close();
 
-  // 12. 三種語言
-  for (const [lang, word] of [['en', 'Export mix'], ['ja', 'ミックスを書き出す']]) {
+  // 12. 其他四種語言
+  for (const [lang, word] of [['en', 'Export mix'], ['ja', 'ミックスを書き出す'], ['ko', '믹스 내보내기'], ['zh-CN', '导出混音']]) {
     const p3 = await ctx.newPage();
     await p3.goto(url().replace('lang=zh-TW', `lang=${lang}`));
     await p3.waitForFunction(() => window.__studio);

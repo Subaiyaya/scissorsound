@@ -3,6 +3,7 @@
 import {browserPlatform} from './platform/browser.mjs';
 import {startStudio} from './ui/app.mjs';
 import {ORDER} from '../../web/app/tools.mjs';
+import {pickLang, savedLang, keepLang} from '../../web/app/lang.mjs';
 
 const text = id => document.getElementById(id).textContent;
 const bytes = id => Uint8Array.from(atob(text(id).trim()), c => c.charCodeAt(0));
@@ -15,9 +16,8 @@ if (q.has('loopback')) test.loopback = Number(q.get('loopback'));
 if (q.has('nostorage')) test.noStorage = true;
 if (q.has('mute')) test.gain = 0;
 const platform = browserPlatform({wasm, code: {worker: text('code-worker'), mixer: text('code-mixer'), recorder: text('code-recorder')}, test});
-const nav = (navigator.languages ?? [navigator.language]).map(s => s.toLowerCase());
-const lang = q.get('lang') ?? (nav.find(s => s.startsWith('ja')) ? 'ja' : nav.find(s => s.startsWith('zh')) ? 'zh-TW' : nav.find(s => s.startsWith('en')) ? 'en' : 'zh-TW');
-startStudio(platform, {art, eqModule: wasm.eq, lang}).then(s => { window.__studio = s; }, e => {
+const lang = pickLang(q.get('lang'), savedLang(), navigator.languages ?? [navigator.language]);
+startStudio(platform, {art, eqModule: wasm.eq, lang, onLang: keepLang}).then(s => { window.__studio = s; }, e => {
   document.body.insertAdjacentHTML('beforeend', `<p class="fatal" role="alert">${String(e?.message ?? e).replace(/</g, '&lt;')}</p>`);
   console.error(e);
 });

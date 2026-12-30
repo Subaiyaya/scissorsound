@@ -42,7 +42,7 @@ export function createToolRack(root, {defs, text, art, graphs, onAction}) {
     v.chain.forEach((s, i) => {
       if (i) chips.push('<span class="chain-arrow" aria-hidden="true">→</span>');
       const on = s.on && !v.bypassAll, open = v.open === s.id, tt = text.tools[s.id];
-      chips.push(`<div class="tool-sticker${on ? '' : ' off'}${open ? ' active' : ''}" role="listitem" tabindex="0" draggable="false" data-tool="${s.id}" data-index="${i}" aria-current="${open}" aria-label="${i + 1}. ${esc(tt.nick)}（${esc(defs[s.id].name)}）${s.on ? T.on : T.off}" title="${esc(T.moveHint)}">
+      chips.push(`<div class="tool-sticker${on ? '' : ' off'}${open ? ' active' : ''}" role="listitem" tabindex="0" draggable="false" data-tool="${s.id}" data-index="${i}" aria-current="${open}" aria-label="${i + 1}. ${esc(tt.nick)} (${esc(defs[s.id].name)}) ${s.on ? T.on : T.off}" title="${esc(T.moveHint)}">
         <span class="ts-order">${i + 1}</span>
         <img src="${art[s.id]}" alt="" draggable="false">
         <div class="ts-head"><span class="ts-nick">${esc(tt.nick)}</span>
@@ -50,7 +50,7 @@ export function createToolRack(root, {defs, text, art, graphs, onAction}) {
         <span class="ts-en">${esc(defs[s.id].name)}</span>
       </div>`);
     });
-    chips.push(`<button type="button" class="add-tool-btn" data-add><span>＋</span><span>${esc(T.addTool)}</span></button>`);
+    chips.push(`<button type="button" class="add-tool-btn" data-add><span>+</span><span>${esc(T.addTool)}</span></button>`);
     strip.innerHTML = chips.join('');
     if (v.focus) strip.querySelector(`[data-tool="${v.focus}"]`)?.focus();
     renderPanel();

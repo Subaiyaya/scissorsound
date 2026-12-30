@@ -60,7 +60,7 @@ function reductionBars(g, ctx, w, h, k, scale) {
 
 export const GRAPHS = {
   eq: {
-    tag: ctx => `${ctx.text.band(ctx.band)}・${ctx.fmtParam('freq' + ctx.band)}`,
+    tag: ctx => `${ctx.text.band(ctx.band)} · ${ctx.fmtParam('freq' + ctx.band)}`,
     axes(w, h) { return {fx: f => Math.log10(f / 20) / 3 * w, xf: x => 20 * 1000 ** clamp(x / w, 0, 1), dy: db => h / 2 - db / 18 * h * .42, yd: y => (h / 2 - y) / (h * .42) * 18}; },
     draw(g, w, h, ctx) {
       frame(g, w, h);
@@ -188,7 +188,7 @@ export const GRAPHS = {
     handles(w, h, ctx) { return [{x: w - 40, y: 10 + ctx.values.amount * 8, drag: (x, y) => ({amount: Math.round(clamp((y - 10) / 8, 0, 18) * 10) / 10})}]; }
   },
   push: {
-    tag: ctx => `${ctx.text.peak} ${fmt(at(ctx, 4))} dBTP・${ctx.text.reduction} ${fmt(Math.abs(at(ctx, 2) ?? NaN))} dB`,
+    tag: ctx => `${ctx.text.peak} ${fmt(at(ctx, 4))} dBTP · ${ctx.text.reduction} ${fmt(Math.abs(at(ctx, 2) ?? NaN))} dB`,
     draw(g, w, h, ctx) {
       frame(g, w, h);
       const ax = dbAxis(h, -36, 3);
@@ -206,7 +206,7 @@ export const GRAPHS = {
   click: amountGraph('repair', 100),
   room: amountGraph('amount', 100),
   space: {
-    tag: ctx => `${ctx.text.decay} ${ctx.values.decay.toFixed(2)} s・${ctx.text.predelay} ${Math.round(ctx.values.predelay)} ms`,
+    tag: ctx => `${ctx.text.decay} ${ctx.values.decay.toFixed(2)} s · ${ctx.text.predelay} ${Math.round(ctx.values.predelay)} ms`,
     draw(g, w, h, ctx) {
       frame(g, w, h);
       const v = ctx.values, span = 6.4, fx = s => 10 + s / span * (w * .78 - 10), top = 22, bottom = h - 18;

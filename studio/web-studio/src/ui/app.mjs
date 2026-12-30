@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // 錄音室畫面。所有聲卡、麥克風、檔案、儲存都透過 platform（見 PLATFORM.md），這裡不直接呼叫瀏覽器的那些 API。
 import {STUDIO, fill} from './strings.mjs';
-import {LANGS} from '../../../web/app/lang.mjs';
+import {LANGS, LANG_ORDER} from '../../../web/app/lang.mjs';
 import {TOOLS, ORDER} from '../../../web/app/tools.mjs';
 import {emptyProject, track, projectFrames, newId, findClip, MAX_VOCALS} from '../core/project.mjs';
 import * as E from '../core/edit.mjs';
@@ -22,18 +22,24 @@ const fmtDb = v => `${v >= 0 ? '+' : ''}${v.toFixed(1)} dB`;
 const fmtPan = v => Math.round(v * 50) === 0 ? 'C' : v < 0 ? `L${Math.round(-v * 50)}` : `R${Math.round(v * 50)}`;
 const MAX_FILE_FRAMES = 12 * 60 * 48000;
 
-export async function startStudio(platform, {art, eqModule, lang: wanted}) {
-  const langs = Object.keys(STUDIO);
-  let lang = langs.includes(wanted) ? wanted : 'zh-TW';
+export async function startStudio(platform, {art, eqModule, lang: wanted, onLang}) {
+  const langs = LANG_ORDER;
+  let lang = langs.includes(wanted) ? wanted : 'en';
   let S = STUDIO[lang], L = LANGS[lang];
   const RATE = 48000;
 
   // 手機：老實說還不支援，不給壞掉的編輯器。
   const phone = matchMedia('(max-width: 720px)').matches || (matchMedia('(pointer: coarse)').matches && matchMedia('(max-width: 1100px)').matches);
+  const langOptions = () => langs.map(k => `<option value="${k}" lang="${k}"${k === lang ? ' selected' : ''}>${esc(LANGS[k].name)}</option>`).join('');
+  const htmlLang = () => ({'zh-TW': 'zh-Hant-TW', 'zh-CN': 'zh-Hans-CN'})[lang] ?? lang;
   if (phone) {
     $('phone').hidden = false;
-    $('phoneTitle').textContent = S.phoneTitle; $('phoneBody').textContent = S.phoneBody; $('phoneTry').textContent = S.phoneTry;
-    document.title = S.title;
+    const paint = () => {
+      $('phoneTitle').textContent = S.phoneTitle; $('phoneBody').textContent = S.phoneBody; $('phoneTry').textContent = S.phoneTry;
+      document.title = S.title; document.documentElement.lang = htmlLang(); $('phoneLang').innerHTML = langOptions(); $('phoneLang').setAttribute('aria-label', S.langLabel);
+    };
+    $('phoneLang').onchange = e => { lang = e.target.value; S = STUDIO[lang]; onLang?.(lang); paint(); };
+    paint();
     return {phone: true};
   }
   $('shell').hidden = false;
@@ -90,7 +96,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted}) {
     // 測試用：從混音器拿目前這版的複本。
     fetch(id) { if (!audioOn) { const v = held.get(id)?.find(x => x.key === current.get(id)); return Promise.resolve(v?.data?.map(x => x.slice()) ?? null); } return new Promise(resolve => { const serial = ++exportSerial; const off = platform.audio.onMixer(x => { if (x.type === 'got' && x.serial === serial) { off(); resolve(x.data); } }); platform.audio.toMixer({type: 'get', id, serial}); }); }
   };
-  const engine = new Engine({rate: RATE, renderer: platform.renderer, sink, parallel: platform.renderer.parallel ?? 2, onState: (id, st) => { ui.busy[id] = st; paintBusy(id); if (st.error) toast(`${S.renderFail} ${st.error}`, 9000); }});
+  const engine = new Engine({rate: RATE, renderer: platform.renderer, sink, parallel: platform.renderer.parallel ?? 2, onState: (id, st) => { ui.busy[id] = st; paintBusy(id); if (st.error) { console.warn(st.error); toast(S.renderFail, 9000); } }});
 
   // 草稿
   let store, doc;
@@ -147,15 +153,15 @@ export async function startStudio(platform, {art, eqModule, lang: wanted}) {
   // ===== 文字 =====
   function applyLang() {
     S = STUDIO[lang]; L = LANGS[lang];
-    document.documentElement.lang = lang === 'zh-TW' ? 'zh-Hant-TW' : lang;
+    document.documentElement.lang = htmlLang();
     document.title = S.title;
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = S[el.dataset.t]; });
     document.querySelectorAll('[data-tip]').forEach(el => { el.title = S[el.dataset.tip]; el.setAttribute('aria-label', S[el.dataset.tip]); });
-    $('langSel').innerHTML = langs.map(k => `<option value="${k}"${k === lang ? ' selected' : ''}>${esc(LANGS[k]?.name ?? k)}</option>`).join('');
+    $('langSel').innerHTML = langOptions(); $('langSel').setAttribute('aria-label', S.langLabel);
     rack = createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
     paintAll();
   }
-  $('langSel').onchange = e => { lang = e.target.value; applyLang(); };
+  $('langSel').onchange = e => { lang = e.target.value; onLang?.(lang); applyLang(); };
 
   // ===== 音軌名稱 =====
   const vocals = () => P().tracks.filter(t => t.kind === 'vocal');
@@ -703,7 +709,7 @@ export async function startStudio(platform, {art, eqModule, lang: wanted}) {
   $('btnExport').onclick = () => {
     const p = P();
     $('exportMeta').textContent = fill(S.exportMeta, RATE, fmtTime(projectFrames(p) / RATE));
-    $('exportList').innerHTML = p.tracks.filter(t => t.clips.length).map(t => `<li><span>${esc(trackName(t))}</span><span>${t.mute ? S.muted : `${fmtDb(t.vol)}・${fmtPan(t.pan)}・${fill(S.tools, t.bypassAll ? 0 : t.chain.filter(s => s.on).length)}`}</span></li>`).join('');
+    $('exportList').innerHTML = p.tracks.filter(t => t.clips.length).map(t => `<li><span>${esc(trackName(t))}</span><span>${t.mute ? S.muted : `${fmtDb(t.vol)} · ${fmtPan(t.pan)} · ${fill(S.tools, t.bypassAll ? 0 : t.chain.filter(s => s.on).length)}`}</span></li>`).join('');
     $('exportStatus').textContent = '';
     $('limiterOn').checked = p.limiter;
     $('exportGo').disabled = false;

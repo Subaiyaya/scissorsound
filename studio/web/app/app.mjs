@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import {LANGS} from './lang.mjs';
+import {LANGS, LANG_ORDER, pickLang, savedLang, keepLang} from './lang.mjs';
 import {tidy} from './tidy.mjs';
 import {TOOLS, ORDER, PRESETS, preset, slots, defaults} from './tools.mjs';
 
@@ -15,20 +15,10 @@ const stats = {compile: {}, renders: 0, last: null};
 const T = () => LANGS[lang];
 
 /* 語言 */
-const saved = (() => { try { return localStorage.getItem('ss-lang'); } catch { return null; } })();
-function guess() {
-  for (const want of [new URLSearchParams(location.search).get('lang'), saved, ...navigator.languages ?? []]) {
-    if (!want) continue;
-    if (LANGS[want]) return want;
-    const near = Object.keys(LANGS).find(k => k.split('-')[0] === want.split('-')[0]);
-    if (near) return near;
-  }
-  return 'en';
-}
-for (const [id, table] of Object.entries(LANGS)) {
+for (const id of LANG_ORDER) {
   const b = document.createElement('button');
-  b.type = 'button'; b.lang = id; b.textContent = table.name; b.dataset.lang = id;
-  b.onclick = () => { try { localStorage.setItem('ss-lang', id); } catch {} speak(id); };
+  b.type = 'button'; b.lang = id; b.textContent = LANGS[id].name; b.dataset.lang = id;
+  b.onclick = () => { keepLang(id); speak(id); };
   $('langs').append(b);
 }
 function speak(id) {
@@ -565,7 +555,7 @@ $('exportGo').onclick = async () => {
 
 // 先把每種語言的字型備好，切換時才不會閃一下別的字型。
 for (const f of document.fonts ?? []) f.load().catch(() => {});
-speak(guess());
+speak(pickLang(new URLSearchParams(location.search).get('lang'), savedLang(), navigator.languages ?? [navigator.language]));
 document.fonts?.ready.then(() => { if (result) draw(); });
 // 給自動檢查看的唯讀狀態，不含任何對外功能。
 Object.defineProperty(window, 'tryit', {value: {
