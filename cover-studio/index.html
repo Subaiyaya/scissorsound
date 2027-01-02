@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vLyRJH6orHLT8NWs1kcqu5hb6KZHmbWELZgfcYflkR8=' blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NRZT/33UP6eV0RK+g6lnG4rPSfJV8yU5W249+LxYyi0=' blob: 'wasm-unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src blob:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>ScissorSound Cover Studio</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHBhdGggZD0iTTMgNWw1Ny0zIDIgNTctNTggM3oiIGZpbGw9IiNDMzJCMjAiLz48ZyBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZBRjAiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48Y2lyY2xlIGN4PSIxOCIgY3k9IjIwIiByPSI4Ii8+PGNpcmNsZSBjeD0iMTgiIGN5PSI0NCIgcj0iOCIvPjxwYXRoIGQ9Ik0yNSAyNWwyOCAxOU0yNSAzOWwyOC0xOSIvPjwvZz48L3N2Zz4K">
 <style>/* SPDX-License-Identifier: AGPL-3.0-only */
@@ -1364,6 +1364,383 @@ html[lang=zh-Hans-CN]{--font:"SS Sans Latin","Microsoft YaHei","PingFang SC","No
 @media(max-width:1400px){.studio-tag,.local-pill span{display:none}}
 .tool-sticker{width:max-content;max-width:none}
 
+/* ===== 手動逐音修音面板（與暖色剪紙工具架一脈相承）===== */
+.rack-mode-tabs{display:inline-flex;align-items:center;border:2px solid var(--ink);background:var(--card);box-shadow:2px 2px 0 var(--ink);overflow:hidden}
+.rack-tab{height:26px;padding:0 10px;border:0;background:transparent;color:var(--ink);font-size:12px;font-weight:900;white-space:nowrap}
+.rack-tab+.rack-tab{border-left:2px solid var(--ink)}
+.rack-tab[aria-selected="true"]{background:var(--ink);color:var(--yellow)}
+.rack-tab[aria-selected="false"]:hover{background:rgba(255,208,69,.32)}
+.clip-tune-badge{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:0 5px;background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);font-size:10px;font-weight:900;line-height:14px;border-radius:2px;flex:none}
+#pitchEditor,.ss-pitcheditor{display:flex;flex-direction:column;flex:1;min-height:0}
+.pe-bar{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:2px solid var(--ink);background:#E7E0D0;flex:none;overflow-x:auto}
+.pe-group{display:inline-flex;align-items:center;gap:5px;flex:none}
+.pe-right{display:inline-flex;align-items:center;gap:5px;margin-left:auto;flex:none}
+.pe-clip-pill{display:inline-flex;align-items:center;height:25px;padding:0 8px;background:var(--card);border:2px solid var(--ink);font-size:12px;font-weight:900;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-bar .mini-btn{min-inline-size:26px;min-block-size:25px}
+.pe-bar .mini-btn.pe-play[aria-pressed="true"]{background:#216E59;color:#fff}
+.pe-bar .mini-btn.pe-orig[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+.pe-bar .mini-btn.danger:not(:disabled):hover{background:var(--red);color:#fff}
+.pe-readout{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;font-weight:900;padding:2px 8px;background:var(--card);border:2px solid var(--ink);color:var(--ink);white-space:nowrap}
+.pe-readout:empty{display:none}
+.pe-stage{position:relative;flex:1;min-height:0;background:var(--card);overflow:hidden}
+.pe-canvas{display:block;width:100%;height:100%;touch-action:none}
+.pe-empty{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,250,240,.86);font-size:13.5px;font-weight:900;color:var(--ink-soft);pointer-events:none}
+
+/* ===== 對話框防底層捲動連鎖（Modern Web Guidance）===== */
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+dialog.ss-dialog{max-height:90dvh;overflow:auto}
+
+/* ===== 片段單點修音鈕（桌機隱藏、手機完整介面顯示）===== */
+.clip-hdr-r{display:inline-flex;align-items:center;gap:4px;flex:none}
+.clip-tune-btn{display:none}
+.mode-switch-btn{background:var(--sky);color:var(--ink)}
+.quick-tune-btn{background:var(--yellow);color:var(--ink)}
+
+/* ===== 手機首次介面選擇對話框 ===== */
+html.mode-choosing,html.mode-choosing body{background:var(--grain),var(--paper)}
+dialog.mode-dlg{
+  width:min(540px,calc(100vw - 24px));
+  max-height:92dvh;
+  margin:auto;
+  padding:0;
+  border:3px solid var(--ink);
+  background:var(--grain),var(--card);
+  color:var(--ink);
+  box-shadow:6px 6px 0 var(--ink);
+  overflow:auto;
+}
+dialog.mode-dlg::backdrop{background:rgba(25,24,21,.64)}
+.mode-dlg-box{
+  container:mode-dlg / inline-size;
+  display:grid;
+  gap:14px;
+  padding:18px 16px max(18px,env(safe-area-inset-bottom));
+}
+.mode-dlg-head{display:grid;gap:6px;justify-items:start}
+.mode-dlg-head .brand-logo{font-size:16px}
+.mode-dlg-title{margin:2px 0 0;font-size:21px;font-weight:900;line-height:1.25;text-wrap:balance}
+.mode-dlg-lead{margin:0;font-size:13.5px;font-weight:700;line-height:1.45;color:var(--ink-soft);text-wrap:pretty}
+.mode-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin:0}
+.mode-card{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:76px;
+  padding:13px 14px;
+  border:3px solid var(--ink);
+  background:var(--card);
+  color:var(--ink);
+  text-align:left;
+  box-shadow:4px 4px 0 var(--ink);
+  touch-action:manipulation;
+}
+.mode-card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.mode-card.simple{background:#FFF4CE}
+.mode-card.full{background:#FFFAF0}
+.mode-card-badge{
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  flex:none;
+  border:2.5px solid var(--ink);
+  background:var(--yellow);
+  color:var(--ink);
+}
+.mode-card.full .mode-card-badge{background:var(--ink);color:var(--yellow)}
+.mode-card-badge svg{width:24px;height:24px;fill:currentColor}
+.mode-card-copy{display:grid;gap:3px;min-width:0}
+.mode-card-copy strong{font-size:17px;font-weight:900;line-height:1.25}
+.mode-card-copy small{font-size:13px;font-weight:700;line-height:1.4;color:var(--ink-soft);text-wrap:pretty}
+@container mode-dlg (inline-size >= 450px){
+  .mode-dlg-box{gap:10px;padding:14px 16px}
+  .mode-dlg-title{font-size:19px}
+  .mode-choices{grid-template-columns:1fr 1fr}
+  .mode-card{min-height:84px;align-items:flex-start}
+}
+
+/* ===== 手機完整介面（html.phone-full）：桌機完全不套用，直式 360/390 與橫放 800/844 皆可觸控操作 ===== */
+html.phone-full,html.phone-full body{
+  height:auto;
+  min-height:100%;
+  overflow:visible;
+  background:var(--canvas);
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  scroll-padding-top:104px;
+}
+html.phone-full .studio-shell{
+  display:flex;
+  flex-direction:column;
+  height:auto;
+  min-height:100dvh;
+  width:100%;
+  max-width:100%;
+  overflow:visible;
+  touch-action:manipulation;
+}
+html.phone-full .topbar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px 6px;
+  height:auto;
+  padding:max(5px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 5px max(6px,env(safe-area-inset-left));
+  overflow:visible;
+}
+html.phone-full .top-left{order:1;gap:4px;flex:0 0 auto;min-width:0}
+html.phone-full .top-right{order:2;gap:4px;flex:0 0 auto;margin-left:auto}
+html.phone-full .transport{
+  order:3;
+  display:flex !important;
+  align-items:center;
+  gap:5px;
+  flex:1 0 100%;
+  overflow-x:auto;
+  padding:1px 0;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+html.phone-full .transport::-webkit-scrollbar{display:none}
+html.phone-full .studio-tag,html.phone-full .local-pill,html.phone-full .proj-pill{display:none !important}
+html.phone-full .brand-logo{font-size:13px}
+html.phone-full .brand-logo b{padding:3px 4px 4px}
+html.phone-full .topbar .t-btn{min-height:36px;height:36px;padding:0 9px;font-size:12px;box-shadow:2px 2px 0 var(--ink);flex:none}
+html.phone-full .topbar .t-btn.icon-only{width:36px;padding:0}
+html.phone-full .mode-switch-btn:not([hidden]){display:inline-flex !important;padding:0 7px;font-size:11.5px}
+html.phone-full .export-btn{padding:0 8px;font-size:11.5px}
+html.phone-full .lang-pill{height:36px;padding:0 2px 0 5px}
+html.phone-full .lang-sel{font-size:12px}
+html.phone-full .time-box{height:36px;padding:0 7px;flex:none}
+html.phone-full .time-cur{font-size:14.5px}
+html.phone-full .bpm-box{height:36px;flex:none}
+html.phone-full .bpm-val{padding:0 6px;font-size:12.5px}
+html.phone-full .metro-btn{padding:0 7px;font-size:11.5px}
+@media(max-width:440px){html.phone-full .lang-pill svg{display:none}html.phone-full .lang-pill{padding:0 2px 0 4px}}
+
+/* 子工具列：完整保留所有按鈕並支援橫向滑動，不裁切不隱藏 */
+html.phone-full .subbar{
+  display:flex !important;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:6px;
+  padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  min-height:48px;
+}
+html.phone-full .subbar::-webkit-scrollbar{display:none}
+html.phone-full .sub-left,html.phone-full .sub-right,html.phone-full .sub-acts,html.phone-full .edit-group,html.phone-full .master-strip{
+  display:flex !important;
+  align-items:center;
+  gap:6px;
+  padding:0;
+  border:0;
+  flex:none;
+}
+html.phone-full .track-count{display:none}
+html.phone-full .subbar .mini-btn,html.phone-full .lat-chip{
+  min-height:36px;
+  height:36px;
+  padding:0 10px;
+  font-size:12.5px;
+  font-weight:900;
+  flex:none;
+}
+html.phone-full .quick-tune-btn:not([hidden]){display:inline-flex !important}
+html.phone-full .master-meter-wrap{gap:5px}
+html.phone-full .master-meter{width:56px}
+
+/* 多軌時間軸：標頭保留靜音／獨奏／錄音待命／音量／刪除，片段支援單點修音 */
+html.phone-full{--hdr-w:136px}
+html.phone-full .workspace{
+  display:grid;
+  grid-template-columns:var(--hdr-w) minmax(0,1fr);
+  min-height:228px;
+  max-height:44dvh;
+  flex:none;
+  overflow:hidden;
+}
+html.phone-full .ruler-corner,html.phone-full .ruler{height:26px}
+html.phone-full .r-cell{display:flex !important;font-size:10px;padding:2px 4px}
+html.phone-full .th-row{
+  height:88px;
+  padding:6px 6px 5px 10px;
+  justify-content:space-between;
+  gap:3px;
+}
+html.phone-full .th-top{display:flex;align-items:center;gap:4px}
+html.phone-full .th-tag{display:none}
+html.phone-full .th-fx-badge{display:none}
+html.phone-full .th-name{font-size:12px}
+html.phone-full .th-x{width:24px;height:24px;flex:none}
+html.phone-full .th-mid{display:flex !important;gap:4px}
+html.phone-full .trk-btn{display:grid !important;width:28px;height:24px;font-size:11px}
+html.phone-full .th-meter{display:none}
+html.phone-full .th-bot{display:grid !important;grid-template-columns:1fr auto;gap:4px;align-items:center}
+html.phone-full .th-bot .pan-range,html.phone-full .th-bot .th-pan-txt{display:none}
+html.phone-full .th-db{font-size:10.5px}
+html.phone-full .add-track-row{display:flex !important;min-height:42px;height:42px;font-size:12px;padding:0 6px}
+html.phone-full .lane{height:88px}
+html.phone-full .lane-empty-footer{display:none !important}
+html.phone-full .th-row.empty-hdr,html.phone-full .lane.empty-lane{height:122px !important}
+html.phone-full .lane.empty-lane{padding:8px 10px}
+html.phone-full .lane.empty-lane .drop-zone{
+  position:sticky;
+  left:8px;
+  width:min(320px,calc(100vw - var(--hdr-w) - 18px));
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+  padding:10px 12px;
+}
+html.phone-full .dz-ico{display:none}
+html.phone-full .dz-title{font-size:13.5px}
+html.phone-full .dz-sub{font-size:11.5px}
+html.phone-full .dz-acts{flex-wrap:wrap;gap:6px}
+html.phone-full .dz-acts .t-btn{min-height:38px;height:38px;padding:0 10px;font-size:12.5px;flex:1 1 auto}
+html.phone-full .clip{top:4px;bottom:4px;border-width:2px}
+html.phone-full .clip-hdr{height:24px;padding:0 3px 0 5px;font-size:11px;gap:4px}
+html.phone-full .clip-hdr>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+html.phone-full .clip-tune-badge{display:none}
+html.phone-full .clip canvas{height:calc(100% - 24px)}
+html.phone-full .clip-tune-btn{
+  display:inline-flex !important;
+  align-items:center;
+  height:19px;
+  padding:0 5px;
+  border:1.5px solid var(--ink);
+  background:var(--yellow);
+  color:var(--ink);
+  font-size:10px;
+  font-weight:900;
+  line-height:1;
+  flex:none;
+}
+html.phone-full .clip-tune-btn.edited{background:var(--red);color:#fff;border-color:var(--yellow)}
+
+/* 下半工具架與手動修音鋼琴捲簾 */
+html.phone-full .rack{
+  display:flex;
+  flex-direction:column;
+  flex:1 0 auto;
+  min-height:380px;
+  border-top:3px solid var(--ink);
+  padding-bottom:max(18px,env(safe-area-inset-bottom));
+  overflow:visible;
+}
+html.phone-full .rack-top{
+  height:auto;
+  flex-wrap:wrap;
+  gap:6px 8px;
+  padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));
+}
+html.phone-full .rack-who{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+html.phone-full .rack-label{display:none}
+html.phone-full .rack-tab{height:36px;padding:0 12px;font-size:13px}
+html.phone-full .bypass-all-btn:not([hidden]){display:inline-flex !important;align-items:center;height:36px;padding:0 10px;font-size:12px}
+html.phone-full .presets-bar{width:100%;padding:2px 0 4px}
+html.phone-full .preset-chip{height:36px;padding:0 12px;font-size:12.5px}
+html.phone-full .empty-toolbox{grid-template-columns:1fr;padding:10px}
+html.phone-full .chain-strip{padding:12px 10px 8px;gap:6px}
+html.phone-full .tool-sticker{min-width:142px;max-width:none;padding:8px 9px}
+html.phone-full .add-tool-btn{min-width:70px;height:52px}
+html.phone-full .tool-editor-wrap{padding:4px 10px 12px;overflow:visible}
+html.phone-full .tool-card{
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+  padding:12px;
+  overflow:visible;
+}
+html.phone-full .tc-info{
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 0 8px;
+  border-right:0;
+  border-bottom:2px dashed rgba(25,24,21,.25);
+}
+html.phone-full .tc-head img{width:40px;height:40px}
+html.phone-full .tc-nick{font-size:15.5px}
+html.phone-full .tc-role{display:none}
+html.phone-full .tc-foot{margin-top:0}
+html.phone-full .tc-foot .mini-btn{height:34px;padding:0 10px;font-size:12px}
+html.phone-full .tc-body.with-viz{grid-template-columns:minmax(0,1fr);gap:10px}
+html.phone-full .eq-viz-box{height:124px;min-height:124px}
+html.phone-full .tc-controls{max-height:none;overflow:visible}
+html.phone-full .params-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+html.phone-full .more-btn{display:inline-block !important;min-height:36px;padding:6px 0;font-size:13px}
+html.phone-full input[type="range"].ss-range{block-size:36px;--slider-thumb-size:22px;--slider-track-size:6px}
+html.phone-full .th-bot input[type="range"].ss-range.dark-range{block-size:24px;--slider-thumb-size:15px}
+html.phone-full .band-chip{width:34px;height:34px;font-size:12.5px}
+
+/* 手機手動修音工具列與鋼琴捲簾：不裁切、無手勢陷阱 */
+html.phone-full #pitchEditor,html.phone-full .ss-pitcheditor{flex:0 0 auto;min-height:330px}
+html.phone-full .pe-bar{
+  gap:6px;
+  padding:8px 10px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+html.phone-full .pe-bar::-webkit-scrollbar{display:none}
+html.phone-full .pe-bar .mini-btn{min-inline-size:38px;min-block-size:38px;height:38px;padding:0 10px;font-size:12.5px}
+html.phone-full .pe-clip-pill{height:34px;font-size:12px;max-width:none;flex:none}
+html.phone-full .pe-readout{font-size:12px;padding:6px 8px}
+html.phone-full .pe-stage{height:286px;min-height:260px;flex:none}
+
+/* 手機對話框（匯出、延遲、加工具） */
+html.phone-full dialog.ss-dialog{width:min(520px,calc(100vw - 20px));padding:18px 16px max(16px,env(safe-area-inset-bottom))}
+html.phone-full .picker-grid{grid-template-columns:1fr}
+html.phone-full .pick-tool-btn{min-height:48px;padding:8px 10px}
+html.phone-full .dlg-acts .t-btn{min-height:44px;height:44px;padding:0 14px}
+
+/* 359px 以下極窄螢幕（320px）微調頂列不換行 */
+@media(max-width:359px){
+  html.phone-full{--hdr-w:116px}
+  html.phone-full .brand-logo{font-size:13px}
+  html.phone-full .brand-logo b{padding:3px 4px 4px}
+  html.phone-full .topbar .t-btn{padding:0 7px;font-size:11.5px}
+  html.phone-full .lang-pill svg{display:none}
+}
+
+/* 橫放手機（如 800×360、844×390）：頂列壓單排、工作區與鋼琴捲簾同屏可見 */
+@media(min-width:640px) and (max-height:500px){
+  html.phone-full{--hdr-w:168px;scroll-padding-top:50px}
+  html.phone-full .topbar{flex-wrap:nowrap;gap:4px;padding:4px max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left))}
+  html.phone-full .brand-logo{font-size:12.5px}
+  html.phone-full .brand-logo b{padding:3px 4px}
+  html.phone-full .transport{order:2;flex:1 1 auto;min-width:0;gap:4px}
+  html.phone-full .top-right{order:3;margin-left:0;gap:4px}
+  html.phone-full .topbar .t-btn{min-height:36px;height:36px;padding:0 7px;font-size:11.5px}
+  html.phone-full .topbar .t-btn.icon-only{width:36px}
+  html.phone-full .lang-pill,html.phone-full .time-box,html.phone-full .bpm-box{height:36px}
+  html.phone-full .lang-pill svg{display:none}
+  html.phone-full .time-box{padding:0 6px}
+  html.phone-full .time-cur{font-size:13.5px}
+  html.phone-full .bpm-val{padding:0 5px;font-size:12px}
+  html.phone-full .metro-btn{padding:0 5px;font-size:11px}
+  html.phone-full .workspace{min-height:118px;max-height:34dvh}
+  html.phone-full .th-row,html.phone-full .lane{height:64px}
+  html.phone-full .th-row{padding:4px 6px 4px 10px}
+  html.phone-full .rack{min-height:240px}
+  html.phone-full .rack-top{padding:5px 8px}
+  html.phone-full .rack-tab{height:32px;padding:0 10px;font-size:12px}
+  html.phone-full #pitchEditor,html.phone-full .ss-pitcheditor{min-height:220px}
+  html.phone-full .pe-bar{padding:5px 8px}
+  html.phone-full .pe-bar .mini-btn{min-inline-size:34px;min-block-size:34px;height:34px;padding:0 8px;font-size:12px}
+  html.phone-full .pe-stage{height:185px;min-height:170px}
+  html.phone-full .params-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.phone-full .picker-grid{grid-template-columns:1fr 1fr}
+}
+
 /* ===== 手機版（mobile.mjs）：同一套剪紙語言，直式、拇指按得到。桌機版不會套到這裡 ===== */
 html.m-on,html.m-on body{height:auto;min-height:100%;overflow:visible;background:var(--grain),var(--paper)}
 html.m-on{overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding:72px 0 160px}
@@ -1376,11 +1753,14 @@ html.m-on body{overscroll-behavior-y:contain}
 .m-fine{font-size:12px;font-weight:600;line-height:1.6;color:var(--ink-soft)}
 
 /* 頂列 */
-.m-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(var(--pad),env(safe-area-inset-left));background:var(--grain),var(--paper);border-bottom:3px solid var(--ink)}
+.m-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(var(--pad),env(safe-area-inset-left));background:var(--grain),var(--paper);border-bottom:3px solid var(--ink)}
 .m-top .brand-logo{font-size:17px;margin-right:auto}
-.m-lock{display:inline-flex;align-items:center;gap:4px;height:48px;padding:0 4px;border:0;background:none;font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap}
+.m-lock{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;height:48px;padding:0 4px;border:0;background:none;font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap;flex:none}
 .m-app .m-lock svg{width:16px;height:16px}
-.m-lang{display:inline-flex;align-items:center;gap:2px;height:48px;padding:0 2px 0 6px;font-weight:900;flex:none}
+.m-mode{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0 8px;border:0;background:none;color:var(--ink);font-size:12.5px;font-weight:900;white-space:nowrap;flex:none}
+.m-mode::before{content:"";position:absolute;z-index:-1;inset:7px 0;border:2px solid var(--ink);background:var(--yellow);box-shadow:2px 2px 0 var(--ink)}
+.m-mode:active::before{transform:translate(1.5px,1.5px);box-shadow:none}
+.m-lang{display:inline-flex;align-items:center;gap:2px;height:48px;padding:0 2px 0 4px;font-weight:900;flex:none}
 .m-app .m-lang svg{width:18px;height:18px}
 .m-lang select{height:34px;border:2px solid var(--ink);-webkit-appearance:none;appearance:none;background:var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23191815' stroke-width='2'/%3E%3C/svg%3E") right 6px center/10px 6px no-repeat;color:var(--ink);font-size:16px;font-weight:900;padding:0 21px 0 7px;border-radius:0;box-shadow:2px 2px 0 var(--ink)}
 
@@ -1503,8 +1883,8 @@ html[lang=en] .m-pal.b{display:none}
 .m-level i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3FAE85 0 70%,var(--yellow) 88%,var(--red))}
 
 /* 紙條與通知 */
-.m-dlg{width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;padding:0;border:3px solid var(--ink);border-bottom:0;background:var(--grain),var(--card);color:var(--ink);overflow:auto}
-.m-dlg::backdrop{background:rgba(25,24,21,.62)}
+.m-dlg{width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;padding:0;border:3px solid var(--ink);border-bottom:0;background:var(--grain),var(--card);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.m-dlg::backdrop{background:rgba(25,24,21,.62);overflow:hidden;overscroll-behavior:contain}
 .m-sheet{display:grid;gap:12px;padding:20px 18px calc(12px + env(safe-area-inset-bottom))}
 .m-sheet h2{font-size:22px;font-weight:900;line-height:1.25}
 .m-sheet p{font-size:15px;font-weight:700;line-height:1.55}
@@ -1517,7 +1897,8 @@ html[lang=en] .m-pal.b{display:none}
 .m-app.home .m-toast{bottom:calc(16px + env(safe-area-inset-bottom))}
 .m-toast button{min-height:48px;margin:-8px -14px -8px 0;padding:0 16px;border:0;background:var(--yellow);color:var(--ink);font-weight:900;align-self:stretch;flex:none}
 
-@media(max-width:359px){.m-lock span{display:none}.m-lock{min-width:48px;padding:0;justify-content:center}.m-top{gap:2px;padding-inline:10px 8px}.m-top .brand-logo{font-size:15px}.m-hero h1{font-size:26px}.m-pal.b{display:none}}
+@media(max-width:440px){.m-lock span{display:none}.m-lock{padding:0}.m-top .brand-logo{font-size:15.5px}.m-mode{font-size:12px;padding:0 7px}}
+@media(max-width:359px){.m-top{gap:2px;padding-inline:6px 6px}.m-top .brand-logo{font-size:13.5px}.m-top .brand-logo b{padding:4px 4px 5px}.m-mode{font-size:11px;padding:0 5px}.m-lang{padding:0 0 0 2px}.m-lang svg{display:none}.m-lang select{font-size:14px;padding:0 18px 0 5px}.m-hero h1{font-size:26px}.m-pal.b{display:none}}
 @media(max-height:480px){.m-top{position:static}.m-hero{min-height:0}}
 @media(prefers-reduced-motion:reduce){.m-demo-ico{animation:none!important}}
 </style>
@@ -1542,6 +1923,7 @@ html[lang=en] .m-pal.b{display:none}
       </div>
     </div>
     <div class="top-right">
+      <button type="button" class="t-btn mode-switch-btn" id="btnSwitchMode" data-tip="modeToSimpleTip" hidden><span data-t="modeToSimple"></span></button>
       <label class="lang-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-2.9a15 15 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8 8 0 0 1 0-4h3.4a17 17 0 0 0 0 4zm.8 2H8c.3 1.3.8 2.5 1.4 3.6A8 8 0 0 1 5.1 16zM8 8H5.1a8 8 0 0 1 4.3-3.6A15 15 0 0 0 8 8zm4 12c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a15 15 0 0 1 0-4h4.6a15 15 0 0 1 0 4zm.3 5.6c.6-1.1 1.1-2.3 1.4-3.6h2.9a8 8 0 0 1-4.3 3.6zm1.7-5.6a17 17 0 0 0 0-4h3.4a8 8 0 0 1 0 4z"/></svg><select id="langSel" class="lang-sel" aria-label="Language"></select></label>
       <span class="local-pill" data-tip="localTip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 10V7a6 6 0 0 1 12 0v3h2v11H4V10zm3 0h6V7a3 3 0 0 0-6 0z"/></svg><span data-t="local"></span></span>
       <button type="button" class="t-btn export-btn" id="btnExport" data-t="export"></button>
@@ -1558,6 +1940,7 @@ html[lang=en] .m-pal.b{display:none}
     </div>
     <div class="sub-right">
       <div class="edit-group">
+        <button type="button" class="mini-btn quick-tune-btn" id="btnQuickTune" data-tip="tuneClipTip" hidden>♪ <span data-t="tabTune"></span></button>
         <button type="button" class="mini-btn" id="btnCut"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNiAzMCI+PGcgc3Ryb2tlPSIjMTkxODE1IiBzdHJva2Utd2lkdGg9IjMuMiIgZmlsbD0ibm9uZSI+PGNpcmNsZSBjeD0iNyIgY3k9IjciIHI9IjUiLz48Y2lyY2xlIGN4PSI3IiBjeT0iMjMiIHI9IjUiLz48L2c+PHBhdGggZD0iTTEwIDhMMzUgMjQgMzAgMjUgOCAxMlpNMTAgMjJMMzUgNSAzMCA1IDggMThaIiBmaWxsPSIjMTkxODE1Ii8+PGNpcmNsZSBjeD0iMTciIGN5PSIxNSIgcj0iMS44IiBmaWxsPSIjZmZmYWYwIi8+PC9zdmc+" alt=""><span data-t="cut"></span></button>
         <button type="button" class="mini-btn" id="btnUndo" data-t="undo"></button>
         <button type="button" class="mini-btn" id="btnRedo" data-t="redo"></button>
@@ -1598,18 +1981,43 @@ html[lang=en] .m-pal.b{display:none}
     <div class="rack-top">
       <div class="rack-who">
         <span class="rack-track-pill" id="rackTrackPill"></span>
+        <div class="rack-mode-tabs" role="tablist" id="rackTabs">
+          <button type="button" class="rack-tab" id="tabFx" role="tab" aria-selected="true" data-t="tabFx"></button>
+          <button type="button" class="rack-tab" id="tabTune" role="tab" aria-selected="false" data-t="tabTune" data-tip="tuneClipTip"></button>
+        </div>
         <span class="rack-label" id="rackLabel"></span>
         <button type="button" class="bypass-all-btn" id="btnBypassAll" aria-pressed="false"></button>
       </div>
       <div class="presets-bar scroller" id="presetsBar" role="group"></div>
     </div>
     <div id="toolRack"></div>
+    <div id="pitchEditor" hidden></div>
     <div class="empty-toolbox scroller" id="emptyBox" hidden></div>
   </section>
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </div>
 
 <div class="m-app" id="mapp" hidden></div>
+
+<dialog id="modeDlg" class="mode-dlg" aria-labelledby="modeDlgTitle" aria-describedby="modeDlgLead" closedby="none">
+  <div class="mode-dlg-box">
+    <div class="mode-dlg-head">
+      <span class="brand-logo" aria-hidden="true"><b>Scissor</b><b>Sound</b></span>
+      <h1 id="modeDlgTitle" class="mode-dlg-title" data-t="modeTitle"></h1>
+      <p id="modeDlgLead" class="mode-dlg-lead" data-t="modeLead"></p>
+    </div>
+    <form method="dialog" class="mode-choices">
+      <button type="submit" class="mode-card simple" value="simple" data-mode-pick="simple" autofocus>
+        <span class="mode-card-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.93V21h3v2H8v-2h3v-3.07A7 7 0 0 1 5 11z"/></svg></span>
+        <span class="mode-card-copy"><strong data-t="modeSimple"></strong><small data-t="modeSimpleDesc"></small></span>
+      </button>
+      <button type="submit" class="mode-card full" value="full" data-mode-pick="full">
+        <span class="mode-card-badge" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 5h18v3H3zm0 5.5h12v3H3zM3 16h18v3H3zm14-5.5h4v3h-4z"/></svg></span>
+        <span class="mode-card-copy"><strong data-t="modeFull"></strong><small data-t="modeFullDesc"></small></span>
+      </button>
+    </form>
+  </div>
+</dialog>
 
 <dialog id="pickerDlg" class="ss-dialog"><h2 class="dlg-title" data-t="pickerTitle"></h2><div class="picker-grid" id="pickerGrid"></div><div class="dlg-acts"><button type="button" class="t-btn" id="pickerClose" data-t="close"></button></div></dialog>
 
@@ -2063,15 +2471,19 @@ class Mixer {
     this.tracks.set(id, t);
   }
   remove(id) { this.tracks.delete(id); }
-  // list：[{id, vol, pan, mute, solo}]，靜音與獨奏在這裡算成增益，不用重剪。
+  // list：[{id, vol, pan, mute, solo}]，靜音與獨奏在這裡算成增益，不用重剪；並固定依 list 順序加總，確保重開後浮點逐樣本一致。
   setParams(list, limiter = true) {
     const solo = list.some(t => t.solo && !t.mute);
+    const ordered = new Map();
     for (const p of list) {
       const t = this.tracks.get(p.id);
       if (!t) continue;
       const audible = !p.mute && (!solo || p.solo);
       [t.gL, t.gR] = audible ? gains(p.vol, p.pan, t.data?.length ?? 1) : [0, 0];
+      ordered.set(p.id, t);
     }
+    for (const [id, t] of this.tracks) if (!ordered.has(id)) ordered.set(id, t);
+    this.tracks = ordered;
     this.limiter = limiter;
   }
   reset() { this.g = 1; this.acted = 0; this.maxReduction = 0; this.overs = 0; this.peakL = 0; this.peakR = 0; }
@@ -2524,7 +2936,18 @@ const STUDIO = {
     storageFull: '裝置空間不夠，最新的改動沒存進草稿（上一份還在）。刪掉一些錄音或清出空間，再改任何東西就會重存。', storageWrite: '草稿這次沒存成功，下次改動會再試。',
     draftBroken: '上次的草稿壞掉了，打不開（已另外留著，沒有刪）。現在從空白開始。', draftLoaded: '已打開上次的草稿', newProject: '開新的', newConfirm: '確定清空？目前的草稿會被刪掉（建議先匯出）。',
     oldBrowser: '這個瀏覽器太舊，錄音室跑不動。請換成新版 Chrome 或 Edge。',
-    peak: '峰值', renderFail: '這軌重剪失敗，播放的是上一版。關掉其他分頁再改一次參數試試。', rateFail: '這台電腦的聲卡設定不能用 48 kHz，錄音室沒辦法對齊時間。請換成新版 Chrome 或 Edge。', clipName: '錄音 {a}', langLabel: '語言', storageHint: '草稿', help: '說明'
+    peak: '峰值', renderFail: '這軌重剪失敗，播放的是上一版。關掉其他分頁再改一次參數試試。', rateFail: '這台電腦的聲卡設定不能用 48 kHz，錄音室沒辦法對齊時間。請換成新版 Chrome 或 Edge。', clipName: '錄音 {a}', langLabel: '語言', storageHint: '草稿', help: '說明',
+    tabFx: '效果鏈', tabTune: '手動修音', tuneClipTip: '點兩下人聲片段或按此手動修音', tuneToolbar: '手動修音工具列',
+    tuneSelect: '拖移', tuneSplit: '切音', tuneMerge: '合併', tuneSnap: '吸半音', tuneCompare: '原音對照',
+    tuneResetNote: '重設此音', tuneResetAll: '全部重設', tuneFit: '置中', tuneAudition: '試聽',
+    tuneNoClip: '請先選取或匯入人聲片段', tuneNoNotes: '這段沒有偵測到穩定音高', tuneBackingOnly: '伴奏軌不提供人聲修音',
+    tuneEdited: '已修 {a} 音', tuneReadoutEmpty: '共 {a} 音', tuneCanvasLabel: '手動修音鋼琴捲簾',
+    modeTitle: '選擇操作介面', modeLead: '之後隨時可以切換，不會遺失音檔。',
+    modeSimple: '手機簡化版', modeSimpleDesc: '快速錄音、一鍵混音與匯出，單手好按。',
+    modeFull: '完整介面', modeFullDesc: '多軌時間軸、手動逐音修音與全套細節參數。',
+    modeToSimple: '手機簡化版', modeToSimpleTip: '切換為手機簡化版',
+    modeToFull: '完整介面', modeToFullTip: '切換為完整介面',
+    tuneClipBtn: '修音'
   },
   en: {
     title: 'ScissorSound Cover Studio', studio: 'Cover studio', untitled: 'Untitled cover', local: 'Stays on this device', localTip: 'No account, no upload. This page cannot reach the network.',
@@ -2557,7 +2980,18 @@ const STUDIO = {
     storageFull: 'Not enough space: your latest changes are not in the draft (the previous one is safe). Free some space; the next change will save again.', storageWrite: 'The draft did not save this time. It will retry on your next change.',
     draftBroken: 'Your last draft is damaged and cannot be opened (it was kept, not deleted). Starting fresh.', draftLoaded: 'Opened your last draft', newProject: 'New', newConfirm: 'Clear everything? The current draft will be deleted (export first if you want to keep it).',
     oldBrowser: 'This browser is too old for the studio. Please use a current Chrome or Edge.',
-    peak: 'Peak', renderFail: 'Rendering this track failed; you are hearing the previous version. Close other tabs and change a setting to retry.', rateFail: 'This audio device cannot run at 48 kHz, so the studio cannot keep time. Please use a current Chrome or Edge.', clipName: 'Take {a}', langLabel: 'Language', storageHint: 'Draft', help: 'Help'
+    peak: 'Peak', renderFail: 'Rendering this track failed; you are hearing the previous version. Close other tabs and change a setting to retry.', rateFail: 'This audio device cannot run at 48 kHz, so the studio cannot keep time. Please use a current Chrome or Edge.', clipName: 'Take {a}', langLabel: 'Language', storageHint: 'Draft', help: 'Help',
+    tabFx: 'Effects', tabTune: 'Manual pitch', tuneClipTip: 'Double-click a vocal clip or click here to edit notes', tuneToolbar: 'Manual pitch tools',
+    tuneSelect: 'Move', tuneSplit: 'Split note', tuneMerge: 'Merge', tuneSnap: 'Snap pitch', tuneCompare: 'Original',
+    tuneResetNote: 'Reset note', tuneResetAll: 'Reset all', tuneFit: 'Fit', tuneAudition: 'Preview',
+    tuneNoClip: 'Select or import a vocal clip first', tuneNoNotes: 'No voiced notes detected in this clip', tuneBackingOnly: 'Manual pitch is for vocal clips',
+    tuneEdited: '{a} edited', tuneReadoutEmpty: '{a} notes', tuneCanvasLabel: 'Manual pitch piano roll',
+    modeTitle: 'Choose your interface', modeLead: 'You can switch anytime without losing your audio.',
+    modeSimple: 'Simple mobile', modeSimpleDesc: 'Quick recording, one-tap mix, and export.',
+    modeFull: 'Full studio', modeFullDesc: 'Multi-track timeline, manual pitch editor, and full controls.',
+    modeToSimple: 'Simple', modeToSimpleTip: 'Switch to simple mobile',
+    modeToFull: 'Full UI', modeToFullTip: 'Switch to full studio',
+    tuneClipBtn: 'Pitch'
   },
   ja: {
     title: 'ScissorSound カバー録音スタジオ', studio: 'カバー録音', untitled: '無題のカバー', local: '音はこの端末だけ', localTip: 'アカウント不要・アップロードなし。このページはネットにつながりません',
@@ -2590,7 +3024,18 @@ const STUDIO = {
     storageFull: '空き容量が足りず、最新の変更は下書きに入っていません（前の下書きは無事です）。空きを作れば次の変更で保存し直します。', storageWrite: '今回は下書きを保存できませんでした。次の変更でもう一度試します。',
     draftBroken: '前回の下書きが壊れていて開けません（削除せず残しています）。新しく始めます。', draftLoaded: '前回の下書きを開きました', newProject: '新規', newConfirm: 'すべて消しますか？今の下書きは削除されます（残したいなら先に書き出してください）。',
     oldBrowser: 'このブラウザは古すぎます。新しい Chrome か Edge を使ってください。',
-    peak: 'ピーク', renderFail: 'このトラックの処理に失敗しました。前のバージョンを再生しています。ほかのタブを閉じて設定を変えるともう一度試します。', rateFail: 'このオーディオ環境は 48 kHz で動かせないため、時間をそろえられません。新しい Chrome か Edge を使ってください。', clipName: 'テイク {a}', langLabel: '言語', storageHint: '下書き', help: 'ヘルプ'
+    peak: 'ピーク', renderFail: 'このトラックの処理に失敗しました。前のバージョンを再生しています。ほかのタブを閉じて設定を変えるともう一度試します。', rateFail: 'このオーディオ環境は 48 kHz で動かせないため、時間をそろえられません。新しい Chrome か Edge を使ってください。', clipName: 'テイク {a}', langLabel: '言語', storageHint: '下書き', help: 'ヘルプ',
+    tabFx: 'エフェクト', tabTune: '手動ピッチ', tuneClipTip: 'ボーカルクリップをダブルクリックまたはここから手動補正', tuneToolbar: '手動ピッチツール',
+    tuneSelect: '移動', tuneSplit: '分割', tuneMerge: '結合', tuneSnap: '半音吸着', tuneCompare: '原音比較',
+    tuneResetNote: 'この音を戻す', tuneResetAll: 'すべて戻す', tuneFit: '全体表示', tuneAudition: '試聴',
+    tuneNoClip: '先にボーカルクリップを選ぶか読み込んでください', tuneNoNotes: 'このクリップに安定した音程が見つかりません', tuneBackingOnly: '手動ピッチはボーカル専用です',
+    tuneEdited: '{a} 音補正', tuneReadoutEmpty: '{a} 音', tuneCanvasLabel: '手動ピッチのピアノロール',
+    modeTitle: '画面モードを選択', modeLead: 'あとからいつでも切り替えでき、音声は消えません。',
+    modeSimple: 'スマホ簡易版', modeSimpleDesc: 'すばやく録音・ワンタップミックス・書き出し。',
+    modeFull: 'フル画面', modeFullDesc: 'マルチトラック・手動ピッチ補正・詳細パラメータ。',
+    modeToSimple: '簡易版', modeToSimpleTip: 'スマホ簡易版に切り替え',
+    modeToFull: 'フル画面', modeToFullTip: 'フル画面に切り替え',
+    tuneClipBtn: 'ピッチ'
   },
   ko: {
     title: 'ScissorSound 커버곡 녹음실', studio: '커버곡 녹음실', untitled: '제목 없는 커버', local: '내 기기에만 저장', localTip: '계정도 업로드도 없어요. 이 페이지는 인터넷에 연결할 수 없습니다.',
@@ -2623,7 +3068,18 @@ const STUDIO = {
     storageFull: '공간이 부족해 최근 변경이 초안에 저장되지 않았어요(이전 초안은 안전해요). 공간을 비우면 다음 변경 때 다시 저장합니다.', storageWrite: '이번에는 초안을 저장하지 못했어요. 다음 변경 때 다시 시도합니다.',
     draftBroken: '지난 초안이 손상되어 열 수 없어요(삭제하지 않고 따로 보관했어요). 새로 시작합니다.', draftLoaded: '지난 초안을 열었어요', newProject: '새로 만들기', newConfirm: '모두 지울까요? 지금 초안이 삭제됩니다(필요하면 먼저 내보내세요).',
     oldBrowser: '브라우저가 너무 오래되어 녹음실을 실행할 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.',
-    peak: '피크', renderFail: '이 트랙을 처리하지 못해 이전 버전을 재생하고 있어요. 다른 탭을 닫고 설정을 한 번 바꿔 다시 시도하세요.', rateFail: '이 오디오 장치는 48 kHz로 작동하지 않아 시간을 맞출 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.', clipName: '녹음 {a}', langLabel: '언어', storageHint: '초안', help: '도움말'
+    peak: '피크', renderFail: '이 트랙을 처리하지 못해 이전 버전을 재생하고 있어요. 다른 탭을 닫고 설정을 한 번 바꿔 다시 시도하세요.', rateFail: '이 오디오 장치는 48 kHz로 작동하지 않아 시간을 맞출 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.', clipName: '녹음 {a}', langLabel: '언어', storageHint: '초안', help: '도움말',
+    tabFx: '이펙트', tabTune: '수동 피치', tuneClipTip: '보컬 클립을 두 번 클릭하거나 눌러 수동 보정', tuneToolbar: '수동 피치 도구',
+    tuneSelect: '이동', tuneSplit: '음 분할', tuneMerge: '병합', tuneSnap: '반음 맞춤', tuneCompare: '원음 비교',
+    tuneResetNote: '이 음 초기화', tuneResetAll: '전체 초기화', tuneFit: '맞춤', tuneAudition: '미리 듣기',
+    tuneNoClip: '먼저 보컬 클립을 선택하거나 가져오세요', tuneNoNotes: '이 클립에서 감지된 음정이 없어요', tuneBackingOnly: '수동 피치는 보컬 클립 전용이에요',
+    tuneEdited: '{a}음 보정', tuneReadoutEmpty: '{a}개 음', tuneCanvasLabel: '수동 피치 피아노 롤',
+    modeTitle: '화면 모드를 선택하세요', modeLead: '언제든 다시 바꿀 수 있고 오디오는 유지돼요.',
+    modeSimple: '모바일 간편판', modeSimpleDesc: '빠른 녹음, 원탭 믹스, 간편 내보내기.',
+    modeFull: '전체 화면', modeFullDesc: '멀티트랙 타임라인, 수동 피치 편집, 세부 조작.',
+    modeToSimple: '간편판', modeToSimpleTip: '모바일 간편판으로 전환',
+    modeToFull: '전체 화면', modeToFullTip: '전체 화면으로 전환',
+    tuneClipBtn: '피치'
   },
   'zh-CN': {
     title: 'ScissorSound 翻唱录音室', studio: '翻唱录音室', untitled: '未命名翻唱', local: '声音只留本机', localTip: '不需账号、不上传，这个网页连不了网络',
@@ -2656,7 +3112,18 @@ const STUDIO = {
     storageFull: '设备空间不够，最新的改动没存进草稿（上一份还在）。清出空间后，再改任何东西就会重新保存。', storageWrite: '草稿这次没保存成功，下次改动会再试。',
     draftBroken: '上次的草稿损坏了，打不开（已另外保留，没有删除）。现在从空白开始。', draftLoaded: '已打开上次的草稿', newProject: '新建', newConfirm: '确定清空？当前草稿会被删除（建议先导出）。',
     oldBrowser: '这个浏览器太旧，录音室跑不动。请换成新版 Chrome 或 Edge。',
-    peak: '峰值', renderFail: '这轨处理失败，播放的是上一版。关掉其他标签页再改一次参数试试。', rateFail: '这台电脑的声卡设置不能用 48 kHz，录音室没办法对齐时间。请换成新版 Chrome 或 Edge。', clipName: '录音 {a}', langLabel: '语言', storageHint: '草稿', help: '帮助'
+    peak: '峰值', renderFail: '这轨处理失败，播放的是上一版。关掉其他标签页再改一次参数试试。', rateFail: '这台电脑的声卡设置不能用 48 kHz，录音室没办法对齐时间。请换成新版 Chrome 或 Edge。', clipName: '录音 {a}', langLabel: '语言', storageHint: '草稿', help: '帮助',
+    tabFx: '效果链', tabTune: '手动修音', tuneClipTip: '双击人声片段或按此处手动修音', tuneToolbar: '手动修音工具栏',
+    tuneSelect: '拖动', tuneSplit: '切音', tuneMerge: '合并', tuneSnap: '吸半音', tuneCompare: '原音对照',
+    tuneResetNote: '重设此音', tuneResetAll: '全部重设', tuneFit: '居中', tuneAudition: '试听',
+    tuneNoClip: '请先选择或导入人声片段', tuneNoNotes: '这段没有检测到稳定音高', tuneBackingOnly: '伴奏轨不支持人声修音',
+    tuneEdited: '已修 {a} 音', tuneReadoutEmpty: '共 {a} 音', tuneCanvasLabel: '手动修音钢琴卷帘',
+    modeTitle: '选择操作界面', modeLead: '之后随时可以切换，不会丢失音频。',
+    modeSimple: '手机简化版', modeSimpleDesc: '快速录音、一键混音与导出，单手好按。',
+    modeFull: '完整界面', modeFullDesc: '多轨时间轴、手动逐音修音与全套细节参数。',
+    modeToSimple: '手机简化版', modeToSimpleTip: '切换为手机简化版',
+    modeToFull: '完整界面', modeToFullTip: '切换为完整界面',
+    tuneClipBtn: '修音'
   }
 };
 const fill = (s, a, b) => String(s).replace('{a}', a).replace('{b}', b);
@@ -3370,10 +3837,796 @@ const slots = chain => chain.filter(s => s.on).map(({id, values}) => ({id, set: 
 
 return {TOOLS, ORDER, defaults, PRESETS, preset, slots};
 })();
+__m["web-studio/src/core/tune.mjs"] = (() => {
+// SPDX-License-Identifier: AGPL-3.0-only
+// 手動逐音修音核心（純自研演算法，移植自 CoverStudioPro/core/analysis/{pitch,notes}.cpp 與 core/render/take.cpp）。
+// 不碰瀏覽器或外部套件，播放預覽與最終匯出共用這一份，未編輯片段直接旁通零運算。
+
+const PI = Math.PI;
+const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const ease = t => 0.5 - 0.5 * Math.cos(PI * clamp(t, 0, 1));
+
+const MAX_SHIFT = 12;
+const MIN_NOTE_SEC = 0.03;
+const MIN_STRETCH = 0.5;
+const MAX_STRETCH = 2.0;
+
+const hzToMidi = hz => hz > 0 ? 69 + 12 * Math.log2(hz / 440) : 0;
+const midiToHz = m => 440 * Math.pow(2, (m - 69) / 12);
+
+// 是否有實際的手動編輯：沒有就完全旁通（逐樣本保留原音）。
+function hasActiveTune(tune) {
+  if (!tune || !Array.isArray(tune.notes) || !tune.notes.length) return false;
+  for (const n of tune.notes) {
+    if (Math.abs(n.shift) > 1e-6 || n.start !== n.srcStart || n.end !== n.srcEnd) return true;
+  }
+  return false;
+}
+
+// 供引擎快取比對用的精簡鍵；未實際編輯時一律回傳 null。
+function tuneKey(tune) {
+  if (!hasActiveTune(tune)) return null;
+  return tune.notes.map(n => [n.srcStart, n.srcEnd, n.start, n.end, Math.round(n.origPitch * 1000), Math.round(n.shift * 1000)]);
+}
+
+// 驗證 clip.tune 結構，壞資料直接回傳原因字串，正常回傳 null。
+function checkTune(tune, sourceFrames) {
+  if (tune === undefined || tune === null) return null;
+  if (typeof tune !== 'object' || !Array.isArray(tune.notes)) return '修音資料格式錯誤';
+  let prevSrc = 0, prevOut = 0;
+  for (let i = 0; i < tune.notes.length; ++i) {
+    const n = tune.notes[i];
+    if (!n || typeof n !== 'object') return `修音音符 ${i} 損壞`;
+    if (typeof n.id !== 'string' || !n.id) return `修音音符 ${i} 缺少編號`;
+    if (!Number.isInteger(n.srcStart) || !Number.isInteger(n.srcEnd) || n.srcStart < prevSrc || n.srcEnd <= n.srcStart || n.srcEnd > sourceFrames) return `修音音符 ${i} 原音區間異常`;
+    if (!Number.isInteger(n.start) || !Number.isInteger(n.end) || n.start < prevOut || n.end <= n.start || n.end > sourceFrames) return `修音音符 ${i} 輸出區間異常`;
+    if (typeof n.origPitch !== 'number' || !Number.isFinite(n.origPitch) || n.origPitch < 12 || n.origPitch > 127) return `修音音符 ${i} 原始音高異常`;
+    if (typeof n.shift !== 'number' || !Number.isFinite(n.shift) || n.shift < -MAX_SHIFT || n.shift > MAX_SHIFT) return `修音音符 ${i} 移調量異常`;
+    prevSrc = n.srcEnd;
+    prevOut = n.end;
+  }
+  return null;
+}
+
+function monoMix(channels) {
+  if (channels.length === 1) return channels[0];
+  const a = channels[0], b = channels[1], n = a.length, out = new Float32Array(n);
+  for (let i = 0; i < n; ++i) out[i] = 0.5 * (a[i] + b[i]);
+  return out;
+}
+
+// 單窗音高偵測（差值正規化自相關 + 全取樣率拋物線內插，避開低八度倍頻誤判）。
+function pitchFrame(x, offset, len, sr, workA, workC) {
+  const step = Math.max(1, Math.floor(sr / 16000));
+  const m = Math.floor(len / step);
+  const lo = Math.max(2, Math.floor(sr / (step * 1500)));
+  const hi = Math.min((m >> 1) - 2, Math.floor(sr / (65 * step)));
+  if (hi <= lo + 2) return {f: 0, conf: 0, rms: 0};
+
+  let mean = 0;
+  for (let i = 0; i < m; ++i) {
+    let s = 0;
+    const base = offset + i * step;
+    for (let j = 0; j < step; ++j) s += x[base + j];
+    const v = s / step;
+    workA[i] = v;
+    mean += v;
+  }
+  mean /= m;
+  let energy = 0;
+  for (let i = 0; i < m; ++i) {
+    const v = workA[i] - mean;
+    workA[i] = v;
+    energy += v * v;
+  }
+  const rms = Math.sqrt(energy / m);
+  if (energy / m < 1e-8) return {f: 0, conf: 0, rms};
+
+  const corrA = d => {
+    let ab = 0, aa = 0, bb = 0;
+    const lim = m - d;
+    for (let i = 0; i < lim; i += 2) {
+      const u = workA[i], v = workA[i + d];
+      ab += u * v; aa += u * u; bb += v * v;
+    }
+    return 2 * ab / (aa + bb + 1e-16);
+  };
+  const corrX = d => {
+    let ab = 0, aa = 0, bb = 0;
+    const lim = len - d, stride = Math.max(1, step >> 1);
+    for (let i = 0; i < lim; i += stride) {
+      const u = x[offset + i], v = x[offset + i + d];
+      ab += u * v; aa += u * u; bb += v * v;
+    }
+    return 2 * ab / (aa + bb + 1e-16);
+  };
+
+  let peak = 0;
+  for (let k = lo - 1; k <= hi + 1; ++k) {
+    const val = corrA(k);
+    workC[k] = val;
+    if (k > lo && workC[k - 1] >= workC[k - 2] && workC[k - 1] > val) {
+      if (workC[k - 1] > peak) peak = workC[k - 1];
+    }
+  }
+  if (peak < 0.62) return {f: 0, conf: 0, rms};
+
+  const candidates = [];
+  let strongest = 0;
+  for (let k = lo; k <= hi; ++k) {
+    if (workC[k] >= 0.50 && workC[k] >= workC[k - 1] && workC[k] > workC[k + 1]) {
+      let p = k * step, best = -2;
+      const sLo = Math.max(2, (k - 1) * step), sHi = Math.min(len - 3, (k + 1) * step);
+      for (let j = sLo; j <= sHi; ++j) {
+        const q = corrX(j);
+        if (q > best) { p = j; best = q; }
+      }
+      const l = corrX(p - 1), u = corrX(p + 1);
+      const denom = Math.min(-1e-12, l + u - 2 * best);
+      const frac = clamp(0.5 * (l - u) / denom, -0.5, 0.5);
+      const strength = Math.min(1, best + 0.25 * (u - l) * frac);
+      candidates.push({f: sr / (p + frac), conf: strength});
+      if (strength > strongest) strongest = strength;
+      if (strength >= 0.97) break;
+    }
+  }
+  for (const cand of candidates) {
+    if (cand.conf >= 0.97 * strongest) return {f: cand.f, conf: cand.conf, rms};
+  }
+  return {f: 0, conf: 0, rms};
+}
+
+// 整段音檔（或單聲道陣列）逐幀音高追蹤（10 ms 步距）。
+function trackPitch(channelsOrMono, rate = 48000) {
+  const mono = Array.isArray(channelsOrMono) ? monoMix(channelsOrMono) : channelsOrMono;
+  const n = mono.length;
+  const w = Math.round(rate / 25);
+  const hop = Math.round(rate / 100);
+  const count = n >= w ? Math.floor((n - w) / hop) + 1 : 0;
+  const pos = new Int32Array(count);
+  const hz = new Float32Array(count);
+  const midi = new Float32Array(count);
+  const conf = new Float32Array(count);
+  const env = new Float32Array(count);
+  const step = Math.max(1, Math.floor(rate / 16000));
+  const m = Math.floor(w / step);
+  const workA = new Float64Array(m + 2);
+  const workC = new Float64Array(m + 4);
+  const halfW = w >> 1;
+
+  for (let i = 0; i < count; ++i) {
+    const start = i * hop;
+    const r = pitchFrame(mono, start, w, rate, workA, workC);
+    pos[i] = start + halfW;
+    hz[i] = r.f;
+    midi[i] = r.f > 0 ? hzToMidi(r.f) : 0;
+    conf[i] = r.conf;
+    env[i] = r.rms;
+  }
+  return {rate, hop, win: w, length: n, count, pos, hz, midi, conf, env};
+}
+
+// 信心加權溫莎化音高中心（避免慢抖音把中心拉偏）。
+function noteCenter(track, l, r) {
+  const vals = [];
+  let total = 0;
+  for (let i = l; i < r; ++i) {
+    if (track.hz[i] > 0) {
+      const w = 1 / Math.max(0.001, 1.001 - track.conf[i]);
+      vals.push([track.midi[i], w]);
+      total += w;
+    }
+  }
+  if (!vals.length) return -1;
+  vals.sort((a, b) => a[0] - b[0]);
+  const mid = vals[vals.length >> 1][0];
+  let sum = 0;
+  for (const [v, w] of vals) sum += clamp(v - mid, -0.45, 0.45) * w;
+  return mid + sum / total;
+}
+
+// 將連續音高軌切成音符塊（保留抖音與滑音，不切成 40–80 ms 碎音）。
+function segmentNotes(track) {
+  const {count, rate, length: n, pos, hz, midi, conf} = track;
+  const half = Math.round(rate / 200);
+  const contour = new Float64Array(count);
+  for (let i = 0; i < count; ++i) contour[i] = hz[i] > 0 ? midi[i] : -1;
+
+  const median = (l, r) => {
+    const a = [];
+    for (let j = l; j < r; ++j) if (hz[j] > 0) a.push(contour[j]);
+    if (!a.length) return -1;
+    a.sort((u, v) => u - v);
+    return 0.5 * (a[a.length >> 1] + a[(a.length - 1) >> 1]);
+  };
+
+  const notes = [];
+  let seq = 0;
+  for (let a = 0; a < count;) {
+    if (!(hz[a] > 0)) { ++a; continue; }
+    let b = a + 1;
+    while (b < count) {
+      if (!(hz[b] > 0)) {
+        if (b + 1 >= count || !(hz[b + 1] > 0) || Math.abs(midi[b - 1] - midi[b + 1]) > 1.2) break;
+        b += 2;
+      } else {
+        ++b;
+      }
+    }
+    // 偵測抖音周期並在分界決策時暫時平滑（不影響原曲線與渲染）。
+    const smooth = new Float64Array(b - a);
+    for (let i = a; i < b; ++i) {
+      let turns = 0, sign = 0;
+      const j0 = Math.max(a + 5, i - 22), j1 = Math.min(b, i + 23);
+      for (let j = j0; j < j1; ++j) {
+        if (!(hz[j] > 0) || !(hz[j - 5] > 0)) continue;
+        const d = contour[j] - contour[j - 5];
+        if (Math.abs(d) < 0.65 || Math.abs(d) > 3.5) continue;
+        const dir = d > 0 ? 1 : -1;
+        if (sign && dir !== sign) ++turns;
+        sign = dir;
+      }
+      if (turns < 3 || !(hz[i] > 0)) { smooth[i - a] = contour[i]; continue; }
+      let sum = 0, weight = 0;
+      for (let j = Math.max(a, i - 8); j < Math.min(b, i + 9); ++j) {
+        if (!(hz[j] > 0) || Math.abs(contour[j] - contour[i]) > 3.5) continue;
+        sum += contour[j]; ++weight;
+      }
+      smooth[i - a] = weight ? sum / weight : contour[i];
+    }
+    for (let i = a; i < b; ++i) contour[i] = smooth[i - a];
+
+    const emit = (l, r) => {
+      if (r - l < 5) return;
+      let center = noteCenter(track, l, r), cSum = 0, modulated = 0;
+      for (let i = l; i < r; ++i) {
+        cSum += conf[i];
+        if (hz[i] > 0 && Math.abs(contour[i] - midi[i]) > 0.2) ++modulated;
+      }
+      const avgConf = cSum / (r - l);
+      if (modulated > (r - l) / 3) center = median(l, r);
+      if (center < 12 || center > 127 || (r - l < 8 && avgConf < 0.78)) return;
+      let s0 = Math.max(0, pos[l] - half);
+      let s1 = Math.min(n, pos[r - 1] + half);
+      if (notes.length && s0 < notes[notes.length - 1].srcEnd) s0 = notes[notes.length - 1].srcEnd;
+      if (s1 <= s0 + Math.round(MIN_NOTE_SEC * rate)) return;
+      notes.push({
+        id: `n${++seq}`,
+        srcStart: s0,
+        srcEnd: s1,
+        start: s0,
+        end: s1,
+        origPitch: Math.round(center * 1000) / 1000,
+        shift: 0
+      });
+    };
+
+    let l = a;
+    for (let i = a + 8; i + 8 <= b;) {
+      const change = j => {
+        let left = median(Math.max(l, j - 11), j);
+        let right = median(j, Math.min(b, j + 11));
+        if (left < 0 || right < 0) return 0;
+        let step = Math.abs(right - left);
+        if (step < 0.78) {
+          if (j - l < 22 || b - j < 22) return 0;
+          const before = median(j - 22, j - 5), after = median(j + 5, j + 22);
+          if (before < 0 || after < 0 || Math.abs(before - after) < 0.65 || step < 0.42 ||
+              Math.abs(before - left) > 0.24 || Math.abs(after - right) > 0.24) return 0;
+          left = before; right = after; step = Math.abs(right - left);
+        }
+        if (step < 2.3 && j + 15 <= b) {
+          const back = median(j + 9, j + 15);
+          if (back >= 0 && Math.abs(back - left) < 0.62) return 0;
+        }
+        let votes = 0;
+        const dir = right > left ? 1 : -1;
+        for (let k = j; k < j + 8; ++k) if (hz[k] > 0 && (contour[k] - left) * dir > 0.56) ++votes;
+        if (votes < 7) return 0;
+        const sharp = Math.abs(median(j - 3, j) - median(j, j + 3));
+        return step + 0.5 * sharp;
+      };
+      let best = change(i);
+      if (!best) { ++i; continue; }
+      let cut = i;
+      for (let j = i + 1; j <= Math.min(b - 8, i + 6); ++j) {
+        const v = change(j);
+        if (v > best) { best = v; cut = j; }
+      }
+      emit(l, cut);
+      l = cut;
+      i = cut + 8;
+    }
+    emit(l, b);
+    a = b;
+  }
+  return notes;
+}
+
+// 分析音檔（快取在 WeakMap，同一份音檔只算一次）。
+const analysisCache = new WeakMap();
+function analyzeSource(channels, rate = 48000) {
+  const key = channels[0];
+  let cached = analysisCache.get(key);
+  if (cached && cached.rate === rate) return cached;
+  const track = trackPitch(channels, rate);
+  const notes = segmentNotes(track);
+  cached = {rate, track, notes};
+  analysisCache.set(key, cached);
+  return cached;
+}
+
+// ===== 波形合成引擎（PSOLA + WSOLA 休止/子音床）=====
+
+function sampleAt(x, pos) {
+  const p = clamp(pos, 0, x.length - 1);
+  const i = Math.floor(p);
+  const j = i + 1 < x.length ? i + 1 : i;
+  return x[i] + (x[j] - x[i]) * (p - i);
+}
+
+function sourceMap(t, n, m, guard) {
+  const pad = Math.min(guard, n >> 2, m >> 2);
+  return t + (n - m) * clamp((t - pad) / Math.max(1, m - 1 - 2 * pad), 0, 1);
+}
+
+// WSOLA 重疊床：供無聲段、子音、休止符伸縮使用，不改變音高。支援單／雙聲道共享位移以保立體聲相位。
+function wsolaBed(mono, channels, srcOff, n, m, sr) {
+  const chCount = channels.length;
+  if (n === m) {
+    return channels.map(c => c.slice(srcOff, srcOff + n));
+  }
+  const outs = Array.from({length: chCount}, () => new Float32Array(m));
+  if (n <= 0 || m <= 0) return outs;
+  // 靜音直接輸出 0
+  let pk = 0;
+  for (let i = 0; i < n; ++i) { const a = Math.abs(mono[srcOff + i]); if (a > pk) pk = a; }
+  if (pk < 1e-6) return outs;
+
+  const h = Math.min(Math.floor(sr / 125), n >> 2, m >> 2);
+  if (h < 16) {
+    for (let ch = 0; ch < chCount; ++ch) {
+      const src = channels[ch].subarray(srcOff, srcOff + n), y = outs[ch];
+      for (let j = 0; j < m; ++j) y[j] = sampleAt(src, sourceMap(j, n, m, h));
+    }
+    return outs;
+  }
+
+  let prev = 0;
+  for (let t = 0; t < m; t += h) {
+    const len = Math.min(h, m - t);
+    let at = clamp(Math.round(sourceMap(t, n, m, h)), 0, n - len);
+    if (t + 2 * h >= m) {
+      at = Math.max(0, n - m + t);
+    } else if (t > 0) {
+      let best = -2;
+      const guess = at, span = Math.min((h * 3) >> 2, Math.floor(sr / 200));
+      const score = k => {
+        let xy = 0, xx = 1e-12, yy = 1e-12;
+        for (let i = 0; i < len; i += 4) {
+          const a = mono[srcOff + Math.min(prev + i, n - 1)];
+          const b = mono[srcOff + k + i];
+          xy += a * b; xx += a * a; yy += b * b;
+        }
+        return 2 * xy / (xx + yy) - 0.08 * Math.abs(k - guess) / Math.max(1, span);
+      };
+      const kLo = Math.max(0, guess - span), kHi = Math.min(guess + span, n - len);
+      for (let k = kLo; k <= kHi; k += 4) {
+        const s = score(k);
+        if (s > best) { best = s; at = k; }
+      }
+      const near = at;
+      for (let k = Math.max(0, near - 3); k <= Math.min(near + 3, n - len); ++k) {
+        const s = score(k);
+        if (s > best) { best = s; at = k; }
+      }
+    }
+    const denom = Math.max(1, Math.min(len, n - prev) - 1);
+    for (let ch = 0; ch < chCount; ++ch) {
+      const src = channels[ch], y = outs[ch];
+      for (let i = 0; i < len; ++i) {
+        const a = prev + i;
+        const w = a >= n ? 1 : ease(i / denom);
+        const sa = src[srcOff + Math.min(n - 1, a)], sb = src[srcOff + at + i];
+        y[t + i] = sa + (sb - sa) * w;
+      }
+    }
+    prev = at + len;
+  }
+  return outs;
+}
+
+// 局部週期精細估測（含相關係數，供子音保護與自然抖音保留）。
+function localPeriod(mono, srcOff, n, pos, expected) {
+  const r = Math.max(8, Math.floor(expected * 0.72));
+  const lo = Math.max(2, Math.floor(expected * 0.80));
+  const hi = Math.min(n - 3, Math.ceil(expected * 1.25));
+  const l = Math.max(0, Math.floor(pos) - r);
+  const b = Math.min(n - hi - 1, Math.floor(pos) + r);
+  if (b - l < expected * 0.55 || hi <= lo) return {period: expected, corr: 0};
+
+  const stride = Math.max(1, Math.floor(r / 40));
+  const corr = lag => {
+    let xy = 0, power = 1e-12;
+    for (let i = l; i < b; i += stride) {
+      const a = mono[srcOff + i], v = mono[srcOff + i + lag];
+      xy += a * v; power += a * a + v * v;
+    }
+    return 2 * xy / power - 0.03 * Math.abs(lag - expected) / expected;
+  };
+
+  let k = lo, best = -2;
+  for (let j = lo; j <= hi; ++j) {
+    const v = corr(j);
+    if (v > best) { k = j; best = v; }
+  }
+  if (best < 0.45) return {period: expected, corr: Math.max(0, best)};
+  const a = corr(k - 1), c = corr(k + 1);
+  const frac = clamp(0.5 * (a - c) / Math.min(-1e-10, a + c - 2 * best), -0.5, 0.5);
+  return {period: k + frac, corr: best};
+}
+
+// 單顆音符 PSOLA 移調＋伸縮：
+// step = d / ratio：保留原唱抖音與滑音的相對比例，同時精準移動音高；
+// 低相關係數（子音／氣音）自動平滑退回 WSOLA 床，不把子音移成金屬聲。
+function singNote(mono, channels, srcOff, n, m, sr, origPitch, shift) {
+  const chCount = channels.length;
+  // 靜音快速路徑
+  let pk = 0;
+  for (let i = 0; i < n; ++i) { const a = Math.abs(mono[srcOff + i]); if (a > pk) pk = a; }
+  if (pk < 1e-6) return Array.from({length: chCount}, () => new Float32Array(m));
+
+  const y = wsolaBed(mono, channels, srcOff, n, m, sr);
+  if (Math.abs(shift) < 1e-6 && n === m) return y;
+  if (!(origPitch >= 12 && origPitch <= 127)) return y;
+
+  const inputP = sr / midiToHz(origPitch);
+  const ratio = Math.pow(2, clamp(shift, -MAX_SHIFT, MAX_SHIFT) / 12);
+  const targetP = inputP / ratio;
+  if (inputP < 4 || inputP > sr / 45 || targetP < 3) return y;
+
+  const sums = Array.from({length: chCount}, () => new Float32Array(m));
+  const weights = new Float32Array(m);
+  const voicedW = new Float32Array(m);
+  const guard = Math.floor(sr / 200);
+  const supLen = Math.max(1, 0.0025 * sr);
+
+  let epoch = 0;
+  let est = localPeriod(mono, srcOff, n, epoch, inputP);
+  let d = est.period;
+  let vCorr = est.corr;
+
+  for (let dst = 0; dst < m;) {
+    const where = sourceMap(dst, n, m, guard);
+    while (epoch + 0.5 * d < where) {
+      epoch += d;
+      const exp = clamp(0.65 * d + 0.35 * inputP, 0.78 * inputP, 1.28 * inputP);
+      est = localPeriod(mono, srcOff, n, epoch, exp);
+      d = est.period;
+      vCorr = est.corr;
+    }
+    // 關鍵：保留原唱抖音與滑音，每個週期精準乘上 1/ratio。
+    const step = clamp(d / ratio, 3, sr / 40);
+    const radius = Math.max(d, step, inputP) * 1.12;
+    const voiced = ease((vCorr - 0.38) / 0.22); // <0.38 子音退回 WSOLA，>0.60 全 PSOLA
+    const j0 = Math.max(0, Math.floor(dst - radius));
+    const j1 = Math.min(m, Math.ceil(dst + radius) + 1);
+    for (let j = j0; j < j1; ++j) {
+      const u = epoch + (j - dst);
+      if (u < 0 || u > n - 1) continue;
+      const support = ease(Math.min(u, n - 1 - u) / supLen);
+      const w = ease(1 - Math.abs(j - dst) / radius) * support;
+      if (w <= 0) continue;
+      weights[j] += w;
+      voicedW[j] += w * voiced;
+      const i0 = Math.floor(u), i1 = i0 + 1 < n ? i0 + 1 : i0, f = u - i0;
+      for (let ch = 0; ch < chCount; ++ch) {
+        const src = channels[ch];
+        const val = src[srcOff + i0] + (src[srcOff + i1] - src[srcOff + i0]) * f;
+        sums[ch][j] += w * val;
+      }
+    }
+    dst += step;
+  }
+
+  const edgeFade = Math.max(1, Math.min(Math.round(0.004 * sr), m >> 1));
+  for (let j = 0; j < m; ++j) {
+    const wt = weights[j];
+    if (wt > 1e-5) {
+      const vRatio = voicedW[j] / wt;
+      const mix = ease(Math.min(j, m - 1 - j) / edgeFade) * ease(wt / 0.22) * vRatio;
+      for (let ch = 0; ch < chCount; ++ch) {
+        const psola = sums[ch][j] / wt;
+        y[ch][j] = y[ch][j] + (psola - y[ch][j]) * mix;
+      }
+    }
+  }
+  return y;
+}
+
+// 視窗級快取：同一段音檔、裁切區間與修音資料不重複算。
+const renderCache = new WeakMap();
+
+// 依 clip.tune 渲染指定裁切範圍 [offset, offset + length]，與實際播放和匯出共用同一路徑。
+function renderClipTune(channels, tune, rate = 48000, offset = 0, length = channels[0].length) {
+  const total = channels[0].length;
+  const off = clamp(offset, 0, total);
+  const len = clamp(length, 0, total - off);
+  if (!hasActiveTune(tune) || len <= 0) {
+    return channels.map(c => c.subarray(off, off + len));
+  }
+
+  const keyStr = `${off}:${len}:${rate}:${JSON.stringify(tuneKey(tune))}`;
+  let map = renderCache.get(channels[0]);
+  if (!map) { map = new Map(); renderCache.set(channels[0], map); }
+  const hit = map.get(keyStr);
+  if (hit) return hit;
+
+  // 只處理與 [off, off + len] 相關的區域（加上 50 ms 保護邊界），長錄音裁短也很快。
+  const pad = Math.round(rate * 0.05);
+  let winStart = Math.max(0, off - pad);
+  let winEnd = Math.min(total, off + len + pad);
+  const rel = [];
+  for (const n of tune.notes) {
+    const edited = Math.abs(n.shift) > 1e-6 || n.start !== n.srcStart || n.end !== n.srcEnd;
+    const minPos = Math.min(n.srcStart, n.start), maxPos = Math.max(n.srcEnd, n.end);
+    if (maxPos > winStart && minPos < winEnd) {
+      rel.push(n);
+      if (edited) {
+        if (minPos - pad < winStart) winStart = Math.max(0, minPos - pad);
+        if (maxPos + pad > winEnd) winEnd = Math.min(total, maxPos + pad);
+      }
+    }
+  }
+  // 確保視窗起終點不切在任何選入音符的中間
+  for (const n of tune.notes) {
+    const minPos = Math.min(n.srcStart, n.start), maxPos = Math.max(n.srcEnd, n.end);
+    if (minPos < winStart && maxPos > winStart) winStart = minPos;
+    if (minPos < winEnd && maxPos > winEnd) winEnd = maxPos;
+  }
+  const activeNotes = tune.notes.filter(n => n.srcStart >= winStart && n.srcEnd <= winEnd && n.start >= winStart && n.end <= winEnd);
+  const winLen = winEnd - winStart;
+  const mono = monoMix(channels);
+  const chCount = channels.length;
+  const out = Array.from({length: chCount}, () => new Float32Array(winLen));
+
+  let a = winStart, b = winStart;
+  const fillGap = (endSrc, untilOut) => {
+    const gn = endSrc - a, gm = untilOut - b;
+    if (gm <= 0) return;
+    if (gn === gm) {
+      for (let ch = 0; ch < chCount; ++ch) out[ch].set(channels[ch].subarray(a, endSrc), b - winStart);
+    } else if (gn > 0) {
+      const z = wsolaBed(mono, channels, a, gn, gm, rate);
+      for (let ch = 0; ch < chCount; ++ch) out[ch].set(z[ch], b - winStart);
+    } else {
+      // 兩顆相鄰音被拉開形成新空隙：借用接縫兩側 20 ms 音訊平滑延伸。
+      const l = Math.min(a, Math.floor(rate / 50)), r = Math.min(total - a, Math.floor(rate / 50));
+      if (l + r > 0) {
+        const z = wsolaBed(mono, channels, a - l, l + r, l + gm + r, rate);
+        for (let ch = 0; ch < chCount; ++ch) out[ch].set(z[ch].subarray(l, l + gm), b - winStart);
+      }
+    }
+  };
+
+  for (const n of activeNotes) {
+    fillGap(n.srcStart, n.start);
+    const sn = n.srcEnd - n.srcStart, sm = n.end - n.start;
+    if (Math.abs(n.shift) < 1e-6 && sn === sm) {
+      for (let ch = 0; ch < chCount; ++ch) out[ch].set(channels[ch].subarray(n.srcStart, n.srcEnd), n.start - winStart);
+    } else {
+      const z = singNote(mono, channels, n.srcStart, sn, sm, rate, n.origPitch, n.shift);
+      for (let ch = 0; ch < chCount; ++ch) out[ch].set(z[ch], n.start - winStart);
+    }
+    a = n.srcEnd;
+    b = n.end;
+  }
+  fillGap(winEnd, winEnd);
+
+  // 邊界接縫保護：拖拉導致休止壓扁或拉開時，在接縫處做 4 ms 平滑銜接，不動相鄰未編輯音符。
+  a = winStart; b = winStart;
+  for (const n of activeNotes) {
+    const gn = n.srcStart - a, gm = n.start - b;
+    const edited = Math.abs(n.shift) > 1e-6 || n.srcStart !== n.start || n.srcEnd !== n.end;
+    if (b > winStart && gn !== gm && (gn < rate / 500 || gm < rate / 500)) {
+      let fade = Math.min(Math.floor(rate / 250), total - a, n.end - b);
+      if (gm > 0 && gn === 0) {
+        fade = Math.min(fade, gm >> 1, a);
+        for (let i = 0; i < fade; ++i) {
+          const k = ease(i / Math.max(1, fade));
+          for (let ch = 0; ch < chCount; ++ch) {
+            const bi = b - winStart + i, ti = n.start - winStart - 1 - i;
+            out[ch][bi] = lerp(channels[ch][a + i], out[ch][bi], k);
+            out[ch][ti] = lerp(channels[ch][a - 1 - i], out[ch][ti], k);
+          }
+        }
+      } else if (edited) {
+        for (let i = 0; i < fade; ++i) {
+          const k = ease(i / Math.max(1, fade));
+          for (let ch = 0; ch < chCount; ++ch) {
+            const bi = b - winStart + i;
+            out[ch][bi] = lerp(channels[ch][a + i], out[ch][bi], k);
+          }
+        }
+      }
+    }
+    a = n.srcEnd;
+    b = n.end;
+  }
+
+  const slice = out.map(c => c.slice(off - winStart, off - winStart + len));
+  if (map.size > 16) map.delete(map.keys().next().value);
+  map.set(keyStr, slice);
+  return slice;
+}
+
+// ===== 純資料音符編輯動作（供 Doc.change 使用，全程非破壞式）=====
+
+function cloneNotes(notes) {
+  return notes.map(n => ({...n}));
+}
+
+function initClipTune(clip, detectedNotes) {
+  if (!clip.tune) clip.tune = {notes: cloneNotes(detectedNotes)};
+  return clip.tune;
+}
+
+function setNoteShift(clip, noteId, shift) {
+  const n = clip.tune?.notes?.find(x => x.id === noteId);
+  if (!n) return false;
+  const s = Math.round(clamp(shift, -MAX_SHIFT, MAX_SHIFT) * 100) / 100;
+  if (Math.abs(n.shift - s) < 1e-6) return false;
+  n.shift = s;
+  return true;
+}
+
+function moveNoteTiming(clip, noteId, newStart, sourceFrames) {
+  const notes = clip.tune?.notes;
+  if (!notes) return false;
+  const i = notes.findIndex(x => x.id === noteId);
+  if (i < 0) return false;
+  const n = notes[i], dur = n.end - n.start;
+  const lo = i > 0 ? notes[i - 1].end : 0;
+  const hi = (i + 1 < notes.length ? notes[i + 1].start : sourceFrames) - dur;
+  if (hi < lo) return false;
+  const s = clamp(Math.round(newStart), lo, hi);
+  if (s === n.start) return false;
+  n.start = s;
+  n.end = s + dur;
+  return true;
+}
+
+function resizeNoteTiming(clip, noteId, side, edgeFrame, sourceFrames, rate = 48000) {
+  const notes = clip.tune?.notes;
+  if (!notes) return false;
+  const i = notes.findIndex(x => x.id === noteId);
+  if (i < 0) return false;
+  const n = notes[i], srcDur = n.srcEnd - n.srcStart;
+  const minDur = Math.max(Math.round(MIN_NOTE_SEC * rate), Math.ceil(srcDur * MIN_STRETCH));
+  const maxDur = Math.max(minDur, Math.floor(srcDur * MAX_STRETCH));
+  const prevEnd = i > 0 ? notes[i - 1].end : 0;
+  const nextStart = i + 1 < notes.length ? notes[i + 1].start : sourceFrames;
+  const x = Math.round(edgeFrame);
+  if (side === 'left') {
+    const lo = Math.max(prevEnd, n.end - maxDur);
+    const hi = n.end - minDur;
+    if (hi < lo) return false;
+    const s = clamp(x, lo, hi);
+    if (s === n.start) return false;
+    n.start = s;
+  } else {
+    const lo = n.start + minDur;
+    const hi = Math.min(nextStart, n.start + maxDur);
+    if (hi < lo) return false;
+    const e = clamp(x, lo, hi);
+    if (e === n.end) return false;
+    n.end = e;
+  }
+  return true;
+}
+
+function splitClipNote(clip, noteId, outFrame, rate = 48000, track = null) {
+  const notes = clip.tune?.notes;
+  if (!notes) return false;
+  const i = notes.findIndex(x => x.id === noteId);
+  if (i < 0) return false;
+  const n = notes[i], minLen = Math.round(MIN_NOTE_SEC * rate);
+  const cut = Math.round(outFrame);
+  if (cut - n.start < minLen || n.end - cut < minLen) return false;
+  const ratio = (cut - n.start) / (n.end - n.start);
+  const srcCut = Math.round(n.srcStart + ratio * (n.srcEnd - n.srcStart));
+  if (srcCut - n.srcStart < minLen || n.srcEnd - srcCut < minLen) return false;
+
+  const pitchOf = (s0, s1) => {
+    if (!track) return n.origPitch;
+    let l = -1, r = -1;
+    for (let k = 0; k < track.count; ++k) {
+      if (track.pos[k] >= s0 && l < 0) l = k;
+      if (track.pos[k] <= s1) r = k + 1;
+    }
+    if (l >= 0 && r > l) {
+      const c = noteCenter(track, l, r);
+      if (c >= 12 && c <= 127) return Math.round(c * 1000) / 1000;
+    }
+    return n.origPitch;
+  };
+
+  let maxNum = 0;
+  for (const x of notes) {
+    const m = /^n(\d+)$/.exec(x.id);
+    if (m) maxNum = Math.max(maxNum, Number(m[1]));
+  }
+  const left = {id: n.id, srcStart: n.srcStart, srcEnd: srcCut, start: n.start, end: cut, origPitch: pitchOf(n.srcStart, srcCut), shift: n.shift};
+  const right = {id: `n${maxNum + 1}`, srcStart: srcCut, srcEnd: n.srcEnd, start: cut, end: n.end, origPitch: pitchOf(srcCut, n.srcEnd), shift: n.shift};
+  notes.splice(i, 1, left, right);
+  return right;
+}
+
+function mergeClipNotes(clip, noteIdA, noteIdB, track = null) {
+  const notes = clip.tune?.notes;
+  if (!notes) return false;
+  const ia = notes.findIndex(x => x.id === noteIdA);
+  const ib = notes.findIndex(x => x.id === noteIdB);
+  if (ia < 0 || ib < 0 || Math.abs(ia - ib) !== 1) return false;
+  const lo = Math.min(ia, ib), a = notes[lo], b = notes[lo + 1];
+  const da = a.srcEnd - a.srcStart, db = b.srcEnd - b.srcStart;
+  let origPitch = (a.origPitch * da + b.origPitch * db) / Math.max(1, da + db);
+  if (track) {
+    let l = -1, r = -1;
+    for (let k = 0; k < track.count; ++k) {
+      if (track.pos[k] >= a.srcStart && l < 0) l = k;
+      if (track.pos[k] <= b.srcEnd) r = k + 1;
+    }
+    if (l >= 0 && r > l) {
+      const c = noteCenter(track, l, r);
+      if (c >= 12 && c <= 127) origPitch = c;
+    }
+  }
+  const shift = Math.round(((a.shift * da + b.shift * db) / Math.max(1, da + db)) * 100) / 100;
+  const merged = {
+    id: a.id,
+    srcStart: a.srcStart,
+    srcEnd: b.srcEnd,
+    start: a.start,
+    end: b.end,
+    origPitch: Math.round(origPitch * 1000) / 1000,
+    shift
+  };
+  notes.splice(lo, 2, merged);
+  return merged;
+}
+
+function resetSingleNote(clip, noteId) {
+  const notes = clip.tune?.notes;
+  if (!notes) return false;
+  const i = notes.findIndex(x => x.id === noteId);
+  if (i < 0) return false;
+  const n = notes[i];
+  const lo = i > 0 ? notes[i - 1].end : 0;
+  const hi = i + 1 < notes.length ? notes[i + 1].start : Infinity;
+  const start = clamp(n.srcStart, lo, hi);
+  const end = clamp(n.srcEnd, start + 1, hi);
+  if (Math.abs(n.shift) < 1e-6 && n.start === start && n.end === end) return false;
+  n.shift = 0;
+  n.start = start;
+  n.end = end;
+  return true;
+}
+
+function resetAllClipTune(clip) {
+  if (!clip.tune) return false;
+  delete clip.tune;
+  return true;
+}
+
+return {MAX_SHIFT, MIN_NOTE_SEC, MIN_STRETCH, MAX_STRETCH, hzToMidi, midiToHz, hasActiveTune, tuneKey, checkTune, trackPitch, segmentNotes, analyzeSource, renderClipTune, initClipTune, setNoteShift, moveNoteTiming, resizeNoteTiming, splitClipNote, mergeClipNotes, resetSingleNote, resetAllClipTune};
+})();
 __m["web-studio/src/core/project.mjs"] = (() => {
 // SPDX-License-Identifier: AGPL-3.0-only
 // 專案檔格式 v1（說明見 FORMAT.md）。這裡只有純資料與檢查，不碰瀏覽器，桌機版可以原封不動沿用。
 const {TOOLS, ORDER, defaults, PRESETS} = __m["web/app/tools.mjs"];
+const {checkTune} = __m["web-studio/src/core/tune.mjs"];
 
 const FORMAT = 'scissorsound-studio-project', VERSION = 1, RATE = 48000, MAX_VOCALS = 4;
 const COLORS = [['#FFAD78', '#241712'], ['#A8DDF0', '#122F45'], ['#F9D876', '#362709'], ['#D7B8F5', '#29153D']];
@@ -3441,6 +4694,8 @@ function check(p) {
       if (!s) fail(`片段指到不存在的音檔 ${c.source}`);
       int(c.at, '片段位置'); int(c.offset, '片段起點'); int(c.length, '片段長度', 1);
       if (c.offset + c.length > s.frames) fail('片段超出音檔');
+      const tuneErr = checkTune(c.tune, s.frames);
+      if (tuneErr) fail(tuneErr);
     }
   }
   return p;
@@ -3469,6 +4724,7 @@ __m["web-studio/src/core/edit.mjs"] = (() => {
 // 剪輯動作。每個都直接改傳進來的專案複本（由 Doc.change 提供），不碰畫面或瀏覽器。
 const {newId, findClip, track, vocalTrack, slot, presetChain, MAX_VOCALS} = __m["web-studio/src/core/project.mjs"];
 const {defaults} = __m["web/app/tools.mjs"];
+const {initClipTune, setNoteShift, moveNoteTiming, resizeNoteTiming, splitClipNote, mergeClipNotes, resetSingleNote, resetAllClipTune} = __m["web-studio/src/core/tune.mjs"];
 
 const MIN = 64; // 片段最短 64 個樣本，避免剪出看不到也點不到的碎片
 
@@ -3486,7 +4742,7 @@ function overwrite(p, trackId, clip) {
     const s = c.at, e = c.at + c.length;
     if (e <= a || s >= b) { keep.push(c); continue; }
     if (s < a) keep.push({...c, length: a - s});
-    if (e > b) keep.push({...c, id: s < a ? newId('c') : c.id, at: b, offset: c.offset + (b - s), length: e - b});
+    if (e > b) keep.push({...c, ...(s < a && c.tune ? {tune: structuredClone(c.tune)} : {}), id: s < a ? newId('c') : c.id, at: b, offset: c.offset + (b - s), length: e - b});
   }
   t.clips = [...keep.filter(c => c.length >= 1), clip];
 }
@@ -3506,7 +4762,7 @@ function splitClip(p, clipId, frame) {
   if (!f) return false;
   const c = f.clip, k = Math.round(frame) - c.at;
   if (k < MIN || c.length - k < MIN) return false;
-  const right = {...c, id: newId('c'), at: c.at + k, offset: c.offset + k, length: c.length - k};
+  const right = {...c, ...(c.tune ? {tune: structuredClone(c.tune)} : {}), id: newId('c'), at: c.at + k, offset: c.offset + k, length: c.length - k};
   c.length = k;
   f.track.clips.splice(f.track.clips.indexOf(c) + 1, 0, right);
   return right;
@@ -3584,7 +4840,43 @@ function nudgeTrack(p, id, frames) {
   }
 }
 
-return {addSource, addClip, overwrite, moveClip, splitClip, trimClip, deleteClip, addVocal, removeTrack, setTrack, applyPreset, toggleTool, setParam, resetTool, addTool, removeTool, moveTool, nudgeTrack};
+// 手動逐音修音（非破壞式，每個片段獨立保存）
+function vocalClip(p, clipId, detectedNotes = null) {
+  const f = findClip(p, clipId);
+  if (!f || f.track.kind !== 'vocal') return null;
+  if (detectedNotes && !f.clip.tune) initClipTune(f.clip, detectedNotes);
+  return f;
+}
+function tuneSetPitch(p, clipId, noteId, shift, detectedNotes = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? setNoteShift(f.clip, noteId, shift) : false;
+}
+function tuneMoveNote(p, clipId, noteId, newStart, detectedNotes = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? moveNoteTiming(f.clip, noteId, newStart, p.sources[f.clip.source].frames) : false;
+}
+function tuneResizeNote(p, clipId, noteId, side, edgeFrame, detectedNotes = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? resizeNoteTiming(f.clip, noteId, side, edgeFrame, p.sources[f.clip.source].frames, p.rate) : false;
+}
+function tuneSplitNote(p, clipId, noteId, outFrame, detectedNotes = null, trackAnalysis = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? splitClipNote(f.clip, noteId, outFrame, p.rate, trackAnalysis) : false;
+}
+function tuneMergeNotes(p, clipId, noteIdA, noteIdB, detectedNotes = null, trackAnalysis = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? mergeClipNotes(f.clip, noteIdA, noteIdB, trackAnalysis) : false;
+}
+function tuneResetNote(p, clipId, noteId) {
+  const f = vocalClip(p, clipId);
+  return f ? resetSingleNote(f.clip, noteId) : false;
+}
+function tuneResetClip(p, clipId) {
+  const f = vocalClip(p, clipId);
+  return f ? resetAllClipTune(f.clip) : false;
+}
+
+return {addSource, addClip, overwrite, moveClip, splitClip, trimClip, deleteClip, addVocal, removeTrack, setTrack, applyPreset, toggleTool, setParam, resetTool, addTool, removeTool, moveTool, nudgeTrack, tuneSetPitch, tuneMoveNote, tuneResizeNote, tuneSplitNote, tuneMergeNotes, tuneResetNote, tuneResetClip};
 })();
 __m["web-studio/src/core/doc.mjs"] = (() => {
 // SPDX-License-Identifier: AGPL-3.0-only
@@ -3642,13 +4934,16 @@ __m["web-studio/src/core/timeline.mjs"] = (() => {
 // SPDX-License-Identifier: AGPL-3.0-only
 // 把一軌的片段照時間軸擺好，逐樣本精準。重疊的地方以後面的片段為準（像蓋上去一樣）。
 // 剪過的邊（不是音檔原本的頭尾）加 2 ms 淡入淡出，避免剪在波形中間發出喀一聲。
+const {hasActiveTune, renderClipTune} = __m["web-studio/src/core/tune.mjs"];
 const FADE_MS = 2;
 const fadeFrames = rate => Math.round(rate * FADE_MS / 1000);
 
 // sources：{編號: Float32Array[]}，channels：輸出聲道數（單聲道音檔放進立體聲軌會兩邊一樣）。
-function assemble(clips, sources, meta, frames, channels, rate) {
+// opts.skipTune：true 時跳過手動逐音修音（供原音對照試聽，不影響匯出）。
+function assemble(clips, sources, meta, frames, channels, rate, opts = null) {
   const out = Array.from({length: channels}, () => new Float32Array(frames));
   const fade = fadeFrames(rate);
+  const skipTune = !!opts?.skipTune;
   for (const c of clips) {
     const src = sources[c.source];
     if (!src) throw new Error(`缺音檔 ${c.source}`);
@@ -3657,9 +4952,16 @@ function assemble(clips, sources, meta, frames, channels, rate) {
     if (to <= from) continue;
     const headCut = c.offset > 0, tailCut = c.offset + c.length < total;
     const fi = headCut ? Math.min(fade, c.length >> 1) : 0, fo = tailCut ? Math.min(fade, c.length >> 1) : 0;
+    const tuned = !skipTune && hasActiveTune(c.tune) ? renderClipTune(src, c.tune, rate, c.offset, c.length) : null;
     for (let ch = 0; ch < channels; ++ch) {
-      const x = src[Math.min(ch, src.length - 1)], y = out[ch];
-      y.set(x.subarray(c.offset + from - c.at, c.offset + to - c.at), from);
+      const y = out[ch];
+      if (tuned) {
+        const x = tuned[Math.min(ch, tuned.length - 1)];
+        y.set(x.subarray(from - c.at, to - c.at), from);
+      } else {
+        const x = src[Math.min(ch, src.length - 1)];
+        y.set(x.subarray(c.offset + from - c.at, c.offset + to - c.at), from);
+      }
       for (let k = 0; k < fi; ++k) { const i = c.at + k; if (i >= from && i < to) y[i] *= (k + .5) / fi; }
       for (let k = 0; k < fo; ++k) { const i = c.at + c.length - 1 - k; if (i >= from && i < to) y[i] *= (k + .5) / fo; }
     }
@@ -3726,15 +5028,19 @@ class Mixer {
     this.tracks.set(id, t);
   }
   remove(id) { this.tracks.delete(id); }
-  // list：[{id, vol, pan, mute, solo}]，靜音與獨奏在這裡算成增益，不用重剪。
+  // list：[{id, vol, pan, mute, solo}]，靜音與獨奏在這裡算成增益，不用重剪；並固定依 list 順序加總，確保重開後浮點逐樣本一致。
   setParams(list, limiter = true) {
     const solo = list.some(t => t.solo && !t.mute);
+    const ordered = new Map();
     for (const p of list) {
       const t = this.tracks.get(p.id);
       if (!t) continue;
       const audible = !p.mute && (!solo || p.solo);
       [t.gL, t.gR] = audible ? gains(p.vol, p.pan, t.data?.length ?? 1) : [0, 0];
+      ordered.set(p.id, t);
     }
+    for (const [id, t] of this.tracks) if (!ordered.has(id)) ordered.set(id, t);
+    this.tracks = ordered;
     this.limiter = limiter;
   }
   reset() { this.g = 1; this.acted = 0; this.maxReduction = 0; this.overs = 0; this.peakL = 0; this.peakR = 0; }
@@ -3807,6 +5113,7 @@ __m["web-studio/src/core/engine.mjs"] = (() => {
 const {projectFrames} = __m["web-studio/src/core/project.mjs"];
 const {assemble} = __m["web-studio/src/core/timeline.mjs"];
 const {Mixer} = __m["web-studio/src/core/mix.mjs"];
+const {hasActiveTune, tuneKey} = __m["web-studio/src/core/tune.mjs"];
 
 // 每軌只留目前這份成品（4 分鐘立體聲一份約 92 MB）。復原時重算，但有存檔點與預覽，播放頭附近馬上聽得到。
 const KEEP_FOCUS = 1, KEEP_OTHER = 1;
@@ -3822,10 +5129,11 @@ function trackChannels(t, meta) {
   const n = Math.max(1, ...t.clips.map(c => meta[c.source]?.channels ?? 1));
   return t.kind === 'backing' || n === 2 || activeSlots(t).some(s => s.id === 'space') ? 2 : 1;
 }
-// 乾聲的身分：片段與聲道沒變，乾聲就一樣（存檔點靠它判斷能不能接著用）。
+// 乾聲的身分：片段、手動修音與聲道沒變，乾聲就一樣（存檔點靠它判斷能不能接著用）。
+const clipSig = c => { const tk = tuneKey(c.tune); return tk ? [c.source, c.at, c.offset, c.length, tk] : [c.source, c.at, c.offset, c.length]; };
 function inputKey(t, p) {
   const end = Math.max(0, ...t.clips.map(c => c.at + c.length));
-  return JSON.stringify({clips: t.clips.map(({source, at, offset, length}) => [source, at, offset, length]), channels: trackChannels(t, p.sources), frames: end ? end + tail(t, p.rate) : 0});
+  return JSON.stringify({clips: t.clips.map(clipSig), channels: trackChannels(t, p.sources), frames: end ? end + tail(t, p.rate) : 0});
 }
 // 新舊兩條鏈第一個不一樣的位置（改了哪一款）；完全一樣回傳 -1。
 function firstChange(a, b) {
@@ -3834,7 +5142,7 @@ function firstChange(a, b) {
 }
 function trackKey(t, p) {
   const end = Math.max(0, ...t.clips.map(c => c.at + c.length));
-  return JSON.stringify({clips: t.clips.map(({source, at, offset, length}) => [source, at, offset, length]), slots: activeSlots(t),
+  return JSON.stringify({clips: t.clips.map(clipSig), slots: activeSlots(t),
     channels: trackChannels(t, p.sources), frames: end ? end + tail(t, p.rate) : 0, rate: p.rate});
 }
 
@@ -3912,9 +5220,9 @@ class Engine {
         job.started = true;
         this.onState(t.id, this.status(t.id));
         const frames = JSON.parse(key).frames, channels = trackChannels(t, p.sources);
-        // 沒開工具、只有一段從頭到尾沒剪過的音檔（常見的伴奏）：直接用音檔本身，不另外複製一份。
+        // 沒開工具、只有一段從頭到尾沒剪過也沒手動修音的音檔（常見的伴奏）：直接用音檔本身，不另外複製一份。
         const c0 = t.clips[0], src = c0 && this.sources.get(c0.source);
-        const whole = !this.sink.owns && !slots.length && t.clips.length === 1 && c0.at === 0 && c0.offset === 0 && src && c0.length === src[0].length && frames === c0.length && src.length === channels;
+        const whole = !this.sink.owns && !slots.length && t.clips.length === 1 && !hasActiveTune(c0.tune) && c0.at === 0 && c0.offset === 0 && src && c0.length === src[0].length && frames === c0.length && src.length === channels;
         const audio = whole ? [...src] : assemble(t.clips, Object.fromEntries(t.clips.map(c => [c.source, this.sources.get(c.source)])), p.sources, frames, channels, p.rate);
         const f = this.focus;
         const preview = focused && oldKey && f && f.to > f.from ? {t0: f.from, t1: f.to} : null;
@@ -4573,6 +5881,871 @@ function createToolRack(root, {defs, text, art, graphs, onAction}) {
 
 return {formatParam, createToolRack};
 })();
+__m["web-studio/src/ui/pitcheditor.mjs"] = (() => {
+// SPDX-License-Identifier: AGPL-3.0-only
+// 手動逐音修音面板（鋼琴捲簾＋音高曲線＋互動拖拉／縮放／切音／合併／原音對照）。
+// 沿用 ScissorSound 暖色剪紙視覺風格；所有修改透過 onAction 走同一套 Doc 復原機制。
+const {hasActiveTune, MAX_SHIFT, MIN_NOTE_SEC, MIN_STRETCH, MAX_STRETCH} = __m["web-studio/src/core/tune.mjs"];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const fill = (s, a, b) => String(s).replace('{a}', a).replace('{b}', b);
+const clamp = (v, lo, hi) => v < lo ? lo : v > hi ? hi : v;
+const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const BLACK_KEYS = new Set([1, 3, 6, 8, 10]);
+
+function midiName(m) {
+  if (!Number.isFinite(m) || m < 12) return '—';
+  const r = Math.round(m);
+  const pc = ((r % 12) + 12) % 12;
+  return `${NOTE_NAMES[pc]}${Math.floor(r / 12) - 1}`;
+}
+
+function fmtPitchDelta(origPitch, shift) {
+  const target = origPitch + shift;
+  const cents = Math.round((target - Math.round(target)) * 100);
+  const cStr = cents === 0 ? '' : `${cents > 0 ? '+' : ''}${cents}c`;
+  const stStr = Math.abs(shift) < 0.005 ? '0.0 st' : `${shift > 0 ? '+' : ''}${shift.toFixed(2)} st`;
+  return `${midiName(target)}${cStr ? ' ' + cStr : ''} (${stStr})`;
+}
+
+const GUTTER = 54;
+const RULER_H = 22;
+
+function createPitchEditor(root, {text, onAction}) {
+  let S = text;
+  let view = null; // {clip, track, analysis, notes, rate, bpm, beatsPerBar, playPos, playing, compare, canUndo, canRedo}
+  let tool = 'select'; // 'select' | 'split'
+  let snapPitch = true;
+  let selId = null, selId2 = null, hoverId = null, hoverEdge = null, hoverFrame = null;
+  let drag = null, pan = null;
+  let pxPerSec = 140;
+  let scrollX = 0; // source-relative frames from clip.offset
+  let loMidi = 54, hiMidi = 74;
+  let fittedClipKey = '';
+
+  root.classList.add('ss-pitcheditor');
+  root.innerHTML = `
+    <div class="pe-bar" role="toolbar" focusgroup="toolbar wrap" aria-label="${esc(S.tuneToolbar)}" aria-controls="peCanvas">
+      <div class="pe-group" role="group">
+        <span class="pe-clip-pill" data-pe="clipName"></span>
+        <button type="button" class="mini-btn" data-pe="select" aria-pressed="true">${esc(S.tuneSelect)}</button>
+        <button type="button" class="mini-btn" data-pe="split" aria-pressed="false">${esc(S.tuneSplit)}</button>
+        <button type="button" class="mini-btn" data-pe="merge" disabled>${esc(S.tuneMerge)}</button>
+        <button type="button" class="mini-btn" data-pe="snap" aria-pressed="true">${esc(S.tuneSnap)}</button>
+      </div>
+      <span class="sep-v" role="separator" aria-orientation="vertical"></span>
+      <div class="pe-group" role="group">
+        <button type="button" class="mini-btn pe-play" data-pe="play" aria-pressed="false">${esc(S.tuneAudition)}</button>
+        <button type="button" class="mini-btn pe-orig" data-pe="compare" aria-pressed="false">${esc(S.tuneCompare)}</button>
+      </div>
+      <span class="sep-v" role="separator" aria-orientation="vertical"></span>
+      <div class="pe-group" role="group">
+        <button type="button" class="mini-btn" data-pe="undo" disabled>${esc(S.undo)}</button>
+        <button type="button" class="mini-btn" data-pe="redo" disabled>${esc(S.redo)}</button>
+        <button type="button" class="mini-btn" data-pe="resetNote" disabled>${esc(S.tuneResetNote)}</button>
+        <button type="button" class="mini-btn danger" data-pe="resetAll" disabled>${esc(S.tuneResetAll)}</button>
+      </div>
+      <div class="pe-right">
+        <span class="pe-readout" data-pe="readout"></span>
+        <button type="button" class="mini-btn" data-pe="zoomOut" title="${esc(S.zoomOut)}" aria-label="${esc(S.zoomOut)}">−</button>
+        <button type="button" class="mini-btn" data-pe="zoomIn" title="${esc(S.zoomIn)}" aria-label="${esc(S.zoomIn)}">+</button>
+        <button type="button" class="mini-btn" data-pe="fit">${esc(S.tuneFit)}</button>
+      </div>
+    </div>
+    <div class="pe-stage">
+      <canvas class="pe-canvas" id="peCanvas" tabindex="0" aria-label="${esc(S.tuneCanvasLabel)}"></canvas>
+      <div class="pe-empty" data-pe="empty" hidden></div>
+    </div>`;
+
+  const q = name => root.querySelector(`[data-pe="${name}"]`);
+  const bar = root.querySelector('.pe-bar');
+  const canvas = root.querySelector('#peCanvas');
+  const emptyEl = q('empty');
+
+  // Modern Web Guidance toolbar roving tabindex fallback when focusgroup is unsupported.
+  if (!('focusGroup' in HTMLElement.prototype)) {
+    const items = () => [...bar.querySelectorAll('button')];
+    items().forEach((b, i) => { b.tabIndex = i ? -1 : 0; });
+    bar.addEventListener('focusin', e => {
+      const list = items();
+      if (list.includes(e.target)) list.forEach(b => { b.tabIndex = b === e.target ? 0 : -1; });
+    });
+    bar.addEventListener('keydown', e => {
+      const list = items().filter(b => !b.disabled);
+      const idx = list.indexOf(document.activeElement);
+      if (idx < 0) return;
+      let next = -1;
+      if (e.key === 'ArrowRight') next = (idx + 1) % list.length;
+      else if (e.key === 'ArrowLeft') next = (idx - 1 + list.length) % list.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = list.length - 1;
+      if (next >= 0) { e.preventDefault(); list[next].focus(); }
+    });
+  }
+
+  function activeNotes() {
+    if (!view?.clip) return [];
+    const list = view.clip.tune?.notes ?? view.analysis?.notes ?? [];
+    return list;
+  }
+  function visibleNotes() {
+    if (!view?.clip) return [];
+    const {offset, length} = view.clip, end = offset + length;
+    return activeNotes().filter(n => n.end > offset && n.start < end);
+  }
+  function editedCount() {
+    let k = 0;
+    for (const n of activeNotes()) {
+      if (Math.abs(n.shift) > 1e-6 || n.start !== n.srcStart || n.end !== n.srcEnd) ++k;
+    }
+    return k;
+  }
+  function noteById(id) { return activeNotes().find(n => n.id === id) ?? null; }
+  function mergePair() {
+    const list = activeNotes();
+    if (!selId || list.length < 2) return null;
+    const i = list.findIndex(n => n.id === selId);
+    if (i < 0) return null;
+    if (selId2) {
+      const j = list.findIndex(n => n.id === selId2);
+      if (j >= 0 && Math.abs(i - j) === 1) return [list[Math.min(i, j)].id, list[Math.max(i, j)].id];
+    }
+    if (i + 1 < list.length) return [list[i].id, list[i + 1].id];
+    return null;
+  }
+
+  function fitView() {
+    if (!view?.clip) return;
+    const cw = Math.max(200, canvas.clientWidth - GUTTER);
+    const durSec = Math.max(0.5, view.clip.length / view.rate);
+    pxPerSec = clamp(cw / durSec, 48, 360);
+    scrollX = 0;
+    const vis = visibleNotes();
+    if (vis.length) {
+      // 以「音符時長加權」的第 5～95 百分位定視窗，短暫八度誤判不壓扁主旋律，長音與已修音符一定在畫面中央。
+      const items = vis.map(n => ({p: n.origPitch + n.shift, w: Math.max(1, n.end - n.start)})).sort((a, b) => a.p - b.p);
+      const totalW = items.reduce((s, x) => s + x.w, 0);
+      const pct = q => {
+        let acc = 0, target = totalW * q;
+        for (const it of items) { acc += it.w; if (acc >= target) return it.p; }
+        return items[items.length - 1].p;
+      };
+      let lo = pct(0.05), hi = pct(0.95);
+      for (const n of vis) {
+        if (Math.abs(n.shift) > 1e-6 || n.id === selId) {
+          lo = Math.min(lo, n.origPitch + n.shift, n.origPitch);
+          hi = Math.max(hi, n.origPitch + n.shift, n.origPitch);
+        }
+      }
+      const span = Math.max(15, Math.min(26, Math.ceil(hi - lo + 8)));
+      const mid = (lo + hi) * 0.5;
+      loMidi = clamp(Math.floor(mid - span * 0.5), 24, 96);
+      hiMidi = clamp(loMidi + span, loMidi + 12, 108);
+    } else {
+      loMidi = 54; hiMidi = 74;
+    }
+  }
+
+  // 座標換算（一律以音檔相對樣本數 srcFrame 表示）
+  function geom() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    if (!w || !h || !view?.clip) return null;
+    const plotW = Math.max(1, w - GUTTER), plotH = Math.max(1, h - RULER_H);
+    const rowH = plotH / (hiMidi - loMidi);
+    const origin = view.clip.offset + scrollX;
+    const toX = srcFrame => GUTTER + ((srcFrame - origin) / view.rate) * pxPerSec;
+    const fromX = x => origin + ((x - GUTTER) / pxPerSec) * view.rate;
+    const toY = midi => RULER_H + plotH - ((midi - loMidi) / (hiMidi - loMidi)) * plotH;
+    const fromY = y => loMidi + ((RULER_H + plotH - y) / plotH) * (hiMidi - loMidi);
+    return {w, h, plotW, plotH, rowH, toX, fromX, toY, fromY};
+  }
+
+  function clampScroll() {
+    if (!view?.clip) return;
+    const g = geom();
+    if (!g) return;
+    const visFrames = (g.plotW / pxPerSec) * view.rate;
+    const maxScroll = Math.max(0, view.clip.length - visFrames * 0.5);
+    scrollX = clamp(scrollX, 0, maxScroll);
+  }
+
+  function updateToolbar() {
+    const hasClip = !!view?.clip && view.track?.kind === 'vocal';
+    const notes = activeNotes();
+    if (selId && !notes.some(n => n.id === selId)) { selId = null; selId2 = null; }
+    const sel = noteById(selId);
+    const ed = editedCount();
+
+    q('clipName').textContent = hasClip
+      ? `${view.clip.name || view.sourceName || ''}${ed ? ` · ${fill(S.tuneEdited, ed)}` : ''}`
+      : (view?.track?.kind === 'backing' ? S.tuneBackingOnly : S.tuneNoClip);
+    q('select').setAttribute('aria-pressed', tool === 'select');
+    q('split').setAttribute('aria-pressed', tool === 'split');
+    q('snap').setAttribute('aria-pressed', snapPitch);
+    q('play').setAttribute('aria-pressed', !!view?.playing);
+    q('play').textContent = view?.playing ? S.pause : S.tuneAudition;
+    q('compare').setAttribute('aria-pressed', !!view?.compare);
+    q('compare').disabled = !hasClip || !hasActiveTune(view?.clip?.tune);
+    q('merge').disabled = !hasClip || !mergePair();
+    q('undo').disabled = !view?.canUndo;
+    q('redo').disabled = !view?.canRedo;
+    const selEdited = !!sel && (Math.abs(sel.shift) > 1e-6 || sel.start !== sel.srcStart || sel.end !== sel.srcEnd);
+    q('resetNote').disabled = !selEdited;
+    q('resetAll').disabled = !hasClip || !view?.clip?.tune;
+    q('select').disabled = !hasClip;
+    q('split').disabled = !hasClip || !notes.length;
+    q('snap').disabled = !hasClip;
+    q('play').disabled = !hasClip;
+    q('zoomOut').disabled = !hasClip;
+    q('zoomIn').disabled = !hasClip;
+    q('fit').disabled = !hasClip;
+
+    if (!hasClip) {
+      q('readout').textContent = '';
+    } else if (sel) {
+      const durMs = Math.round(((sel.end - sel.start) / view.rate) * 1000);
+      const offMs = Math.round(((sel.start - sel.srcStart) / view.rate) * 1000);
+      const tTag = offMs ? ` · ${offMs > 0 ? '+' : ''}${offMs}ms` : '';
+      q('readout').textContent = `${fmtPitchDelta(sel.origPitch, sel.shift)} · ${durMs}ms${tTag}`;
+    } else {
+      q('readout').textContent = fill(S.tuneReadoutEmpty, visibleNotes().length);
+    }
+
+    if (!hasClip) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = view?.track?.kind === 'backing' ? S.tuneBackingOnly : S.tuneNoClip;
+    } else if (!visibleNotes().length) {
+      emptyEl.hidden = false;
+      emptyEl.textContent = S.tuneNoNotes;
+    } else {
+      emptyEl.hidden = true;
+    }
+  }
+
+  function render(v) {
+    view = v;
+    const clipKey = v?.clip ? `${v.clip.id}:${v.clip.source}:${v.clip.offset}:${v.clip.length}` : '';
+    if (clipKey && clipKey !== fittedClipKey) {
+      fittedClipKey = clipKey;
+      fitView();
+    }
+    updateToolbar();
+    draw();
+  }
+
+  function tick(playPos, playing) {
+    if (!view) return;
+    view.playPos = playPos;
+    if (playing !== undefined && view.playing !== playing) {
+      view.playing = playing;
+      q('play').setAttribute('aria-pressed', !!playing);
+      q('play').textContent = playing ? S.pause : S.tuneAudition;
+    }
+    draw();
+  }
+
+  function draw() {
+    const g = geom();
+    if (!g) return;
+    const dpr = Math.min(2, devicePixelRatio || 1);
+    const pw = Math.round(g.w * dpr), ph = Math.round(g.h * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    const c = canvas.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // 紙底
+    c.fillStyle = '#FFFAF0';
+    c.fillRect(0, 0, g.w, g.h);
+
+    // 1. 鋼琴列底紋
+    c.save();
+    c.beginPath();
+    c.rect(GUTTER, RULER_H, g.plotW, g.plotH);
+    c.clip();
+
+    const loInt = Math.floor(loMidi) - 1, hiInt = Math.ceil(hiMidi) + 1;
+    for (let m = loInt; m <= hiInt; ++m) {
+      const pc = ((m % 12) + 12) % 12;
+      const yTop = g.toY(m + 0.5), yBot = g.toY(m - 0.5);
+      if (BLACK_KEYS.has(pc)) {
+        c.fillStyle = 'rgba(25,24,21,0.05)';
+        c.fillRect(GUTTER, yTop, g.plotW, yBot - yTop);
+      }
+      if (pc === 0) {
+        c.fillStyle = 'rgba(25,24,21,0.22)';
+        c.fillRect(GUTTER, Math.round(yBot), g.plotW, 1);
+      } else if (pc === 5) {
+        c.fillStyle = 'rgba(25,24,21,0.09)';
+        c.fillRect(GUTTER, Math.round(yBot), g.plotW, 1);
+      }
+    }
+
+    // 拖移音高時高亮目標半音列
+    const dragNote = drag ? noteById(drag.noteId) : null;
+    if (drag?.axis === 'pitch' && dragNote) {
+      const targetRow = Math.round(dragNote.origPitch + dragNote.shift);
+      const yTop = g.toY(targetRow + 0.5);
+      c.fillStyle = 'rgba(255,208,69,0.32)';
+      c.fillRect(GUTTER, yTop, g.plotW, g.rowH);
+      c.fillStyle = 'rgba(195,43,32,0.45)';
+      c.fillRect(GUTTER, yTop, g.plotW, 1);
+      c.fillRect(GUTTER, yTop + g.rowH, g.plotW, 1);
+    }
+
+    // 2. 拍點格線（對齊 DAW 主時間軸 BPM）
+    const beatFrames = view.rate * 60 / (view.bpm || 120);
+    const barFrames = beatFrames * (view.beatsPerBar || 4);
+    const clipStartAt = view.clip.at - view.clip.offset; // srcFrame 0 在時間軸的位置
+    const visStartSrc = g.fromX(GUTTER), visEndSrc = g.fromX(g.w);
+    const firstBeat = Math.floor((clipStartAt + visStartSrc) / beatFrames);
+    const lastBeat = Math.ceil((clipStartAt + visEndSrc) / beatFrames);
+    for (let b = firstBeat; b <= lastBeat; ++b) {
+      const tlFrame = b * beatFrames;
+      const srcFrame = tlFrame - clipStartAt;
+      const x = Math.round(g.toX(srcFrame));
+      if (x < GUTTER || x > g.w) continue;
+      const isBar = ((b % (view.beatsPerBar || 4)) + (view.beatsPerBar || 4)) % (view.beatsPerBar || 4) === 0;
+      c.fillStyle = isBar ? 'rgba(25,24,21,0.18)' : 'rgba(25,24,21,0.065)';
+      c.fillRect(x, RULER_H, 1, g.plotH);
+    }
+
+    // 片段裁切範圍外淡淡遮罩（若有修剪）
+    const clipLeftX = g.toX(view.clip.offset), clipRightX = g.toX(view.clip.offset + view.clip.length);
+    if (clipLeftX > GUTTER) { c.fillStyle = 'rgba(25,24,21,0.08)'; c.fillRect(GUTTER, RULER_H, clipLeftX - GUTTER, g.plotH); }
+    if (clipRightX < g.w) { c.fillStyle = 'rgba(25,24,21,0.08)'; c.fillRect(clipRightX, RULER_H, g.w - clipRightX, g.plotH); }
+
+    const notes = activeNotes();
+    const tr = view.analysis?.track;
+
+    // 3. 原始音高曲線（虛線）
+    if (tr && tr.count > 0) {
+      c.strokeStyle = 'rgba(25,24,21,0.38)';
+      c.lineWidth = 1.4;
+      c.setLineDash([4, 3]);
+      c.beginPath();
+      let pen = false;
+      for (let i = 0; i < tr.count; ++i) {
+        const p = tr.pos[i], m = tr.midi[i];
+        if (p < view.clip.offset || p > view.clip.offset + view.clip.length || p < visStartSrc - view.rate * 0.1 || p > visEndSrc + view.rate * 0.1) { pen = false; continue; }
+        if (!(m > 0)) { pen = false; continue; }
+        const x = g.toX(p), y = g.toY(m);
+        if (pen && Math.abs(m - tr.midi[i - 1]) < 3) c.lineTo(x, y); else c.moveTo(x, y);
+        pen = true;
+      }
+      c.stroke();
+      c.setLineDash([]);
+    }
+
+    // 4. 音符塊（先畫原位虛框，再畫剪紙音塊＋修後紅線）
+    const halfH = clamp(g.rowH * 0.44, 6, 15);
+    for (const n of notes) {
+      if (n.end < visStartSrc - view.rate * 0.1 || n.start > visEndSrc + view.rate * 0.1) continue;
+      if (n.end <= view.clip.offset || n.start >= view.clip.offset + view.clip.length) continue;
+      const edited = Math.abs(n.shift) > 1e-6 || n.start !== n.srcStart || n.end !== n.srcEnd;
+      const isSel = n.id === selId;
+      const isSel2 = n.id === selId2;
+      const isHover = n.id === hoverId;
+
+      if (edited) {
+        const ox = g.toX(n.srcStart), ow = Math.max(4, g.toX(n.srcEnd) - ox), oy = g.toY(n.origPitch) - halfH * 0.85;
+        c.save();
+        c.setLineDash([3, 3]);
+        c.strokeStyle = 'rgba(25,24,21,0.38)';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.roundRect(ox, oy, ow, halfH * 1.7, 3);
+        c.stroke();
+        c.restore();
+      }
+
+      const x0 = g.toX(n.start), x1 = g.toX(n.end), bw = Math.max(6, x1 - x0);
+      const yMid = g.toY(n.origPitch + n.shift);
+      const y0 = yMid - halfH, bh = halfH * 2;
+
+      // 選中光暈
+      if (isSel || isSel2) {
+        c.fillStyle = isSel ? '#FFD045' : '#8CE0C6';
+        c.beginPath();
+        c.roundRect(x0 - 3, y0 - 3, bw + 6, bh + 6, 5);
+        c.fill();
+      }
+
+      // 剪紙陰影
+      c.fillStyle = 'rgba(25,24,21,0.22)';
+      c.beginPath();
+      c.roundRect(x0 + 2, y0 + 2.5, bw, bh, 3);
+      c.fill();
+
+      // 音塊本體
+      c.fillStyle = edited ? '#C32B20' : (isHover ? '#F9E8B8' : '#ECE3CD');
+      c.strokeStyle = '#191815';
+      c.lineWidth = isSel ? 2 : 1.5;
+      c.beginPath();
+      c.roundRect(x0, y0, bw, bh, 3);
+      c.fill();
+      c.stroke();
+
+      // 音塊內的即時修後音高曲線（保留抖音與滑音一目了然）
+      if (tr && tr.count > 0) {
+        c.save();
+        c.beginPath();
+        c.roundRect(x0 + 1, RULER_H, Math.max(1, bw - 2), g.plotH, 2);
+        c.clip();
+        c.strokeStyle = edited ? 'rgba(255,250,240,0.92)' : '#C32B20';
+        c.lineWidth = 2;
+        c.beginPath();
+        let pen = false;
+        const srcSpan = Math.max(1, n.srcEnd - n.srcStart);
+        const outSpan = Math.max(1, n.end - n.start);
+        for (let i = 0; i < tr.count; ++i) {
+          const sp = tr.pos[i], m = tr.midi[i];
+          if (sp < n.srcStart || sp > n.srcEnd) continue;
+          if (!(m > 0)) { pen = false; continue; }
+          const outPos = n.start + ((sp - n.srcStart) / srcSpan) * outSpan;
+          const px = g.toX(outPos), py = g.toY(m + n.shift);
+          if (pen && Math.abs(m - tr.midi[i - 1]) < 3) c.lineTo(px, py); else c.moveTo(px, py);
+          pen = true;
+        }
+        c.stroke();
+        c.restore();
+      }
+
+      // 音名標籤
+      if (bw >= 30) {
+        c.font = '900 10.5px "SS Sans Latin", sans-serif';
+        c.fillStyle = edited ? '#FFFAF0' : '#191815';
+        c.textAlign = 'left';
+        c.textBaseline = 'middle';
+        c.fillText(midiName(n.origPitch + n.shift), x0 + 5, yMid + 0.5);
+      }
+
+      // 已修音黃色大頭針
+      if (edited && bw >= 16) {
+        c.fillStyle = '#FFD045';
+        c.strokeStyle = '#191815';
+        c.lineWidth = 1.2;
+        c.beginPath();
+        c.arc(x1 - 6, y0 + 5, 3.5, 0, Math.PI * 2);
+        c.fill();
+        c.stroke();
+      }
+
+      // 選中或滑過的左右縮放把手
+      if ((isSel || isHover) && tool === 'select' && bw >= 14) {
+        const hw = 5, hh = Math.min(bh - 4, 16);
+        for (const hx of [x0 - 1, x1 - hw + 1]) {
+          c.fillStyle = '#FFFAF0';
+          c.strokeStyle = '#191815';
+          c.lineWidth = 1.2;
+          c.beginPath();
+          c.roundRect(hx, yMid - hh / 2, hw, hh, 1.5);
+          c.fill();
+          c.stroke();
+        }
+      }
+    }
+
+    // 5. 切音模式預覽剪線
+    if (tool === 'split' && hoverId && hoverFrame !== null) {
+      const hn = noteById(hoverId);
+      if (hn && hoverFrame > hn.start && hoverFrame < hn.end) {
+        const sx = g.toX(hoverFrame);
+        const ym = g.toY(hn.origPitch + hn.shift);
+        c.save();
+        c.strokeStyle = '#C32B20';
+        c.lineWidth = 2;
+        c.setLineDash([4, 3]);
+        c.beginPath();
+        c.moveTo(sx, ym - halfH - 8);
+        c.lineTo(sx, ym + halfH + 8);
+        c.stroke();
+        c.restore();
+      }
+    }
+
+    // 6. 拖拉中的即時浮標
+    if (drag && dragNote) {
+      const cx = g.toX((dragNote.start + dragNote.end) * 0.5);
+      const cy = g.toY(dragNote.origPitch + dragNote.shift) - halfH - 12;
+      let lbl = '';
+      if (drag.axis === 'pitch') lbl = fmtPitchDelta(dragNote.origPitch, dragNote.shift);
+      else if (drag.mode === 'move') {
+        const dms = Math.round(((dragNote.start - dragNote.srcStart) / view.rate) * 1000);
+        lbl = `${dms >= 0 ? '+' : ''}${dms} ms`;
+      } else {
+        const ms = Math.round(((dragNote.end - dragNote.start) / view.rate) * 1000);
+        lbl = `${ms} ms`;
+      }
+      c.font = '900 11px "SS Sans Latin", monospace';
+      const tw = c.measureText(lbl).width + 12;
+      const bx = clamp(cx - tw / 2, GUTTER + 4, g.w - tw - 4);
+      const by = clamp(cy - 10, RULER_H + 4, g.h - 24);
+      c.fillStyle = '#191815';
+      c.beginPath();
+      c.roundRect(bx, by, tw, 20, 3);
+      c.fill();
+      c.fillStyle = '#FFD045';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillText(lbl, bx + tw / 2, by + 10.5);
+    }
+
+    // 7. 播放頭
+    const playSrc = view.playPos - view.clip.at + view.clip.offset;
+    const phX = g.toX(playSrc);
+    if (phX >= GUTTER && phX <= g.w) {
+      c.fillStyle = '#C32B20';
+      c.fillRect(Math.round(phX) - 1, RULER_H, 2, g.plotH);
+    }
+    c.restore();
+
+    // 8. 頂部小節尺規
+    c.fillStyle = '#E7E0D0';
+    c.fillRect(GUTTER, 0, g.plotW, RULER_H);
+    c.fillStyle = '#191815';
+    c.fillRect(0, RULER_H - 1, g.w, 1.5);
+    c.font = '800 10px "SS Sans Latin", monospace';
+    c.textAlign = 'left';
+    c.textBaseline = 'middle';
+    const firstBar = Math.floor((clipStartAt + visStartSrc) / barFrames);
+    const lastBar = Math.ceil((clipStartAt + visEndSrc) / barFrames);
+    for (let barIdx = firstBar; barIdx <= lastBar; ++barIdx) {
+      const srcF = barIdx * barFrames - clipStartAt;
+      const x = Math.round(g.toX(srcF));
+      if (x < GUTTER || x > g.w - 16) continue;
+      c.fillStyle = 'rgba(25,24,21,0.35)';
+      c.fillRect(x, 4, 1, RULER_H - 5);
+      if (barIdx >= 0) {
+        c.fillStyle = '#191815';
+        c.fillText(String(barIdx + 1), x + 4, RULER_H * 0.5);
+      }
+    }
+    if (phX >= GUTTER && phX <= g.w) {
+      c.fillStyle = '#C32B20';
+      c.beginPath();
+      c.moveTo(phX - 5, 2); c.lineTo(phX + 5, 2); c.lineTo(phX, RULER_H - 2); c.closePath();
+      c.fill();
+    }
+
+    // 9. 左側鋼琴鍵盤
+    c.fillStyle = '#E7E0D0';
+    c.fillRect(0, 0, GUTTER, RULER_H);
+    c.save();
+    c.beginPath();
+    c.rect(0, RULER_H, GUTTER, g.plotH);
+    c.clip();
+    c.fillStyle = '#FBF7EC';
+    c.fillRect(0, RULER_H, GUTTER, g.plotH);
+
+    const activeRow = dragNote ? Math.round(dragNote.origPitch + dragNote.shift) : (noteById(selId) ? Math.round(noteById(selId).origPitch + noteById(selId).shift) : -1);
+    for (let m = loInt; m <= hiInt; ++m) {
+      const pc = ((m % 12) + 12) % 12;
+      if (BLACK_KEYS.has(pc)) continue;
+      const yTop = g.toY(m + (BLACK_KEYS.has((pc + 1) % 12) ? 0.5 : 0.5));
+      const yBot = g.toY(m - 0.5);
+      if (m === activeRow) {
+        c.fillStyle = '#FFD045';
+        c.fillRect(0, yTop, GUTTER, yBot - yTop);
+      }
+      c.fillStyle = 'rgba(25,24,21,0.28)';
+      c.fillRect(0, Math.round(yBot), GUTTER, 1);
+      if (pc === 0) {
+        c.font = '900 10px "SS Sans Latin", monospace';
+        c.fillStyle = '#191815';
+        c.textAlign = 'right';
+        c.textBaseline = 'middle';
+        c.fillText(`C${Math.floor(m / 12) - 1}`, GUTTER - 5, (yTop + yBot) * 0.5);
+      }
+    }
+    const blackW = Math.round(GUTTER * 0.58);
+    for (let m = loInt; m <= hiInt; ++m) {
+      const pc = ((m % 12) + 12) % 12;
+      if (!BLACK_KEYS.has(pc)) continue;
+      const yTop = g.toY(m + 0.44), bh = g.rowH * 0.88;
+      c.fillStyle = m === activeRow ? '#C32B20' : '#191815';
+      c.beginPath();
+      c.roundRect(0, yTop, blackW, bh, [0, 2, 2, 0]);
+      c.fill();
+    }
+    c.restore();
+    c.fillStyle = '#191815';
+    c.fillRect(GUTTER - 1, 0, 1.5, g.h);
+  }
+
+  // ===== 命中測試 =====
+  function hitTest(x, y, touch = false) {
+    const g = geom();
+    if (!g || x < GUTTER || y < RULER_H) return null;
+    const halfH = clamp(g.rowH * 0.44, 6, 15) + (touch ? 10 : 3);
+    const padX = touch ? 8 : 4;
+    const edgeW = touch ? 14 : 7;
+    const minEdgeBw = touch ? 36 : 12;
+    const notes = visibleNotes();
+    for (let i = notes.length - 1; i >= 0; --i) {
+      const n = notes[i];
+      const x0 = g.toX(n.start), x1 = g.toX(n.end), ym = g.toY(n.origPitch + n.shift);
+      if (x >= x0 - padX && x <= x1 + padX && Math.abs(y - ym) <= halfH) {
+        const bw = x1 - x0;
+        let edge = 'body';
+        if (tool === 'select' && bw >= minEdgeBw) {
+          if (x - x0 <= edgeW) edge = 'left';
+          else if (x1 - x <= edgeW) edge = 'right';
+        }
+        return {note: n, edge};
+      }
+    }
+    return null;
+  }
+
+  function pointerCoords(e) {
+    const r = canvas.getBoundingClientRect();
+    return {x: e.clientX - r.left, y: e.clientY - r.top};
+  }
+
+  canvas.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || !view?.clip) return;
+    canvas.focus({preventScroll: true});
+    const {x, y} = pointerCoords(e), g = geom();
+    if (!g) return;
+    const touch = e.pointerType === 'touch';
+
+    // 點尺規：移動播放頭
+    if (y < RULER_H && x >= GUTTER) {
+      const srcF = clamp(g.fromX(x), view.clip.offset, view.clip.offset + view.clip.length);
+      onAction({type: 'seek', frame: Math.round(view.clip.at + (srcF - view.clip.offset))});
+      return;
+    }
+    if (x < GUTTER) return;
+
+    const hit = hitTest(x, y, touch);
+    if (!hit) {
+      pan = {x0: x, y0: y, origScrollX: scrollX, origLo: loMidi, origHi: hiMidi, moved: false, pointer: e.pointerId};
+      canvas.setPointerCapture(e.pointerId);
+      return;
+    }
+
+    if (tool === 'split') {
+      const cutFrame = Math.round(g.fromX(x));
+      selId = hit.note.id; selId2 = null;
+      onAction({type: 'split', noteId: hit.note.id, frame: cutFrame});
+      return;
+    }
+
+    if (e.shiftKey && selId && selId !== hit.note.id) {
+      selId2 = hit.note.id;
+      updateToolbar(); draw();
+      return;
+    }
+
+    selId = hit.note.id; selId2 = null;
+    drag = {
+      noteId: hit.note.id,
+      mode: hit.edge, // 'body' | 'left' | 'right'
+      axis: hit.edge === 'body' ? null : 'time',
+      x0: x, y0: y,
+      origStart: hit.note.start,
+      origEnd: hit.note.end,
+      origShift: hit.note.shift,
+      origPitch: hit.note.origPitch,
+      key: `tune:${hit.note.id}:${Date.now()}`,
+      moved: false,
+      pointer: e.pointerId
+    };
+    canvas.setPointerCapture(e.pointerId);
+    updateToolbar(); draw();
+  });
+
+  canvas.addEventListener('pointermove', e => {
+    if (!view?.clip) return;
+    const {x, y} = pointerCoords(e), g = geom();
+    if (!g) return;
+
+    if (pan && e.pointerId === pan.pointer) {
+      const dx = x - pan.x0, dy = y - pan.y0;
+      if (!pan.moved && Math.hypot(dx, dy) < 6) return;
+      pan.moved = true;
+      scrollX = pan.origScrollX - (dx / pxPerSec) * view.rate;
+      clampScroll();
+      const span = pan.origHi - pan.origLo;
+      const dMidi = (dy / g.plotH) * span;
+      loMidi = clamp(pan.origLo + dMidi, 24, 108 - span);
+      hiMidi = loMidi + span;
+      draw();
+      return;
+    }
+
+    if (!drag) {
+      const hit = hitTest(x, y, e.pointerType === 'touch');
+      hoverId = hit?.note.id ?? null;
+      hoverEdge = hit?.edge ?? null;
+      hoverFrame = x >= GUTTER ? Math.round(g.fromX(x)) : null;
+      if (tool === 'split') canvas.style.cursor = hit ? 'crosshair' : 'default';
+      else if (hit?.edge === 'left' || hit?.edge === 'right') canvas.style.cursor = 'ew-resize';
+      else if (hit) canvas.style.cursor = 'grab';
+      else if (y < RULER_H && x >= GUTTER) canvas.style.cursor = 'pointer';
+      else canvas.style.cursor = 'default';
+      draw();
+      return;
+    }
+    if (e.pointerId !== drag.pointer) return;
+
+    const dx = x - drag.x0, dy = y - drag.y0;
+    if (!drag.moved && Math.hypot(dx, dy) < 3) return;
+    drag.moved = true;
+
+    if (drag.mode === 'body' && !drag.axis) {
+      drag.axis = Math.abs(dy) >= Math.abs(dx) ? 'pitch' : 'time';
+    }
+
+    if (drag.axis === 'pitch') {
+      const dMidi = -(dy / g.plotH) * (hiMidi - loMidi);
+      let nextShift = clamp(drag.origShift + dMidi, -MAX_SHIFT, MAX_SHIFT);
+      if (snapPitch && !e.shiftKey) {
+        const snappedTarget = Math.round(drag.origPitch + nextShift);
+        nextShift = clamp(snappedTarget - drag.origPitch, -MAX_SHIFT, MAX_SHIFT);
+      } else {
+        nextShift = Math.round(nextShift * 100) / 100;
+      }
+      // 拖到靠近上下邊緣時自動微移視窗，音符不會被底邊或頂邊切掉。
+      const targetMidi = drag.origPitch + nextShift;
+      const span = hiMidi - loMidi;
+      if (targetMidi < loMidi + 1.8) { loMidi = clamp(Math.floor(targetMidi - 2.5), 24, 108 - span); hiMidi = loMidi + span; }
+      else if (targetMidi > hiMidi - 1.8) { hiMidi = clamp(Math.ceil(targetMidi + 2.5), 24 + span, 108); loMidi = hiMidi - span; }
+      onAction({type: 'pitch', noteId: drag.noteId, shift: nextShift, merge: drag.key});
+    } else if (drag.mode === 'body') {
+      const dFrames = Math.round((dx / pxPerSec) * view.rate);
+      onAction({type: 'move', noteId: drag.noteId, start: drag.origStart + dFrames, merge: drag.key});
+    } else if (drag.mode === 'left') {
+      const dFrames = Math.round((dx / pxPerSec) * view.rate);
+      onAction({type: 'resize', noteId: drag.noteId, side: 'left', edge: drag.origStart + dFrames, merge: drag.key});
+    } else if (drag.mode === 'right') {
+      const dFrames = Math.round((dx / pxPerSec) * view.rate);
+      onAction({type: 'resize', noteId: drag.noteId, side: 'right', edge: drag.origEnd + dFrames, merge: drag.key});
+    }
+  });
+
+  const endDrag = e => {
+    if (pan && (!e || e.pointerId === pan.pointer)) {
+      const p = pan;
+      pan = null;
+      if (!p.moved && e?.type === 'pointerup' && view?.clip) {
+        const g = geom();
+        selId = null; selId2 = null;
+        if (g) {
+          const srcF = clamp(g.fromX(p.x0), view.clip.offset, view.clip.offset + view.clip.length);
+          onAction({type: 'seek', frame: Math.round(view.clip.at + (srcF - view.clip.offset))});
+        }
+        updateToolbar(); draw();
+      }
+      return;
+    }
+    if (!drag) return;
+    const wasMoved = drag.moved;
+    drag = null;
+    if (wasMoved) onAction({type: 'commit'});
+    updateToolbar(); draw();
+  };
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+
+  // 雙擊音符：快速吸附到最近半音（保留自然抖音）。
+  canvas.addEventListener('dblclick', e => {
+    if (!view?.clip || tool === 'split') return;
+    const {x, y} = pointerCoords(e);
+    const hit = hitTest(x, y);
+    if (!hit) return;
+    const targetShift = clamp(Math.round(hit.note.origPitch) - hit.note.origPitch, -MAX_SHIFT, MAX_SHIFT);
+    selId = hit.note.id;
+    onAction({type: 'pitch', noteId: hit.note.id, shift: Math.round(targetShift * 100) / 100});
+  });
+
+  canvas.addEventListener('wheel', e => {
+    if (!view?.clip) return;
+    e.preventDefault();
+    if (e.ctrlKey) {
+      const k = e.deltaY < 0 ? 1.25 : 0.8;
+      pxPerSec = clamp(pxPerSec * k, 40, 600);
+      clampScroll();
+    } else if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      scrollX += (d / pxPerSec) * view.rate;
+      clampScroll();
+    } else {
+      const dSemi = e.deltaY > 0 ? -1.5 : 1.5;
+      const span = hiMidi - loMidi;
+      const nextLo = clamp(loMidi + dSemi, 24, 108 - span);
+      loMidi = nextLo; hiMidi = nextLo + span;
+    }
+    draw();
+  }, {passive: false});
+
+  canvas.addEventListener('keydown', e => {
+    if (!view?.clip || !selId) return;
+    const n = noteById(selId);
+    if (!n) return;
+    const step = e.shiftKey ? 0.1 : 1;
+    if (e.key === 'ArrowUp') { e.preventDefault(); onAction({type: 'pitch', noteId: n.id, shift: clamp(n.shift + step, -MAX_SHIFT, MAX_SHIFT)}); }
+    else if (e.key === 'ArrowDown') { e.preventDefault(); onAction({type: 'pitch', noteId: n.id, shift: clamp(n.shift - step, -MAX_SHIFT, MAX_SHIFT)}); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); onAction({type: 'move', noteId: n.id, start: n.start - Math.round(view.rate * 0.01)}); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); onAction({type: 'move', noteId: n.id, start: n.start + Math.round(view.rate * 0.01)}); }
+    else if (e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      const playSrc = view.playPos - view.clip.at + view.clip.offset;
+      const minL = Math.round(MIN_NOTE_SEC * view.rate);
+      const cut = playSrc > n.start + minL && playSrc < n.end - minL ? playSrc : Math.round((n.start + n.end) * 0.5);
+      onAction({type: 'split', noteId: n.id, frame: cut});
+    } else if (e.key.toLowerCase() === 'm') {
+      const pair = mergePair();
+      if (pair) { e.preventDefault(); onAction({type: 'merge', a: pair[0], b: pair[1]}); selId2 = null; }
+    } else if (e.key === '0') {
+      e.preventDefault();
+      onAction({type: 'resetNote', noteId: n.id});
+    }
+  });
+
+  bar.addEventListener('click', e => {
+    const b = e.target.closest('button[data-pe]');
+    if (!b || b.disabled) return;
+    const act = b.dataset.pe;
+    if (act === 'select') { tool = 'select'; updateToolbar(); draw(); }
+    else if (act === 'split') { tool = tool === 'split' ? 'select' : 'split'; updateToolbar(); draw(); }
+    else if (act === 'snap') { snapPitch = !snapPitch; updateToolbar(); }
+    else if (act === 'merge') { const pair = mergePair(); if (pair) { onAction({type: 'merge', a: pair[0], b: pair[1]}); selId2 = null; } }
+    else if (act === 'play') onAction({type: 'play'});
+    else if (act === 'compare') onAction({type: 'compare'});
+    else if (act === 'undo') onAction({type: 'undo'});
+    else if (act === 'redo') onAction({type: 'redo'});
+    else if (act === 'resetNote' && selId) onAction({type: 'resetNote', noteId: selId});
+    else if (act === 'resetAll') { selId = null; selId2 = null; onAction({type: 'resetAll'}); }
+    else if (act === 'zoomIn') { pxPerSec = clamp(pxPerSec * 1.35, 40, 600); clampScroll(); draw(); }
+    else if (act === 'zoomOut') { pxPerSec = clamp(pxPerSec / 1.35, 40, 600); clampScroll(); draw(); }
+    else if (act === 'fit') { fitView(); draw(); }
+  });
+
+  // 供自動測試定位特定音符的螢幕座標（唯讀，不影響使用者）
+  function noteBox(noteId) {
+    const g = geom(), n = noteById(noteId);
+    if (!g || !n) return null;
+    const r = canvas.getBoundingClientRect();
+    const x0 = g.toX(n.start), x1 = g.toX(n.end), ym = g.toY(n.origPitch + n.shift);
+    const halfH = clamp(g.rowH * 0.44, 6, 15);
+    return {x: r.left + x0, y: r.top + ym - halfH, width: Math.max(6, x1 - x0), height: halfH * 2, cx: r.left + (x0 + x1) * 0.5, cy: r.top + ym, rowH: g.rowH, pxPerSec};
+  }
+
+  return {
+    render, tick, draw, fitView, noteBox,
+    setText(t) { S = t; },
+    get selected() { return selId; },
+    set selected(id) { selId = id; selId2 = null; updateToolbar(); draw(); },
+    get tool() { return tool; },
+    set tool(v) { tool = v; updateToolbar(); draw(); },
+    get snapPitch() { return snapPitch; },
+    set snapPitch(v) { snapPitch = !!v; updateToolbar(); }
+  };
+}
+
+return {midiName, fmtPitchDelta, createPitchEditor};
+})();
 __m["web-studio/src/ui/graphs.mjs"] = (() => {
 // SPDX-License-Identifier: AGPL-3.0-only
 // 九款工具面板裡的大圖。每款都畫：真的錶頭資料（從這軌實際處理時記下來的，跟著播放頭走）＋可以拖的點。
@@ -5017,10 +7190,8 @@ const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon
 function createMobile(h) {
   const {platform, engine, ui, art} = h;
   const root = document.getElementById('mapp'), inApp = isInApp(navigator.userAgent), able = canRun();
-  let M = MOBILE[h.lang], before = false, more = null, wait = '', asked = false, dirty = true, demo = null, level = 0, ready = null, wasRec = false;
+  let M = MOBILE[h.lang], before = false, more = null, wait = '', asked = false, dirty = true, demo = null, level = 0, ready = null, wasRec = false, active = false;
   const q = s => root.querySelector(s), P = h.project, dry = new Map();
-  document.documentElement.classList.add('m-on');
-  root.hidden = false;
 
   // ===== 狀態 =====
   const filled = () => P().tracks.some(t => t.clips.length);
@@ -5047,6 +7218,11 @@ function createMobile(h) {
       platform.audio.toMixer({type: 'audio', id: `${id}#dry`, data}, data.map(x => x.buffer));
       dry.set(id, key);
     }
+  }
+  function clearDry() {
+    before = false;
+    if (!h.audioOn) { dry.clear(); return; }
+    for (const id of [...dry.keys()]) { dry.delete(id); platform.audio.toMixer({type: 'remove', id: `${id}#dry`}); }
   }
   async function setBefore(on) {
     before = on;
@@ -5206,6 +7382,7 @@ function createMobile(h) {
   const name = t => { const s = P().sources[t.clips[0]?.source]?.name; return t.name || (s === 'demo-voice' ? M.demoVoice : s === 'demo-backing' ? M.demoBand : t.kind === 'backing' && s ? s : h.trackName(t)); };
   root.innerHTML = `<header class="m-top"><span class="brand-logo" aria-label="ScissorSound"><b>Scissor</b><b>Sound</b></span>
       <button type="button" class="m-lock" data-act="lock">${svg('lock')}<span></span></button>
+      <button type="button" class="m-mode" data-act="mode-full"><span class="m-mode-lbl"></span></button>
       <label class="m-lang">${svg('globe')}<select id="mLang"></select></label></header>
     <main class="m-main"></main><footer class="m-dock"></footer><div class="m-toast" role="status" aria-live="polite" hidden></div><dialog class="m-dlg"></dialog>`;
 
@@ -5332,15 +7509,16 @@ function createMobile(h) {
     }
     for (const el of root.querySelectorAll('.m-ph')) el.style.left = `${at * 100}%`;
   }
-  function frame() {
+  function step() {
+    if (!active) return;
     if (!!ui.rec !== wasRec) { wasRec = !!ui.rec; dirty = true; }
     if (dirty) paintNow(); else if (ui.playing) tick();
-    requestAnimationFrame(frame);
   }
 
   // ===== 手指 =====
   const acts = {
     demo: runDemo, backing: () => bring('backing'), vocal: () => bring(h.vocals()[0].id), rec: askRecord, export: runExport, lock: () => toast(h.S.localTip, 5000),
+    'mode-full': () => { if (!wait) h.setMode('full'); },
     play: () => ui.playing ? h.stop() : play(), before: () => setBefore(true), after: () => setBefore(false),
     over: clearAll, undo: () => { toast(''); if (ui.rec || !h.doc().undo()) return; if (ui.playing) h.stop(); h.afterHistory(); },
     add: () => { let id; h.change('track', p => { const t = E.addVocal(p); if (!t) return false; id = t.id; }); if (id) ui.sel = id; paintNow(); q(`[data-track="${id}"]`)?.scrollIntoView({block: 'center', behavior: 'smooth'}); },
@@ -5391,23 +7569,40 @@ function createMobile(h) {
   q('dialog').addEventListener('cancel', e => { if (q('dialog').dataset.locked) e.preventDefault(); });
   // 切到別的 App 或鎖螢幕：iOS 會停掉聲卡和麥克風，先把錄到的收好，不要留下壞掉的狀態。
   document.addEventListener('visibilitychange', () => {
+    if (!active) return;
     if (document.hidden) { if (ui.rec) stopRecord(); else if (ui.playing) h.stop(); }
     else if (wait && h.audioOn) platform.audio.start().catch(() => {});
   });
   platform.audio.onRecorder(m => { if (m.type === 'level') level = m.peak; });
   let width = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; filled() ? waves() : demoWave(); } });
+  addEventListener('resize', () => { if (active && innerWidth !== width) { width = innerWidth; filled() ? waves() : demoWave(); } });
+
+  function speak() {
+    M = MOBILE[h.lang];
+    q('.m-lock span').textContent = M.lock; q('.m-lock').setAttribute('aria-label', h.S.local);
+    q('.m-mode-lbl').textContent = h.S.modeToFull; q('.m-mode').setAttribute('aria-label', h.S.modeToFullTip);
+    q('#mLang').innerHTML = h.langOptions(); q('#mLang').setAttribute('aria-label', h.S.langLabel);
+    if (active) paintNow();
+  }
+  function setActive(on) {
+    active = !!on;
+    document.documentElement.classList.toggle('m-on', active);
+    root.hidden = !active;
+    if (!active) {
+      clearDry();
+      const d = q('dialog');
+      if (d?.open && !d.dataset.locked) d.close();
+      return;
+    }
+    cache.clear();
+    dirty = true;
+    speak();
+    requestAnimationFrame(() => { if (active) { filled() ? waves() : demoWave(); tick(); } });
+  }
 
   return {
-    paint, tick, toast, mixTracks, micFail, micReady,
-    get M() { return M; }, get before() { return before; },
-    speak() {
-      M = MOBILE[h.lang];
-      q('.m-lock span').textContent = M.lock; q('.m-lock').setAttribute('aria-label', h.S.local);
-      q('#mLang').innerHTML = h.langOptions(); q('#mLang').setAttribute('aria-label', h.S.langLabel);
-      paintNow();
-    },
-    start() { requestAnimationFrame(frame); }
+    paint, tick, toast, mixTracks, micFail, micReady, clearDry, setActive, step, speak,
+    get M() { return M; }, get before() { return before; }
   };
 }
 
@@ -5422,13 +7617,15 @@ const {TOOLS, ORDER} = __m["web/app/tools.mjs"];
 const {emptyProject, track, projectFrames, newId, findClip, MAX_VOCALS} = __m["web-studio/src/core/project.mjs"];
 const E = __m["web-studio/src/core/edit.mjs"];
 const {Doc} = __m["web-studio/src/core/doc.mjs"];
-const {Engine} = __m["web-studio/src/core/engine.mjs"];
+const {Engine, activeSlots, trackChannels, tail} = __m["web-studio/src/core/engine.mjs"];
 const {DraftStore, MemoryKV} = __m["web-studio/src/core/draft.mjs"];
-const {peaks, PEAK_HOP, snap, beatFrames} = __m["web-studio/src/core/timeline.mjs"];
+const {assemble, peaks, PEAK_HOP, snap, beatFrames} = __m["web-studio/src/core/timeline.mjs"];
+const {analyzeSource, hasActiveTune} = __m["web-studio/src/core/tune.mjs"];
 const {probe, detect, placeTake} = __m["web-studio/src/core/latency.mjs"];
 const {wav24Writer} = __m["web-studio/src/core/wav.mjs"];
 const {EqProbe} = __m["web-studio/src/core/probe.mjs"];
 const {createToolRack} = __m["web-studio/src/ui/toolrack.mjs"];
+const {createPitchEditor} = __m["web-studio/src/ui/pitcheditor.mjs"];
 const {GRAPHS} = __m["web-studio/src/ui/graphs.mjs"];
 const {createMobile, isPhone} = __m["web-studio/src/ui/mobile.mjs"];
 
@@ -5439,22 +7636,27 @@ const fmtDb = v => `${v >= 0 ? '+' : ''}${v.toFixed(1)} dB`;
 const fmtPan = v => Math.round(v * 50) === 0 ? 'C' : v < 0 ? `L${Math.round(-v * 50)}` : `R${Math.round(v * 50)}`;
 const MAX_FILE_FRAMES = 12 * 60 * 48000;
 
-async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}) {
+async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang, savedMode = null, onMode = null}) {
   const langs = LANG_ORDER;
   let lang = langs.includes(wanted) ? wanted : 'en';
   let S = STUDIO[lang], L = LANGS[lang];
   const RATE = 48000;
 
-  // 手機：同一套引擎、草稿、錄音與匯出，換成直式的畫面（mobile.mjs）。mob 有值時，下面的桌機畫面一律不畫。
-  const phone = isPhone();
-  let mob = null;
+  // 手機可於「手機簡化版」與「完整介面」之間免重載即時切換；桌機固定為完整介面不跳選擇窗。
+  const phoneDevice = isPhone();
+  let mode = phoneDevice ? (savedMode === 'full' || savedMode === 'simple' ? savedMode : null) : 'full';
+  let mob = null, fullReady = false;
+  const isSimple = () => mode === 'simple' && !!mob;
+  const isFull = () => mode === 'full' && fullReady;
   const langOptions = () => langs.map(k => `<option value="${k}" lang="${k}"${k === lang ? ' selected' : ''}>${esc(LANGS[k].name)}</option>`).join('');
   const htmlLang = () => ({'zh-TW': 'zh-Hant-TW', 'zh-CN': 'zh-Hans-CN'})[lang] ?? lang;
-  $('shell').hidden = phone;
+  $('shell').hidden = true;
 
   const ui = {sel: null, clip: null, band: 6, more: false, zoom: 40, playing: false, rec: null, pos: 0, loop: false, busy: {}, storage: 'ok',
-    meters: {tracks: {}, L: 0, R: 0, acted: 0}, processing: false, focus: null, curve: null, curveKey: ''};
+    meters: {tracks: {}, L: 0, R: 0, acted: 0}, processing: false, focus: null, curve: null, curveKey: '',
+    rackMode: 'fx', tuneClip: null, tuneCompare: false};
   const sourcePeaks = new Map();
+  const origCompare = new Map(); // 音軌編號 → 已送進混音器的原音對照 key（僅預覽，不進匯出）
 
   // 混音器那邊：聲卡還沒開（要等使用者按一下）就先留著，開了再一起送。
   const patches = new Map();
@@ -5514,22 +7716,33 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   else if (loaded.error) { ui.storage = 'off'; }
   if (loaded.project) {
     for (const [id, a] of loaded.audio) { engine.addSource(id, a); sourcePeaks.set(id, peaks(a)); }
-    doc = new Doc(loaded.project, {onChange: changed, limit: phone ? 12 : 200});
+    doc = new Doc(loaded.project, {onChange: changed, limit: phoneDevice ? 30 : 200});
     notice = S.draftLoaded;
   } else {
     const blank = emptyProject('');
-    if (phone) blank.metronome = false; // 手機播放時不放節拍器，錄音的預備拍還是有
-    doc = new Doc(blank, {onChange: changed, limit: phone ? 12 : 200});
+    if (phoneDevice) blank.metronome = false; // 手機播放時不放節拍器，錄音的預備拍還是有
+    doc = new Doc(blank, {onChange: changed, limit: phoneDevice ? 30 : 200});
   }
   if (ui.storage === 'ok') platform.storage.persist();
   const P = () => doc.project;
   ui.sel = P().tracks.find(t => t.kind === 'vocal')?.id ?? 'backing';
 
-  // 工具鏈元件
+  // 工具鏈與手動修音元件（完整介面首次開啟時才建，不影響簡化版啟動速度）
   const rackText = () => ({tools: L.tools, eqTypes: L.eqTypes, roots: L.roots, scales: L.scales, ui: S});
-  let rack = phone ? null : createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
-  let eqProbe = null;
-  if (!phone) EqProbe.open(eqModule, RATE).then(p => { eqProbe = p; paintRack(); });
+  let rack = null, pitchEditor = null, eqProbe = null;
+  function ensureFullUi() {
+    if (fullReady) return;
+    fullReady = true;
+    rack = createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
+    pitchEditor = createPitchEditor($('pitchEditor'), {text: S, onAction: pitchAction});
+    EqProbe.open(eqModule, RATE).then(p => { eqProbe = p; if (isFull()) paintRack(); });
+  }
+  function ensureMobileUi() {
+    if (mob) return mob;
+    mob = createMobile({platform, engine, ui, art, demo, sourcePeaks, get S() { return S; }, get L() { return L; }, get lang() { return lang; }, get audioOn() { return audioOn; }, project: P, doc: () => doc,
+      langOptions, setLang, setMode, vocals, trackName, trackTag, busyText, change, importFiles, ensureAudio, sendParams, sync, play, stop, seek, record, stopRecording, renderWav, afterHistory});
+    return mob;
+  }
 
   // ===== 存檔與重剪排程 =====
   let saveTimer = 0, syncTimer = 0;
@@ -5549,6 +7762,7 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     engine.dropUnused(doc.referenced());
     focus();
     engine.sync(P()).catch(e => toast(String(e?.message ?? e)));
+    syncOrigCompare().catch(() => {});
     sendParams();
   }
   async function save() {
@@ -5560,20 +7774,64 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     try { const ok = doc.change(label, fn, merge); return ok; } catch (e) { toast(String(e?.message ?? e)); return false; }
   }
 
-  // ===== 文字 =====
-  function applyLang() {
-    S = STUDIO[lang]; L = LANGS[lang];
-    document.documentElement.lang = htmlLang();
-    document.title = S.title;
-    if (mob) return mob.speak();
+  // ===== 文字與介面模式切換 =====
+  function applyModeDlgLang() {
+    const dlg = $('modeDlg');
+    if (!dlg) return;
+    dlg.querySelectorAll('[data-t]').forEach(el => { el.textContent = S[el.dataset.t]; });
+  }
+  function applyFullLang() {
+    if (!fullReady) return;
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = S[el.dataset.t]; });
     document.querySelectorAll('[data-tip]').forEach(el => { el.title = S[el.dataset.tip]; el.setAttribute('aria-label', S[el.dataset.tip]); });
     $('langSel').innerHTML = langOptions(); $('langSel').setAttribute('aria-label', S.langLabel);
     rack = createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
+    const prevNote = pitchEditor?.selected ?? null, prevTool = pitchEditor?.tool ?? 'select', prevSnap = pitchEditor?.snapPitch ?? true;
+    pitchEditor = createPitchEditor($('pitchEditor'), {text: S, onAction: pitchAction});
+    pitchEditor.tool = prevTool; pitchEditor.snapPitch = prevSnap; pitchEditor.selected = prevNote;
+  }
+  function applyLang() {
+    S = STUDIO[lang]; L = LANGS[lang];
+    document.documentElement.lang = htmlLang();
+    document.title = S.title;
+    applyModeDlgLang();
+    if (isSimple()) return mob.speak();
+    if (!isFull()) return;
+    applyFullLang();
     paintAll();
   }
   const setLang = id => { lang = id; onLang?.(lang); applyLang(); };
   $('langSel').onchange = e => setLang(e.target.value);
+
+  function setMode(next, {persist = true} = {}) {
+    if (next !== 'simple' && next !== 'full') return;
+    if (!phoneDevice && next === 'simple') return;
+    if (mode === next && ((next === 'simple' && mob && !$('mapp').hidden) || (next === 'full' && fullReady && !$('shell').hidden))) return;
+    if (isFull() && next === 'simple') {
+      if (ui.tuneCompare) { ui.tuneCompare = false; syncOrigCompare().catch(() => {}); }
+      for (const id of ['pickerDlg', 'exportDlg', 'latDlg']) { const d = $(id); if (d?.open) d.close(); }
+    }
+    if (isSimple() && next === 'full') mob.setActive(false);
+    mode = next;
+    if (persist) onMode?.(next);
+    document.documentElement.classList.remove('mode-choosing');
+    document.documentElement.classList.toggle('phone-full', phoneDevice && next === 'full');
+    $('shell').hidden = next !== 'full';
+    $('btnSwitchMode').hidden = !(phoneDevice && next === 'full');
+    $('btnQuickTune').hidden = !(phoneDevice && next === 'full');
+    if (next === 'simple') {
+      ensureMobileUi();
+      mob.setActive(true);
+    } else {
+      ensureFullUi();
+      applyFullLang();
+      paintAll();
+      requestAnimationFrame(() => { if (isFull()) { drawWaves(); if (ui.rackMode === 'tune') pitchEditor?.draw(); else rack?.tick(live()); } });
+    }
+    sendParams();
+  }
+  $('btnSwitchMode').onclick = () => setMode('simple');
+  $('btnQuickTune').onclick = () => { openPitchEditor(); if (phoneDevice) $('pitchEditor').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
 
   // ===== 音軌名稱 =====
   const vocals = () => P().tracks.filter(t => t.kind === 'vocal');
@@ -5584,9 +7842,10 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   // ===== 畫面 =====
   const lenFrames = () => Math.max(projectFrames(P()) + 10 * RATE, 60 * RATE);
   const px = f => f / RATE * ui.zoom, fr = x => x / ui.zoom * RATE;
-  function paintAll() { if (mob) return mob.paint(); paintTop(); paintHeaders(); paintLanes(); paintRuler(); paintRack(); paintUndo(); paintStorage(); paintTransport(); }
+  function paintAll() { if (isSimple()) return mob.paint(); if (!isFull()) return; paintTop(); paintHeaders(); paintLanes(); paintRuler(); paintRack(); paintUndo(); paintStorage(); paintTransport(); }
   function paintTop() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const p = P();
     if (document.activeElement !== $('projName')) $('projName').value = p.name || S.untitled;
     $('trackCount').textContent = fill(S.tracks, p.tracks.length);
@@ -5596,23 +7855,27 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     $('btnSnap').setAttribute('aria-pressed', p.snap);
     $('latChip').textContent = fill(S.latency, Math.round(p.latencyMs));
     $('btnExport').disabled = !p.tracks.some(t => t.clips.length);
+    $('btnQuickTune').disabled = !vocals().some(t => t.clips.length);
     const full = vocals().length >= MAX_VOCALS;
     $('btnAddVocal').disabled = $('btnAddTrackRow').disabled = full;
     $('btnAddTrackRow').textContent = full ? S.addVocalFull : S.addVocalRow;
     $('laneFooter').textContent = p.tracks.some(t => t.clips.length) ? S.footer2 : S.footer;
   }
-  function paintUndo() { if (mob) return mob.paint(); $('btnUndo').disabled = !doc.canUndo; $('btnRedo').disabled = !doc.canRedo; }
+  function paintUndo() { if (isSimple()) return mob.paint(); if (!isFull()) return; $('btnUndo').disabled = !doc.canUndo; $('btnRedo').disabled = !doc.canRedo; }
   function paintTransport() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     $('btnPlay').setAttribute('aria-pressed', ui.playing && !ui.rec);
     $('playTxt').textContent = ui.playing && !ui.rec ? S.pause : S.play;
     $('playIcon').setAttribute('d', ui.playing && !ui.rec ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M7 5v14l12-7z');
     $('btnRec').setAttribute('aria-pressed', !!ui.rec);
     $('recTxt').textContent = ui.rec ? (ui.rec.counting ? S.recCountIn : S.stopRec) : S.rec;
     $('btnLoop').setAttribute('aria-pressed', ui.loop);
+    if (ui.rackMode === 'tune') pitchEditor?.tick(ui.pos, ui.playing && !ui.rec);
   }
   function paintStorage() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const msg = ui.storage === 'off' ? S.storageOff : ui.storage === 'full' ? S.storageFull : ui.storage === 'write' ? S.storageWrite : '';
     let bar = document.querySelector('.storage-bar');
     if (!msg) { bar?.remove(); return; }
@@ -5621,7 +7884,8 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   }
   let toastTimer = 0;
   function toast(msg, ms = 4200) {
-    if (mob) return mob.toast(msg, ms);
+    if (isSimple()) return mob.toast(msg, ms);
+    if (!isFull()) return;
     const t = $('toast');
     t.textContent = msg; t.hidden = !msg;
     clearTimeout(toastTimer);
@@ -5629,7 +7893,8 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   }
 
   function paintHeaders() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const p = P();
     $('trackHeaders').innerHTML = p.tracks.map(t => {
       const n = t.chain.filter(s => s.on).length, isSel = t.id === ui.sel, name = esc(trackName(t));
@@ -5656,14 +7921,15 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   // 重剪狀態的文字：排隊中／預覽（只有播放頭附近是新的）／重剪中。聽到的不是最終版時一定看得到。
   const busyText = st => st?.queued ? S.queued : st?.preview ? fill(S.busyPreview, Math.round((st.progress ?? 0) * 100)) : fill(S.busy, Math.round((st?.progress ?? 0) * 100));
   function paintBusy(id) {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const el = document.querySelector(`[data-busy="${id}"]`), t = track(P(), id), st = ui.busy[id];
     if (el && t) {
       el.classList.toggle('busy', !!st?.busy);
       el.classList.toggle('preview', !!st?.preview);
       el.textContent = st?.busy ? busyText(st) : t.chain.length ? fill(S.tools, t.chain.filter(s => s.on).length) : S.noTools;
     }
-    if (id === ui.sel) rack.status({busy: !!st?.busy, progress: st?.progress, preview: !!st?.preview, text: st?.busy ? busyText(st) : ''});
+    if (id === ui.sel) rack?.status({busy: !!st?.busy, progress: st?.progress, preview: !!st?.preview, text: st?.busy ? busyText(st) : ''});
     const chip = $('syncChip');
     if (chip) { const any = Object.values(ui.busy).some(s => s?.busy); chip.hidden = !any; chip.textContent = S.syncing; }
   }
@@ -5688,12 +7954,13 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   const scrollRuler = () => { $('rulerTicks').style.transform = `translateX(${-$('lanesWrap').scrollLeft}px)`; };
 
   function paintLanes() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const p = P(), anySolo = p.tracks.some(t => t.solo && !t.mute), empty = !p.tracks.some(t => t.clips.length);
     $('lanes').innerHTML = p.tracks.map(t => {
       const silent = t.mute || (anySolo && !t.solo);
       let inner = t.clips.map(c => `<div class="clip${c.id === ui.clip ? ' sel' : ''}" data-clip="${c.id}" style="left:${px(c.at)}px;width:${Math.max(2, px(c.length))}px;--c-bg:${t.color}">
-          <div class="clip-hdr"><span>${esc(c.name || p.sources[c.source]?.name || '')}</span></div><canvas></canvas><i class="edge l"></i><i class="edge r"></i></div>`).join('');
+          <div class="clip-hdr"><span>${esc(c.name || p.sources[c.source]?.name || '')}</span><span class="clip-hdr-r">${hasActiveTune(c.tune) ? '<span class="clip-tune-badge" aria-hidden="true">♪</span>' : ''}${t.kind === 'vocal' ? `<button type="button" class="clip-tune-btn${hasActiveTune(c.tune) ? ' edited' : ''}" data-act="tune-clip" data-clip-id="${c.id}" aria-label="${esc(S.tabTune)}">♪ ${esc(S.tuneClipBtn)}</button>` : ''}</span></div><canvas></canvas><i class="edge l"></i><i class="edge r"></i></div>`).join('');
       if (empty && t.kind === 'backing') inner = `<div class="drop-zone backing-drop"><div class="dz-copy"><div class="dz-ico"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></div><div><div class="dz-title">${esc(S.dropBacking)}</div><div class="dz-sub">${esc(S.dropBackingSub)}</div></div></div><div class="dz-acts"><button type="button" class="t-btn" data-act="pick-backing">${esc(S.pickBacking)}</button></div></div>`;
       else if (empty && t.id === vocals()[0]?.id) inner = `<div class="drop-zone vocal-drop"><div class="dz-copy"><div class="dz-ico red-ico"><svg viewBox="0 0 24 24"><path d="M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.93V21h3v2H8v-2h3v-3.07A7 7 0 0 1 5 11z"/></svg></div><div><div class="dz-title">${esc(S.dropVocal)}</div><div class="dz-sub">${esc(S.dropVocalSub)}</div></div></div><div class="dz-acts"><button type="button" class="t-btn rec-btn" data-act="rec"><span class="rec-dot"></span>${esc(S.startRec)}</button><button type="button" class="t-btn" data-act="pick-vocal">${esc(S.importVocal)}</button></div></div>`;
       return `<div class="lane${t.id === ui.sel ? ' selected' : ''}${silent ? ' muted' : ''}${empty ? ' empty-lane' : ''}" data-track="${t.id}">${inner}</div>`;
@@ -5731,14 +7998,137 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     }
   }
   function paintPlayhead() {
-    if (mob) return mob.tick();
+    if (isSimple()) return mob.tick();
+    if (!isFull()) return;
     $('playhead').style.left = `${px(ui.pos)}px`;
     $('timeCur').textContent = fmtTime(Math.max(0, ui.pos) / RATE);
+    if (ui.rackMode === 'tune') pitchEditor?.tick(ui.pos, ui.playing && !ui.rec);
   }
+
+  // ===== 手動修音與效果鏈切換 =====
+  function activeTuneTarget() {
+    const p = P();
+    if (ui.tuneClip) {
+      const f = findClip(p, ui.tuneClip);
+      if (f && f.track.kind === 'vocal') return f;
+    }
+    if (ui.clip) {
+      const f = findClip(p, ui.clip);
+      if (f && f.track.kind === 'vocal') return f;
+    }
+    const t = sel();
+    if (t.kind === 'vocal' && t.clips.length) return {track: t, clip: t.clips[0]};
+    const anyV = vocals().find(v => v.clips.length);
+    if (anyV) return {track: anyV, clip: anyV.clips[0]};
+    return null;
+  }
+  function paintPitchEditor() {
+    if (!isFull() || !pitchEditor) return;
+    const target = activeTuneTarget();
+    const t = target?.track ?? sel(), c = target?.clip ?? null;
+    if (c) ui.tuneClip = c.id;
+    const src = c ? engine.sources.get(c.source) : null;
+    const analysis = src ? analyzeSource(src, RATE) : null;
+    if (!c || !hasActiveTune(c.tune)) ui.tuneCompare = false;
+    pitchEditor.render({
+      clip: c, track: t, sourceName: c ? P().sources[c.source]?.name : '',
+      analysis, rate: RATE, bpm: P().bpm, beatsPerBar: P().beatsPerBar,
+      playPos: ui.pos, playing: ui.playing && !ui.rec, compare: ui.tuneCompare,
+      canUndo: doc.canUndo, canRedo: doc.canRedo
+    });
+  }
+  function openPitchEditor(clipId = null) {
+    if (!isFull()) return;
+    if (clipId) {
+      const f = findClip(P(), clipId);
+      if (!f || f.track.kind !== 'vocal') return;
+      ui.sel = f.track.id; ui.clip = f.clip.id; ui.tuneClip = f.clip.id;
+    } else {
+      const target = activeTuneTarget();
+      if (target) { ui.sel = target.track.id; ui.clip = target.clip.id; ui.tuneClip = target.clip.id; }
+    }
+    ui.rackMode = 'tune';
+    focus();
+    paintHeaders(); paintLanes(); paintRack();
+  }
+  function closePitchEditor() {
+    if (!isFull()) return;
+    ui.rackMode = 'fx';
+    if (ui.tuneCompare) { ui.tuneCompare = false; syncOrigCompare().catch(() => {}); sendParams(); }
+    paintRack();
+  }
+  async function syncOrigCompare() {
+    if (!audioOn) return;
+    const p = P(), target = isFull() && ui.tuneCompare ? activeTuneTarget() : null;
+    const wantId = target && hasActiveTune(target.clip.tune) ? target.track.id : null;
+    for (const id of [...origCompare.keys()]) {
+      if (id !== wantId) { origCompare.delete(id); platform.audio.toMixer({type: 'remove', id: `${id}#orig`}); }
+    }
+    if (!wantId) return;
+    const t = track(p, wantId);
+    if (!t || !t.clips.length) return;
+    const end = Math.max(0, ...t.clips.map(c => c.at + c.length));
+    const frames = end ? end + tail(t, p.rate) : 0;
+    const channels = trackChannels(t, p.sources);
+    const slots = activeSlots(t);
+    const key = JSON.stringify({clips: t.clips.map(({source, at, offset, length}) => [source, at, offset, length]), slots, channels, frames});
+    if (origCompare.get(wantId) === key) return;
+    const srcMap = Object.fromEntries(t.clips.map(c => [c.source, engine.sources.get(c.source)]));
+    let data = assemble(t.clips, srcMap, p.sources, frames, channels, RATE, {skipTune: true});
+    if (slots.length) {
+      const r = await platform.renderer.render({track: `${wantId}#orig`, key, rate: RATE, audio: data, slots, input: key, keepAt: -1, preview: null, stale: () => !ui.tuneCompare, progress: () => {}});
+      data = r.audio;
+    }
+    if (!ui.tuneCompare) return;
+    origCompare.set(wantId, key);
+    platform.audio.toMixer({type: 'audio', id: `${wantId}#orig`, data}, data.map(x => x.buffer));
+    sendParams();
+  }
+  async function pitchAction(a) {
+    const target = activeTuneTarget();
+    if (a.type === 'undo') { $('btnUndo').click(); return; }
+    if (a.type === 'redo') { $('btnRedo').click(); return; }
+    if (a.type === 'seek') { seek(a.frame); return; }
+    if (a.type === 'play') {
+      if (ui.rec) return stopRecording();
+      if (ui.playing) return stop();
+      if (target) {
+        const {at, length} = target.clip;
+        if (ui.pos < at || ui.pos >= at + length - RATE / 20) ui.pos = at;
+      }
+      await play(ui.pos);
+      return;
+    }
+    if (a.type === 'compare') {
+      ui.tuneCompare = !ui.tuneCompare;
+      if (ui.tuneCompare) { if (await ensureAudio()) await syncOrigCompare(); }
+      else { await syncOrigCompare(); }
+      sendParams();
+      paintPitchEditor();
+      return;
+    }
+    if (!target) return;
+    const {clip} = target, src = engine.sources.get(clip.source);
+    if (!src) return;
+    const analysis = analyzeSource(src, RATE);
+    if (a.type === 'commit') { paintLanes(); paintPitchEditor(); return; }
+    if (a.type === 'pitch') change('tune', p => E.tuneSetPitch(p, clip.id, a.noteId, a.shift, analysis.notes), a.merge);
+    else if (a.type === 'move') change('tune', p => E.tuneMoveNote(p, clip.id, a.noteId, a.start, analysis.notes), a.merge);
+    else if (a.type === 'resize') change('tune', p => E.tuneResizeNote(p, clip.id, a.noteId, a.side, a.edge, analysis.notes), a.merge);
+    else if (a.type === 'split') change('tune', p => E.tuneSplitNote(p, clip.id, a.noteId, a.frame, analysis.notes, analysis.track));
+    else if (a.type === 'merge') change('tune', p => E.tuneMergeNotes(p, clip.id, a.a, a.b, analysis.notes, analysis.track));
+    else if (a.type === 'resetNote') change('tune', p => E.tuneResetNote(p, clip.id, a.noteId));
+    else if (a.type === 'resetAll') { ui.tuneCompare = false; change('tune', p => E.tuneResetClip(p, clip.id)); sendParams(); }
+    if (!a.merge) paintLanes();
+    paintPitchEditor();
+  }
+  $('tabFx').onclick = () => closePitchEditor();
+  $('tabTune').onclick = () => { openPitchEditor(); if (phoneDevice) $('pitchEditor').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
 
   // ===== 效果鏈 =====
   function paintRack() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const t = sel();
     $('rackTrackPill').textContent = trackName(t);
     $('rackTrackPill').style.setProperty('--t-color', t.color);
@@ -5746,8 +8136,20 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     $('btnBypassAll').textContent = t.bypassAll ? S.bypassedAll : S.bypassAll;
     // 第一次來、什麼都還沒有：照 mock 的空白狀態，列出九款工具。
     const blank = !P().tracks.some(x => x.clips.length) && !t.chain.length;
-    $('emptyBox').hidden = !blank; $('toolRack').hidden = blank; $('btnBypassAll').hidden = blank;
+    const tuning = !blank && ui.rackMode === 'tune';
+    if (blank && ui.rackMode === 'tune') ui.rackMode = 'fx';
+    $('rackTabs').hidden = blank;
+    $('tabFx').setAttribute('aria-selected', !tuning);
+    $('tabTune').setAttribute('aria-selected', tuning);
+    $('tabTune').disabled = t.kind !== 'vocal' && !P().tracks.some(x => x.kind === 'vocal' && x.clips.length);
+    $('emptyBox').hidden = !blank;
+    $('toolRack').hidden = blank || tuning;
+    $('pitchEditor').hidden = !tuning;
+    $('btnBypassAll').hidden = blank || tuning;
+    $('presetsBar').hidden = tuning;
+    $('rackLabel').hidden = tuning;
     $('rackLabel').textContent = blank ? S.rackEmpty : S.rackLabel;
+    if (tuning) { paintPitchEditor(); return; }
     if (blank) $('emptyBox').innerHTML = ORDER.map(id => `<div class="et-card"><img src="${art[id]}" alt=""><div><b>${esc(L.tools[id].nick)}</b><small>${esc(TOOLS[id].name)}</small><p>${esc(L.tools[id].role)}</p></div></div>`).join('');
     $('presetsBar').innerHTML = `<span class="presets-lbl">${esc(S.presets)}</span>` + Object.keys(L.scenes).map(id => `<button type="button" class="preset-chip" data-preset="${id}" aria-pressed="${t.preset === id}" title="${esc(L.scenes[id][1])}">${esc(L.scenes[id][0])}</button>`).join('');
     const open = t.chain.find(s => s.id === t.open) ? t.open : t.chain[0]?.id ?? null;
@@ -5828,7 +8230,15 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
       paintHeaders(); paintLanes(); sendParams(); return;
     }
     if (e.target.tagName === 'INPUT') return;
-    if (ui.sel !== id) { ui.sel = id; ui.more = false; focus(); paintHeaders(); paintLanes(); paintRack(); }
+    if (ui.sel !== id) {
+      ui.sel = id; ui.more = false;
+      const nt = track(P(), id);
+      if (ui.rackMode === 'tune') {
+        if (nt.kind === 'vocal') ui.tuneClip = nt.clips[0]?.id ?? null;
+        else { ui.rackMode = 'fx'; if (ui.tuneCompare) { ui.tuneCompare = false; sendParams(); } }
+      }
+      focus(); paintHeaders(); paintLanes(); paintRack();
+    }
   });
   $('trackHeaders').addEventListener('dblclick', e => {
     const n = e.target.closest('.th-name');
@@ -5848,10 +8258,16 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     else { change('pan', p => { track(p, id).pan = Number(i.value) / 50; }, 'pan:' + id); row.querySelector('.th-pan-txt').textContent = fmtPan(Number(i.value) / 50); }
     sendParams();
   });
+  function desktopMixTracks(p) {
+    return p.tracks.flatMap(({id, vol, pan, mute, solo}) => {
+      const raw = ui.tuneCompare && origCompare.has(id);
+      return [{id, vol, pan, mute: mute || raw, solo}, ...(origCompare.has(id) ? [{id: `${id}#orig`, vol, pan, mute: mute || !raw, solo}] : [])];
+    });
+  }
   function sendParams() {
     if (!audioOn) return;
     const p = P();
-    platform.audio.toMixer({type: 'params', tracks: mob ? mob.mixTracks(p) : p.tracks.map(({id, vol, pan, mute, solo}) => ({id, vol, pan, mute, solo})), limiter: p.limiter,
+    platform.audio.toMixer({type: 'params', tracks: isSimple() ? mob.mixTracks(p) : desktopMixTracks(p), limiter: p.limiter,
       metro: {on: p.metronome || !!ui.rec, bpm: p.bpm, perBar: p.beatsPerBar, level: .25}});
   }
 
@@ -5860,7 +8276,7 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   async function ensureAudio() {
     if (audioOn) { await platform.audio.start(); return true; }
     // 連點兩下時共用同一次開啟，免得第二下在處理器還沒載完前就往下走。
-    try { await (opening ??= platform.audio.start()); } catch (e) { opening = null; toast(mob && e?.code ? mob.M.old : e?.code === 'old' ? S.oldBrowser : e?.code === 'rate' ? S.rateFail : String(e?.message ?? e), 9000); return false; }
+    try { await (opening ??= platform.audio.start()); } catch (e) { opening = null; toast(isSimple() && e?.code ? mob.M.old : e?.code === 'old' ? S.oldBrowser : e?.code === 'rate' ? S.rateFail : String(e?.message ?? e), 9000); return false; }
     if (audioOn) return true;
     audioOn = true;
     sink.flush();
@@ -5879,7 +8295,7 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     else if (m.type === 'probe-end' && ui.calib) setTimeout(() => ui.calib?.finish(), 700);
   });
   function paintMeters() {
-    if (mob) return;
+    if (!isFull()) return;
     const m = ui.meters, w = v => `${Math.max(0, Math.min(100, (20 * Math.log10(Math.max(v, 1e-6)) + 60) / 60 * 100))}%`;
     $('mBarL').style.width = w(m.L ?? 0); $('mBarR').style.width = w(m.R ?? 0);
     const pk = Math.max(m.L ?? 0, m.R ?? 0);
@@ -5917,10 +8333,12 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     if (!t) return toast(S.noVocalArmed);
     if (ui.playing) stop();
     if (!await ensureAudio()) return;
+    if (phoneDevice) platform.audio.keepAwake(true);
     toast(S.micAsk, 2500);
-    try { await platform.audio.openMic({processing: ui.processing}); } catch (e) { return mob ? mob.micFail(e.code) : toast(S[e.code] ?? S.nomic, 7000); }
+    try { await platform.audio.openMic({processing: ui.processing}); } catch (e) { if (phoneDevice) platform.audio.keepAwake(false); return isSimple() ? mob.micFail(e.code) : toast(S[e.code] ?? S.nomic, 7000); }
     toast('');
-    mob?.micReady();
+    if (isSimple()) mob.micReady();
+    else if (phoneDevice) { const g = platform.audio.guessMs(); if (!P().latencyMs && g > 0) doc.quiet(p => { p.latencyMs = Math.min(300, g); }); }
     const p = P(), countIn = Math.round(p.countIn * p.beatsPerBar * beatFrames(p.bpm, RATE)), from = ui.pos;
     const rec = ui.rec = {track: t.id, from, start: from - countIn, ctx0: null, chunks: [], counting: countIn > 0};
     rec.off = platform.audio.onRecorder(m => { if (m.type === 'chunk') rec.chunks.push(m); else if (m.type === 'stopped') rec.done?.(); });
@@ -5937,6 +8355,7 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     platform.audio.toMixer({type: 'stop'});
     await new Promise(r => { rec.done = r; platform.audio.toRecorder({type: 'stop'}); setTimeout(r, 1500); });
     rec.off();
+    if (phoneDevice) { platform.audio.closeMic(); platform.audio.keepAwake(false); }
     ui.rec = null; ui.playing = false;
     sendParams(); paintTransport();
     const total = rec.chunks.reduce((n, c) => n + c.data.length, 0);
@@ -5948,8 +8367,8 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     if (!take) return;
     const id = newId('s'), n = P().tracks.reduce((k, t) => k + t.clips.length, 0) + 1, name = fill(S.clipName, n);
     engine.addSource(id, [data]); sourcePeaks.set(id, peaks([data]));
-    change('rec', p => { E.addSource(p, id, {frames: total, channels: 1, name}); E.overwrite(p, rec.track, {id: newId('c'), source: id, name, ...take}); });
-    ui.pos = mob ? take.at : take.at + take.length; ui.sel = rec.track; // 手機：回到這一段開頭，按播放就聽得到剛唱的
+    change('rec', p => { E.addSource(p, id, {frames: total, channels: 1, name}); E.overwrite(p, rec.track, {id: newId('c'), source: id, name, ...take}); if (phoneDevice) { track(p, rec.track).nudge = 0; track(p, rec.track).recorded = true; } });
+    ui.pos = isSimple() ? take.at : take.at + take.length; ui.sel = rec.track; // 手機簡化版：回到這一段開頭，按播放就聽得到剛唱的
     paintAll();
     return take;
   }
@@ -6045,10 +8464,21 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   // ===== 時間軸：選取、拖拉移動、修邊、剪開、刪除 =====
   let drag = null;
   $('lanes').addEventListener('click', async e => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
+    const btn = e.target.closest('[data-act]');
+    const act = btn?.dataset.act;
     if (act === 'pick-backing') return importFiles(await platform.files.pick(), 'backing');
     if (act === 'pick-vocal') return importFiles(await platform.files.pick(), vocals()[0]?.id, 0);
     if (act === 'rec') return record();
+    if (act === 'tune-clip') {
+      openPitchEditor(btn.dataset.clipId);
+      if (phoneDevice) $('pitchEditor').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    }
+  });
+  $('lanes').addEventListener('dblclick', e => {
+    const clipEl = e.target.closest('.clip');
+    if (!clipEl) return;
+    const f = findClip(P(), clipEl.dataset.clip);
+    if (f && f.track.kind === 'vocal') openPitchEditor(f.clip.id);
   });
   $('lanes').addEventListener('pointerdown', e => {
     if (e.button !== 0 || e.target.closest('button')) return;
@@ -6060,6 +8490,7 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     const f = findClip(P(), clipEl.dataset.clip), cr = clipEl.getBoundingClientRect();
     ui.clip = f.clip.id;
     document.querySelectorAll('.clip').forEach(c => c.classList.toggle('sel', c === clipEl));
+    if (f.track.kind === 'vocal' && ui.rackMode === 'tune') { ui.tuneClip = f.clip.id; paintPitchEditor(); }
     const mode = e.clientX - cr.left < 8 ? 'start' : cr.right - e.clientX < 8 ? 'end' : 'move';
     drag = {el: clipEl, id: f.clip.id, mode, x0: x, clip: {...f.clip}, track: f.track.id, kind: f.track.kind, moved: false, pointer: e.pointerId};
     clipEl.setPointerCapture(e.pointerId);
@@ -6093,7 +8524,7 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     if (!d.moved) return;
     if (d.mode === 'move') change('move', p => { E.moveClip(p, d.id, d.at ?? d.clip.at, d.to); });
     else change('trim', p => { E.trimClip(p, d.id, d.mode, d.trim); });
-    paintLanes(); paintTop();
+    paintLanes(); paintTop(); if (ui.rackMode === 'tune') paintPitchEditor();
   };
   $('lanes').addEventListener('pointerup', endDrag);
   $('lanes').addEventListener('pointercancel', endDrag);
@@ -6115,7 +8546,11 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
   let waveRaf = 0;
   $('lanesWrap').addEventListener('scroll', () => { scrollRuler(); cancelAnimationFrame(waveRaf); waveRaf = requestAnimationFrame(drawWaves); });
   $('lanesWrap').addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.25 : .8); } }, {passive: false});
-  addEventListener('resize', () => { paintLanes(); rack?.tick(live()); });
+  addEventListener('resize', () => { if (!isFull()) return; paintLanes(); rack?.tick(live()); if (ui.rackMode === 'tune') pitchEditor?.draw(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!phoneDevice || !isFull()) return;
+    if (document.hidden) { if (ui.rec) stopRecording(); else if (ui.playing) stop(); }
+  });
 
   document.addEventListener('keydown', e => {
     if (e.target.closest?.('input,select,textarea,dialog[open]')) return;
@@ -6123,6 +8558,10 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     if (mod && k === 'z') { e.preventDefault(); (e.shiftKey ? $('btnRedo') : $('btnUndo')).click(); }
     else if (mod && k === 'y') { e.preventDefault(); $('btnRedo').click(); }
     else if (mod) return;
+    else if (e.target.closest?.('#peCanvas')) {
+      if (e.key === ' ') { e.preventDefault(); $('btnPlay').click(); }
+      return;
+    }
     else if (e.key === ' ' && !e.target.closest?.('button,.tool-sticker')) { e.preventDefault(); $('btnPlay').click(); }
     else if (k === 's' && !e.target.closest?.('.tool-sticker')) split();
     else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.clip) { e.preventDefault(); del(); }
@@ -6167,11 +8606,13 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
 
   // ===== 每一格畫面 =====
   function frameLoop() {
-    if (ui.playing) {
+    if (isSimple()) {
+      mob.step();
+    } else if (isFull() && ui.playing) {
       paintPlayhead();
       const wrap = $('lanesWrap'), x = px(ui.pos);
       if (x > wrap.scrollLeft + wrap.clientWidth - 40 || x < wrap.scrollLeft) wrap.scrollLeft = x - 80;
-      rack.tick(live());
+      if (ui.rackMode === 'tune') pitchEditor?.tick(ui.pos, ui.playing && !ui.rec); else rack?.tick(live());
       if (ui.rec && !ui.rec.counting) {
         const lane = document.querySelector(`.lane[data-track="${ui.rec.track}"]`);
         let box = lane?.querySelector('.rec-live');
@@ -6182,15 +8623,40 @@ async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}
     requestAnimationFrame(frameLoop);
   }
 
-  if (phone) mob = createMobile({platform, engine, ui, art, demo, sourcePeaks, get S() { return S; }, get L() { return L; }, get lang() { return lang; }, get audioOn() { return audioOn; }, project: P, doc: () => doc,
-    langOptions, setLang, vocals, trackName, trackTag, busyText, change, importFiles, ensureAudio, sendParams, sync, play, stop, seek, record, stopRecording, renderWav, afterHistory});
-  applyLang();
-  paintAll();
+  // ===== 啟動與手機首次介面選擇 =====
+  const modeDlg = $('modeDlg');
+  modeDlg?.addEventListener('cancel', e => { e.preventDefault(); });
+  modeDlg?.addEventListener('close', () => {
+    const picked = modeDlg.returnValue;
+    modeDlg.returnValue = '';
+    if (picked === 'full' || picked === 'simple') setMode(picked, {persist: true});
+    else if (!mode) setMode('simple', {persist: false});
+    if (notice) { toast(notice, 6000); notice = ''; }
+  });
+
   sync();
-  if (notice) toast(notice, 6000);
-  if (mob) mob.start(); else requestAnimationFrame(frameLoop);
+  if (!phoneDevice) {
+    ensureFullUi();
+    $('shell').hidden = false;
+    applyLang();
+    paintAll();
+    if (notice) { toast(notice, 6000); notice = ''; }
+  } else if (mode === 'simple' || mode === 'full') {
+    document.documentElement.lang = htmlLang();
+    document.title = S.title;
+    applyModeDlgLang();
+    setMode(mode, {persist: false});
+    if (notice) { toast(notice, 6000); notice = ''; }
+  } else {
+    document.documentElement.lang = htmlLang();
+    document.title = S.title;
+    applyModeDlgLang();
+    document.documentElement.classList.add('mode-choosing');
+    modeDlg.showModal();
+  }
+  requestAnimationFrame(frameLoop);
   // 給自動測試用的唯讀窗口（不影響使用者）。
-  return {doc, engine, ui, store, fetchAudio: id => sink.fetch(id), get project() { return P(); }, addTool: (tid, id) => change('tool', p => E.addTool(p, tid, id)), play, stop, record, stopRecording, importFiles, split, sync, save, sendParams, ensureAudio, mob};
+  return {doc, engine, ui, store, fetchAudio: id => sink.fetch(id), get project() { return P(); }, addTool: (tid, id) => change('tool', p => E.addTool(p, tid, id)), play, stop, record, stopRecording, importFiles, split, sync, save, sendParams, ensureAudio, get mob() { return isSimple() ? mob : null; }, get pitchEditor() { return pitchEditor; }, get mode() { return mode; }, get phoneDevice() { return phoneDevice; }, setMode, openPitchEditor, closePitchEditor};
 }
 
 return {startStudio};
@@ -6214,9 +8680,18 @@ const test = {};
 if (q.has('loopback')) test.loopback = Number(q.get('loopback'));
 if (q.has('nostorage')) test.noStorage = true;
 if (q.has('mute')) test.gain = 0;
+const validMode = v => v === 'full' || v === 'simple' ? v : null;
+const savedMode = () => {
+  if (test.noStorage) return null;
+  try { return validMode(localStorage.getItem('ss-ui-mode')); } catch { return null; }
+};
+const keepMode = m => {
+  if (test.noStorage || !validMode(m)) return;
+  try { localStorage.setItem('ss-ui-mode', m); } catch {}
+};
 const platform = browserPlatform({wasm, code: {worker: text('code-worker'), mixer: text('code-mixer'), recorder: text('code-recorder')}, test, phone: isPhone()});
 const lang = pickLang(q.get('lang'), savedLang(), navigator.languages ?? [navigator.language]);
-startStudio(platform, {art, eqModule: wasm.eq, demo: () => new Blob([bytes('demo-voice')], {type: 'audio/mpeg'}), lang, onLang: keepLang}).then(s => { window.__studio = s; }, e => {
+startStudio(platform, {art, eqModule: wasm.eq, demo: () => new Blob([bytes('demo-voice')], {type: 'audio/mpeg'}), lang, onLang: keepLang, savedMode: savedMode(), onMode: keepMode}).then(s => { window.__studio = s; }, e => {
   document.body.insertAdjacentHTML('beforeend', `<p class="fatal" role="alert">${String(e?.message ?? e).replace(/</g, '&lt;')}</p>`);
   console.error(e);
 });

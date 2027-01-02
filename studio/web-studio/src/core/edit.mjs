@@ -2,6 +2,7 @@
 // 剪輯動作。每個都直接改傳進來的專案複本（由 Doc.change 提供），不碰畫面或瀏覽器。
 import {newId, findClip, track, vocalTrack, slot, presetChain, MAX_VOCALS} from './project.mjs';
 import {defaults} from '../../../web/app/tools.mjs';
+import {initClipTune, setNoteShift, moveNoteTiming, resizeNoteTiming, splitClipNote, mergeClipNotes, resetSingleNote, resetAllClipTune} from './tune.mjs';
 
 const MIN = 64; // 片段最短 64 個樣本，避免剪出看不到也點不到的碎片
 
@@ -19,7 +20,7 @@ export function overwrite(p, trackId, clip) {
     const s = c.at, e = c.at + c.length;
     if (e <= a || s >= b) { keep.push(c); continue; }
     if (s < a) keep.push({...c, length: a - s});
-    if (e > b) keep.push({...c, id: s < a ? newId('c') : c.id, at: b, offset: c.offset + (b - s), length: e - b});
+    if (e > b) keep.push({...c, ...(s < a && c.tune ? {tune: structuredClone(c.tune)} : {}), id: s < a ? newId('c') : c.id, at: b, offset: c.offset + (b - s), length: e - b});
   }
   t.clips = [...keep.filter(c => c.length >= 1), clip];
 }
@@ -39,7 +40,7 @@ export function splitClip(p, clipId, frame) {
   if (!f) return false;
   const c = f.clip, k = Math.round(frame) - c.at;
   if (k < MIN || c.length - k < MIN) return false;
-  const right = {...c, id: newId('c'), at: c.at + k, offset: c.offset + k, length: c.length - k};
+  const right = {...c, ...(c.tune ? {tune: structuredClone(c.tune)} : {}), id: newId('c'), at: c.at + k, offset: c.offset + k, length: c.length - k};
   c.length = k;
   f.track.clips.splice(f.track.clips.indexOf(c) + 1, 0, right);
   return right;
@@ -115,4 +116,40 @@ export function nudgeTrack(p, id, frames) {
     if (offset < 0) { c.at -= offset; c.offset = 0; } else c.offset = offset;
     c.length = Math.min(c.length, total - c.offset);
   }
+}
+
+// 手動逐音修音（非破壞式，每個片段獨立保存）
+function vocalClip(p, clipId, detectedNotes = null) {
+  const f = findClip(p, clipId);
+  if (!f || f.track.kind !== 'vocal') return null;
+  if (detectedNotes && !f.clip.tune) initClipTune(f.clip, detectedNotes);
+  return f;
+}
+export function tuneSetPitch(p, clipId, noteId, shift, detectedNotes = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? setNoteShift(f.clip, noteId, shift) : false;
+}
+export function tuneMoveNote(p, clipId, noteId, newStart, detectedNotes = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? moveNoteTiming(f.clip, noteId, newStart, p.sources[f.clip.source].frames) : false;
+}
+export function tuneResizeNote(p, clipId, noteId, side, edgeFrame, detectedNotes = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? resizeNoteTiming(f.clip, noteId, side, edgeFrame, p.sources[f.clip.source].frames, p.rate) : false;
+}
+export function tuneSplitNote(p, clipId, noteId, outFrame, detectedNotes = null, trackAnalysis = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? splitClipNote(f.clip, noteId, outFrame, p.rate, trackAnalysis) : false;
+}
+export function tuneMergeNotes(p, clipId, noteIdA, noteIdB, detectedNotes = null, trackAnalysis = null) {
+  const f = vocalClip(p, clipId, detectedNotes);
+  return f ? mergeClipNotes(f.clip, noteIdA, noteIdB, trackAnalysis) : false;
+}
+export function tuneResetNote(p, clipId, noteId) {
+  const f = vocalClip(p, clipId);
+  return f ? resetSingleNote(f.clip, noteId) : false;
+}
+export function tuneResetClip(p, clipId) {
+  const f = vocalClip(p, clipId);
+  return f ? resetAllClipTune(f.clip) : false;
 }

@@ -11,11 +11,14 @@ html.m-on body{overscroll-behavior-y:contain}
 .m-fine{font-size:12px;font-weight:600;line-height:1.6;color:var(--ink-soft)}
 
 /* 頂列 */
-.m-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:6px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) 0 max(var(--pad),env(safe-area-inset-left));background:var(--grain),var(--paper);border-bottom:3px solid var(--ink)}
+.m-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:4px;height:calc(56px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(8px,env(safe-area-inset-right)) 0 max(var(--pad),env(safe-area-inset-left));background:var(--grain),var(--paper);border-bottom:3px solid var(--ink)}
 .m-top .brand-logo{font-size:17px;margin-right:auto}
-.m-lock{display:inline-flex;align-items:center;gap:4px;height:48px;padding:0 4px;border:0;background:none;font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap}
+.m-lock{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:48px;height:48px;padding:0 4px;border:0;background:none;font-size:12px;font-weight:800;color:var(--ink-soft);white-space:nowrap;flex:none}
 .m-app .m-lock svg{width:16px;height:16px}
-.m-lang{display:inline-flex;align-items:center;gap:2px;height:48px;padding:0 2px 0 6px;font-weight:900;flex:none}
+.m-mode{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;min-width:48px;height:48px;padding:0 8px;border:0;background:none;color:var(--ink);font-size:12.5px;font-weight:900;white-space:nowrap;flex:none}
+.m-mode::before{content:"";position:absolute;z-index:-1;inset:7px 0;border:2px solid var(--ink);background:var(--yellow);box-shadow:2px 2px 0 var(--ink)}
+.m-mode:active::before{transform:translate(1.5px,1.5px);box-shadow:none}
+.m-lang{display:inline-flex;align-items:center;gap:2px;height:48px;padding:0 2px 0 4px;font-weight:900;flex:none}
 .m-app .m-lang svg{width:18px;height:18px}
 .m-lang select{height:34px;border:2px solid var(--ink);-webkit-appearance:none;appearance:none;background:var(--sky) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23191815' stroke-width='2'/%3E%3C/svg%3E") right 6px center/10px 6px no-repeat;color:var(--ink);font-size:16px;font-weight:900;padding:0 21px 0 7px;border-radius:0;box-shadow:2px 2px 0 var(--ink)}
 
@@ -138,8 +141,8 @@ html[lang=en] .m-pal.b{display:none}
 .m-level i{display:block;height:100%;width:0;background:linear-gradient(90deg,#3FAE85 0 70%,var(--yellow) 88%,var(--red))}
 
 /* 紙條與通知 */
-.m-dlg{width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;padding:0;border:3px solid var(--ink);border-bottom:0;background:var(--grain),var(--card);color:var(--ink);overflow:auto}
-.m-dlg::backdrop{background:rgba(25,24,21,.62)}
+.m-dlg{width:100%;max-width:560px;max-height:88dvh;margin:auto auto 0;padding:0;border:3px solid var(--ink);border-bottom:0;background:var(--grain),var(--card);color:var(--ink);overflow:auto;overscroll-behavior:contain}
+.m-dlg::backdrop{background:rgba(25,24,21,.62);overflow:hidden;overscroll-behavior:contain}
 .m-sheet{display:grid;gap:12px;padding:20px 18px calc(12px + env(safe-area-inset-bottom))}
 .m-sheet h2{font-size:22px;font-weight:900;line-height:1.25}
 .m-sheet p{font-size:15px;font-weight:700;line-height:1.55}
@@ -152,6 +155,7 @@ html[lang=en] .m-pal.b{display:none}
 .m-app.home .m-toast{bottom:calc(16px + env(safe-area-inset-bottom))}
 .m-toast button{min-height:48px;margin:-8px -14px -8px 0;padding:0 16px;border:0;background:var(--yellow);color:var(--ink);font-weight:900;align-self:stretch;flex:none}
 
-@media(max-width:359px){.m-lock span{display:none}.m-lock{min-width:48px;padding:0;justify-content:center}.m-top{gap:2px;padding-inline:10px 8px}.m-top .brand-logo{font-size:15px}.m-hero h1{font-size:26px}.m-pal.b{display:none}}
+@media(max-width:440px){.m-lock span{display:none}.m-lock{padding:0}.m-top .brand-logo{font-size:15.5px}.m-mode{font-size:12px;padding:0 7px}}
+@media(max-width:359px){.m-top{gap:2px;padding-inline:6px 6px}.m-top .brand-logo{font-size:13.5px}.m-top .brand-logo b{padding:4px 4px 5px}.m-mode{font-size:11px;padding:0 5px}.m-lang{padding:0 0 0 2px}.m-lang svg{display:none}.m-lang select{font-size:14px;padding:0 18px 0 5px}.m-hero h1{font-size:26px}.m-pal.b{display:none}}
 @media(max-height:480px){.m-top{position:static}.m-hero{min-height:0}}
 @media(prefers-reduced-motion:reduce){.m-demo-ico{animation:none!important}}

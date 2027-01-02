@@ -26,6 +26,9 @@ async function open(lang, w, h, {init, ua, query = '', scale = 2} = {}) {
   page.on('console', m => { if (m.type() === 'error') errors.push(`${lang}: ${m.text()}`); });
   page.on('request', r => { if (!/^(data|blob|file):/.test(r.url()) && !r.isNavigationRequest()) nets.push(`${r.method()} ${r.url()}`); });
   await page.goto(`${base}?mute&lang=${lang}${query}`);
+  await page.waitForFunction(() => window.__studio);
+  await page.waitForSelector('#modeDlg[open]');
+  await page.tap('#modeDlg [data-mode-pick="simple"]');
   await page.waitForFunction(() => window.__studio?.mob);
   await page.waitForTimeout(250);
   return page;

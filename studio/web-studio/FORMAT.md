@@ -37,9 +37,10 @@
 
 ## 片段
 
-`{id, source, at, offset, length, name}`，全部是樣本數：
+`{id, source, at, offset, length, name, tune?}`，全部是樣本數：
 
 - `at`：放在時間軸的位置；`offset`：從音檔第幾個樣本開始；`length`：長度。
+- `tune`（選填，僅人聲手動修音時出現）：`{notes: [{id, srcStart, srcEnd, start, end, origPitch, shift}]}`，全部使用音檔相對樣本座標，移動或修剪片段時非破壞式保留；未手動編輯或重設後省略，舊專案完全相容。
 - 必須 `offset + length ≤ sources[source].frames`。
 - 同一軌重疊時，陣列後面的片段蓋過前面的。剪過的邊（不是音檔原本頭尾）播放時加 2 ms 淡入淡出。
 

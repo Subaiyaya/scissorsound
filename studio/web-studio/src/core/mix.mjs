@@ -33,15 +33,19 @@ export class Mixer {
     this.tracks.set(id, t);
   }
   remove(id) { this.tracks.delete(id); }
-  // list：[{id, vol, pan, mute, solo}]，靜音與獨奏在這裡算成增益，不用重剪。
+  // list：[{id, vol, pan, mute, solo}]，靜音與獨奏在這裡算成增益，不用重剪；並固定依 list 順序加總，確保重開後浮點逐樣本一致。
   setParams(list, limiter = true) {
     const solo = list.some(t => t.solo && !t.mute);
+    const ordered = new Map();
     for (const p of list) {
       const t = this.tracks.get(p.id);
       if (!t) continue;
       const audible = !p.mute && (!solo || p.solo);
       [t.gL, t.gR] = audible ? gains(p.vol, p.pan, t.data?.length ?? 1) : [0, 0];
+      ordered.set(p.id, t);
     }
+    for (const [id, t] of this.tracks) if (!ordered.has(id)) ordered.set(id, t);
+    this.tracks = ordered;
     this.limiter = limiter;
   }
   reset() { this.g = 1; this.acted = 0; this.maxReduction = 0; this.overs = 0; this.peakL = 0; this.peakR = 0; }

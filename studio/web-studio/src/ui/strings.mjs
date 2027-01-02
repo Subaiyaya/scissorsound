@@ -33,7 +33,18 @@ export const STUDIO = {
     storageFull: '裝置空間不夠，最新的改動沒存進草稿（上一份還在）。刪掉一些錄音或清出空間，再改任何東西就會重存。', storageWrite: '草稿這次沒存成功，下次改動會再試。',
     draftBroken: '上次的草稿壞掉了，打不開（已另外留著，沒有刪）。現在從空白開始。', draftLoaded: '已打開上次的草稿', newProject: '開新的', newConfirm: '確定清空？目前的草稿會被刪掉（建議先匯出）。',
     oldBrowser: '這個瀏覽器太舊，錄音室跑不動。請換成新版 Chrome 或 Edge。',
-    peak: '峰值', renderFail: '這軌重剪失敗，播放的是上一版。關掉其他分頁再改一次參數試試。', rateFail: '這台電腦的聲卡設定不能用 48 kHz，錄音室沒辦法對齊時間。請換成新版 Chrome 或 Edge。', clipName: '錄音 {a}', langLabel: '語言', storageHint: '草稿', help: '說明'
+    peak: '峰值', renderFail: '這軌重剪失敗，播放的是上一版。關掉其他分頁再改一次參數試試。', rateFail: '這台電腦的聲卡設定不能用 48 kHz，錄音室沒辦法對齊時間。請換成新版 Chrome 或 Edge。', clipName: '錄音 {a}', langLabel: '語言', storageHint: '草稿', help: '說明',
+    tabFx: '效果鏈', tabTune: '手動修音', tuneClipTip: '點兩下人聲片段或按此手動修音', tuneToolbar: '手動修音工具列',
+    tuneSelect: '拖移', tuneSplit: '切音', tuneMerge: '合併', tuneSnap: '吸半音', tuneCompare: '原音對照',
+    tuneResetNote: '重設此音', tuneResetAll: '全部重設', tuneFit: '置中', tuneAudition: '試聽',
+    tuneNoClip: '請先選取或匯入人聲片段', tuneNoNotes: '這段沒有偵測到穩定音高', tuneBackingOnly: '伴奏軌不提供人聲修音',
+    tuneEdited: '已修 {a} 音', tuneReadoutEmpty: '共 {a} 音', tuneCanvasLabel: '手動修音鋼琴捲簾',
+    modeTitle: '選擇操作介面', modeLead: '之後隨時可以切換，不會遺失音檔。',
+    modeSimple: '手機簡化版', modeSimpleDesc: '快速錄音、一鍵混音與匯出，單手好按。',
+    modeFull: '完整介面', modeFullDesc: '多軌時間軸、手動逐音修音與全套細節參數。',
+    modeToSimple: '手機簡化版', modeToSimpleTip: '切換為手機簡化版',
+    modeToFull: '完整介面', modeToFullTip: '切換為完整介面',
+    tuneClipBtn: '修音'
   },
   en: {
     title: 'ScissorSound Cover Studio', studio: 'Cover studio', untitled: 'Untitled cover', local: 'Stays on this device', localTip: 'No account, no upload. This page cannot reach the network.',
@@ -66,7 +77,18 @@ export const STUDIO = {
     storageFull: 'Not enough space: your latest changes are not in the draft (the previous one is safe). Free some space; the next change will save again.', storageWrite: 'The draft did not save this time. It will retry on your next change.',
     draftBroken: 'Your last draft is damaged and cannot be opened (it was kept, not deleted). Starting fresh.', draftLoaded: 'Opened your last draft', newProject: 'New', newConfirm: 'Clear everything? The current draft will be deleted (export first if you want to keep it).',
     oldBrowser: 'This browser is too old for the studio. Please use a current Chrome or Edge.',
-    peak: 'Peak', renderFail: 'Rendering this track failed; you are hearing the previous version. Close other tabs and change a setting to retry.', rateFail: 'This audio device cannot run at 48 kHz, so the studio cannot keep time. Please use a current Chrome or Edge.', clipName: 'Take {a}', langLabel: 'Language', storageHint: 'Draft', help: 'Help'
+    peak: 'Peak', renderFail: 'Rendering this track failed; you are hearing the previous version. Close other tabs and change a setting to retry.', rateFail: 'This audio device cannot run at 48 kHz, so the studio cannot keep time. Please use a current Chrome or Edge.', clipName: 'Take {a}', langLabel: 'Language', storageHint: 'Draft', help: 'Help',
+    tabFx: 'Effects', tabTune: 'Manual pitch', tuneClipTip: 'Double-click a vocal clip or click here to edit notes', tuneToolbar: 'Manual pitch tools',
+    tuneSelect: 'Move', tuneSplit: 'Split note', tuneMerge: 'Merge', tuneSnap: 'Snap pitch', tuneCompare: 'Original',
+    tuneResetNote: 'Reset note', tuneResetAll: 'Reset all', tuneFit: 'Fit', tuneAudition: 'Preview',
+    tuneNoClip: 'Select or import a vocal clip first', tuneNoNotes: 'No voiced notes detected in this clip', tuneBackingOnly: 'Manual pitch is for vocal clips',
+    tuneEdited: '{a} edited', tuneReadoutEmpty: '{a} notes', tuneCanvasLabel: 'Manual pitch piano roll',
+    modeTitle: 'Choose your interface', modeLead: 'You can switch anytime without losing your audio.',
+    modeSimple: 'Simple mobile', modeSimpleDesc: 'Quick recording, one-tap mix, and export.',
+    modeFull: 'Full studio', modeFullDesc: 'Multi-track timeline, manual pitch editor, and full controls.',
+    modeToSimple: 'Simple', modeToSimpleTip: 'Switch to simple mobile',
+    modeToFull: 'Full UI', modeToFullTip: 'Switch to full studio',
+    tuneClipBtn: 'Pitch'
   },
   ja: {
     title: 'ScissorSound カバー録音スタジオ', studio: 'カバー録音', untitled: '無題のカバー', local: '音はこの端末だけ', localTip: 'アカウント不要・アップロードなし。このページはネットにつながりません',
@@ -99,7 +121,18 @@ export const STUDIO = {
     storageFull: '空き容量が足りず、最新の変更は下書きに入っていません（前の下書きは無事です）。空きを作れば次の変更で保存し直します。', storageWrite: '今回は下書きを保存できませんでした。次の変更でもう一度試します。',
     draftBroken: '前回の下書きが壊れていて開けません（削除せず残しています）。新しく始めます。', draftLoaded: '前回の下書きを開きました', newProject: '新規', newConfirm: 'すべて消しますか？今の下書きは削除されます（残したいなら先に書き出してください）。',
     oldBrowser: 'このブラウザは古すぎます。新しい Chrome か Edge を使ってください。',
-    peak: 'ピーク', renderFail: 'このトラックの処理に失敗しました。前のバージョンを再生しています。ほかのタブを閉じて設定を変えるともう一度試します。', rateFail: 'このオーディオ環境は 48 kHz で動かせないため、時間をそろえられません。新しい Chrome か Edge を使ってください。', clipName: 'テイク {a}', langLabel: '言語', storageHint: '下書き', help: 'ヘルプ'
+    peak: 'ピーク', renderFail: 'このトラックの処理に失敗しました。前のバージョンを再生しています。ほかのタブを閉じて設定を変えるともう一度試します。', rateFail: 'このオーディオ環境は 48 kHz で動かせないため、時間をそろえられません。新しい Chrome か Edge を使ってください。', clipName: 'テイク {a}', langLabel: '言語', storageHint: '下書き', help: 'ヘルプ',
+    tabFx: 'エフェクト', tabTune: '手動ピッチ', tuneClipTip: 'ボーカルクリップをダブルクリックまたはここから手動補正', tuneToolbar: '手動ピッチツール',
+    tuneSelect: '移動', tuneSplit: '分割', tuneMerge: '結合', tuneSnap: '半音吸着', tuneCompare: '原音比較',
+    tuneResetNote: 'この音を戻す', tuneResetAll: 'すべて戻す', tuneFit: '全体表示', tuneAudition: '試聴',
+    tuneNoClip: '先にボーカルクリップを選ぶか読み込んでください', tuneNoNotes: 'このクリップに安定した音程が見つかりません', tuneBackingOnly: '手動ピッチはボーカル専用です',
+    tuneEdited: '{a} 音補正', tuneReadoutEmpty: '{a} 音', tuneCanvasLabel: '手動ピッチのピアノロール',
+    modeTitle: '画面モードを選択', modeLead: 'あとからいつでも切り替えでき、音声は消えません。',
+    modeSimple: 'スマホ簡易版', modeSimpleDesc: 'すばやく録音・ワンタップミックス・書き出し。',
+    modeFull: 'フル画面', modeFullDesc: 'マルチトラック・手動ピッチ補正・詳細パラメータ。',
+    modeToSimple: '簡易版', modeToSimpleTip: 'スマホ簡易版に切り替え',
+    modeToFull: 'フル画面', modeToFullTip: 'フル画面に切り替え',
+    tuneClipBtn: 'ピッチ'
   },
   ko: {
     title: 'ScissorSound 커버곡 녹음실', studio: '커버곡 녹음실', untitled: '제목 없는 커버', local: '내 기기에만 저장', localTip: '계정도 업로드도 없어요. 이 페이지는 인터넷에 연결할 수 없습니다.',
@@ -132,7 +165,18 @@ export const STUDIO = {
     storageFull: '공간이 부족해 최근 변경이 초안에 저장되지 않았어요(이전 초안은 안전해요). 공간을 비우면 다음 변경 때 다시 저장합니다.', storageWrite: '이번에는 초안을 저장하지 못했어요. 다음 변경 때 다시 시도합니다.',
     draftBroken: '지난 초안이 손상되어 열 수 없어요(삭제하지 않고 따로 보관했어요). 새로 시작합니다.', draftLoaded: '지난 초안을 열었어요', newProject: '새로 만들기', newConfirm: '모두 지울까요? 지금 초안이 삭제됩니다(필요하면 먼저 내보내세요).',
     oldBrowser: '브라우저가 너무 오래되어 녹음실을 실행할 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.',
-    peak: '피크', renderFail: '이 트랙을 처리하지 못해 이전 버전을 재생하고 있어요. 다른 탭을 닫고 설정을 한 번 바꿔 다시 시도하세요.', rateFail: '이 오디오 장치는 48 kHz로 작동하지 않아 시간을 맞출 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.', clipName: '녹음 {a}', langLabel: '언어', storageHint: '초안', help: '도움말'
+    peak: '피크', renderFail: '이 트랙을 처리하지 못해 이전 버전을 재생하고 있어요. 다른 탭을 닫고 설정을 한 번 바꿔 다시 시도하세요.', rateFail: '이 오디오 장치는 48 kHz로 작동하지 않아 시간을 맞출 수 없어요. 최신 Chrome이나 Edge를 사용해 주세요.', clipName: '녹음 {a}', langLabel: '언어', storageHint: '초안', help: '도움말',
+    tabFx: '이펙트', tabTune: '수동 피치', tuneClipTip: '보컬 클립을 두 번 클릭하거나 눌러 수동 보정', tuneToolbar: '수동 피치 도구',
+    tuneSelect: '이동', tuneSplit: '음 분할', tuneMerge: '병합', tuneSnap: '반음 맞춤', tuneCompare: '원음 비교',
+    tuneResetNote: '이 음 초기화', tuneResetAll: '전체 초기화', tuneFit: '맞춤', tuneAudition: '미리 듣기',
+    tuneNoClip: '먼저 보컬 클립을 선택하거나 가져오세요', tuneNoNotes: '이 클립에서 감지된 음정이 없어요', tuneBackingOnly: '수동 피치는 보컬 클립 전용이에요',
+    tuneEdited: '{a}음 보정', tuneReadoutEmpty: '{a}개 음', tuneCanvasLabel: '수동 피치 피아노 롤',
+    modeTitle: '화면 모드를 선택하세요', modeLead: '언제든 다시 바꿀 수 있고 오디오는 유지돼요.',
+    modeSimple: '모바일 간편판', modeSimpleDesc: '빠른 녹음, 원탭 믹스, 간편 내보내기.',
+    modeFull: '전체 화면', modeFullDesc: '멀티트랙 타임라인, 수동 피치 편집, 세부 조작.',
+    modeToSimple: '간편판', modeToSimpleTip: '모바일 간편판으로 전환',
+    modeToFull: '전체 화면', modeToFullTip: '전체 화면으로 전환',
+    tuneClipBtn: '피치'
   },
   'zh-CN': {
     title: 'ScissorSound 翻唱录音室', studio: '翻唱录音室', untitled: '未命名翻唱', local: '声音只留本机', localTip: '不需账号、不上传，这个网页连不了网络',
@@ -165,7 +209,18 @@ export const STUDIO = {
     storageFull: '设备空间不够，最新的改动没存进草稿（上一份还在）。清出空间后，再改任何东西就会重新保存。', storageWrite: '草稿这次没保存成功，下次改动会再试。',
     draftBroken: '上次的草稿损坏了，打不开（已另外保留，没有删除）。现在从空白开始。', draftLoaded: '已打开上次的草稿', newProject: '新建', newConfirm: '确定清空？当前草稿会被删除（建议先导出）。',
     oldBrowser: '这个浏览器太旧，录音室跑不动。请换成新版 Chrome 或 Edge。',
-    peak: '峰值', renderFail: '这轨处理失败，播放的是上一版。关掉其他标签页再改一次参数试试。', rateFail: '这台电脑的声卡设置不能用 48 kHz，录音室没办法对齐时间。请换成新版 Chrome 或 Edge。', clipName: '录音 {a}', langLabel: '语言', storageHint: '草稿', help: '帮助'
+    peak: '峰值', renderFail: '这轨处理失败，播放的是上一版。关掉其他标签页再改一次参数试试。', rateFail: '这台电脑的声卡设置不能用 48 kHz，录音室没办法对齐时间。请换成新版 Chrome 或 Edge。', clipName: '录音 {a}', langLabel: '语言', storageHint: '草稿', help: '帮助',
+    tabFx: '效果链', tabTune: '手动修音', tuneClipTip: '双击人声片段或按此处手动修音', tuneToolbar: '手动修音工具栏',
+    tuneSelect: '拖动', tuneSplit: '切音', tuneMerge: '合并', tuneSnap: '吸半音', tuneCompare: '原音对照',
+    tuneResetNote: '重设此音', tuneResetAll: '全部重设', tuneFit: '居中', tuneAudition: '试听',
+    tuneNoClip: '请先选择或导入人声片段', tuneNoNotes: '这段没有检测到稳定音高', tuneBackingOnly: '伴奏轨不支持人声修音',
+    tuneEdited: '已修 {a} 音', tuneReadoutEmpty: '共 {a} 音', tuneCanvasLabel: '手动修音钢琴卷帘',
+    modeTitle: '选择操作界面', modeLead: '之后随时可以切换，不会丢失音频。',
+    modeSimple: '手机简化版', modeSimpleDesc: '快速录音、一键混音与导出，单手好按。',
+    modeFull: '完整界面', modeFullDesc: '多轨时间轴、手动逐音修音与全套细节参数。',
+    modeToSimple: '手机简化版', modeToSimpleTip: '切换为手机简化版',
+    modeToFull: '完整界面', modeToFullTip: '切换为完整界面',
+    tuneClipBtn: '修音'
   }
 };
 export const fill = (s, a, b) => String(s).replace('{a}', a).replace('{b}', b);

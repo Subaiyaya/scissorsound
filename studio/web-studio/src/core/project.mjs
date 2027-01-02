@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // 專案檔格式 v1（說明見 FORMAT.md）。這裡只有純資料與檢查，不碰瀏覽器，桌機版可以原封不動沿用。
 import {TOOLS, ORDER, defaults, PRESETS} from '../../../web/app/tools.mjs';
+import {checkTune} from './tune.mjs';
 
 export const FORMAT = 'scissorsound-studio-project', VERSION = 1, RATE = 48000, MAX_VOCALS = 4;
 export const COLORS = [['#FFAD78', '#241712'], ['#A8DDF0', '#122F45'], ['#F9D876', '#362709'], ['#D7B8F5', '#29153D']];
@@ -68,6 +69,8 @@ export function check(p) {
       if (!s) fail(`片段指到不存在的音檔 ${c.source}`);
       int(c.at, '片段位置'); int(c.offset, '片段起點'); int(c.length, '片段長度', 1);
       if (c.offset + c.length > s.frames) fail('片段超出音檔');
+      const tuneErr = checkTune(c.tune, s.frames);
+      if (tuneErr) fail(tuneErr);
     }
   }
   return p;

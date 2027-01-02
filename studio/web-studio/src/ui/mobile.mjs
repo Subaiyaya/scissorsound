@@ -32,10 +32,8 @@ const svg = name => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icon
 export function createMobile(h) {
   const {platform, engine, ui, art} = h;
   const root = document.getElementById('mapp'), inApp = isInApp(navigator.userAgent), able = canRun();
-  let M = MOBILE[h.lang], before = false, more = null, wait = '', asked = false, dirty = true, demo = null, level = 0, ready = null, wasRec = false;
+  let M = MOBILE[h.lang], before = false, more = null, wait = '', asked = false, dirty = true, demo = null, level = 0, ready = null, wasRec = false, active = false;
   const q = s => root.querySelector(s), P = h.project, dry = new Map();
-  document.documentElement.classList.add('m-on');
-  root.hidden = false;
 
   // ===== 狀態 =====
   const filled = () => P().tracks.some(t => t.clips.length);
@@ -62,6 +60,11 @@ export function createMobile(h) {
       platform.audio.toMixer({type: 'audio', id: `${id}#dry`, data}, data.map(x => x.buffer));
       dry.set(id, key);
     }
+  }
+  function clearDry() {
+    before = false;
+    if (!h.audioOn) { dry.clear(); return; }
+    for (const id of [...dry.keys()]) { dry.delete(id); platform.audio.toMixer({type: 'remove', id: `${id}#dry`}); }
   }
   async function setBefore(on) {
     before = on;
@@ -221,6 +224,7 @@ export function createMobile(h) {
   const name = t => { const s = P().sources[t.clips[0]?.source]?.name; return t.name || (s === 'demo-voice' ? M.demoVoice : s === 'demo-backing' ? M.demoBand : t.kind === 'backing' && s ? s : h.trackName(t)); };
   root.innerHTML = `<header class="m-top"><span class="brand-logo" aria-label="ScissorSound"><b>Scissor</b><b>Sound</b></span>
       <button type="button" class="m-lock" data-act="lock">${svg('lock')}<span></span></button>
+      <button type="button" class="m-mode" data-act="mode-full"><span class="m-mode-lbl"></span></button>
       <label class="m-lang">${svg('globe')}<select id="mLang"></select></label></header>
     <main class="m-main"></main><footer class="m-dock"></footer><div class="m-toast" role="status" aria-live="polite" hidden></div><dialog class="m-dlg"></dialog>`;
 
@@ -347,15 +351,16 @@ export function createMobile(h) {
     }
     for (const el of root.querySelectorAll('.m-ph')) el.style.left = `${at * 100}%`;
   }
-  function frame() {
+  function step() {
+    if (!active) return;
     if (!!ui.rec !== wasRec) { wasRec = !!ui.rec; dirty = true; }
     if (dirty) paintNow(); else if (ui.playing) tick();
-    requestAnimationFrame(frame);
   }
 
   // ===== 手指 =====
   const acts = {
     demo: runDemo, backing: () => bring('backing'), vocal: () => bring(h.vocals()[0].id), rec: askRecord, export: runExport, lock: () => toast(h.S.localTip, 5000),
+    'mode-full': () => { if (!wait) h.setMode('full'); },
     play: () => ui.playing ? h.stop() : play(), before: () => setBefore(true), after: () => setBefore(false),
     over: clearAll, undo: () => { toast(''); if (ui.rec || !h.doc().undo()) return; if (ui.playing) h.stop(); h.afterHistory(); },
     add: () => { let id; h.change('track', p => { const t = E.addVocal(p); if (!t) return false; id = t.id; }); if (id) ui.sel = id; paintNow(); q(`[data-track="${id}"]`)?.scrollIntoView({block: 'center', behavior: 'smooth'}); },
@@ -406,22 +411,39 @@ export function createMobile(h) {
   q('dialog').addEventListener('cancel', e => { if (q('dialog').dataset.locked) e.preventDefault(); });
   // 切到別的 App 或鎖螢幕：iOS 會停掉聲卡和麥克風，先把錄到的收好，不要留下壞掉的狀態。
   document.addEventListener('visibilitychange', () => {
+    if (!active) return;
     if (document.hidden) { if (ui.rec) stopRecord(); else if (ui.playing) h.stop(); }
     else if (wait && h.audioOn) platform.audio.start().catch(() => {});
   });
   platform.audio.onRecorder(m => { if (m.type === 'level') level = m.peak; });
   let width = innerWidth;
-  addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; filled() ? waves() : demoWave(); } });
+  addEventListener('resize', () => { if (active && innerWidth !== width) { width = innerWidth; filled() ? waves() : demoWave(); } });
+
+  function speak() {
+    M = MOBILE[h.lang];
+    q('.m-lock span').textContent = M.lock; q('.m-lock').setAttribute('aria-label', h.S.local);
+    q('.m-mode-lbl').textContent = h.S.modeToFull; q('.m-mode').setAttribute('aria-label', h.S.modeToFullTip);
+    q('#mLang').innerHTML = h.langOptions(); q('#mLang').setAttribute('aria-label', h.S.langLabel);
+    if (active) paintNow();
+  }
+  function setActive(on) {
+    active = !!on;
+    document.documentElement.classList.toggle('m-on', active);
+    root.hidden = !active;
+    if (!active) {
+      clearDry();
+      const d = q('dialog');
+      if (d?.open && !d.dataset.locked) d.close();
+      return;
+    }
+    cache.clear();
+    dirty = true;
+    speak();
+    requestAnimationFrame(() => { if (active) { filled() ? waves() : demoWave(); tick(); } });
+  }
 
   return {
-    paint, tick, toast, mixTracks, micFail, micReady,
-    get M() { return M; }, get before() { return before; },
-    speak() {
-      M = MOBILE[h.lang];
-      q('.m-lock span').textContent = M.lock; q('.m-lock').setAttribute('aria-label', h.S.local);
-      q('#mLang').innerHTML = h.langOptions(); q('#mLang').setAttribute('aria-label', h.S.langLabel);
-      paintNow();
-    },
-    start() { requestAnimationFrame(frame); }
+    paint, tick, toast, mixTracks, micFail, micReady, clearDry, setActive, step, speak,
+    get M() { return M; }, get before() { return before; }
   };
 }

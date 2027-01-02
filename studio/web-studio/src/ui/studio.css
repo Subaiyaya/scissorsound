@@ -68,3 +68,380 @@ html[lang=zh-Hans-CN]{--font:"SS Sans Latin","Microsoft YaHei","PingFang SC","No
 .proj-pill{min-width:96px}.proj-name{min-width:0}
 @media(max-width:1400px){.studio-tag,.local-pill span{display:none}}
 .tool-sticker{width:max-content;max-width:none}
+
+/* ===== 手動逐音修音面板（與暖色剪紙工具架一脈相承）===== */
+.rack-mode-tabs{display:inline-flex;align-items:center;border:2px solid var(--ink);background:var(--card);box-shadow:2px 2px 0 var(--ink);overflow:hidden}
+.rack-tab{height:26px;padding:0 10px;border:0;background:transparent;color:var(--ink);font-size:12px;font-weight:900;white-space:nowrap}
+.rack-tab+.rack-tab{border-left:2px solid var(--ink)}
+.rack-tab[aria-selected="true"]{background:var(--ink);color:var(--yellow)}
+.rack-tab[aria-selected="false"]:hover{background:rgba(255,208,69,.32)}
+.clip-tune-badge{display:inline-flex;align-items:center;gap:2px;margin-left:6px;padding:0 5px;background:var(--yellow);color:var(--ink);border:1.5px solid var(--ink);font-size:10px;font-weight:900;line-height:14px;border-radius:2px;flex:none}
+#pitchEditor,.ss-pitcheditor{display:flex;flex-direction:column;flex:1;min-height:0}
+.pe-bar{display:flex;align-items:center;gap:8px;padding:6px 14px;border-bottom:2px solid var(--ink);background:#E7E0D0;flex:none;overflow-x:auto}
+.pe-group{display:inline-flex;align-items:center;gap:5px;flex:none}
+.pe-right{display:inline-flex;align-items:center;gap:5px;margin-left:auto;flex:none}
+.pe-clip-pill{display:inline-flex;align-items:center;height:25px;padding:0 8px;background:var(--card);border:2px solid var(--ink);font-size:12px;font-weight:900;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pe-bar .mini-btn{min-inline-size:26px;min-block-size:25px}
+.pe-bar .mini-btn.pe-play[aria-pressed="true"]{background:#216E59;color:#fff}
+.pe-bar .mini-btn.pe-orig[aria-pressed="true"]{background:var(--yellow);color:var(--ink)}
+.pe-bar .mini-btn.danger:not(:disabled):hover{background:var(--red);color:#fff}
+.pe-readout{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12px;font-weight:900;padding:2px 8px;background:var(--card);border:2px solid var(--ink);color:var(--ink);white-space:nowrap}
+.pe-readout:empty{display:none}
+.pe-stage{position:relative;flex:1;min-height:0;background:var(--card);overflow:hidden}
+.pe-canvas{display:block;width:100%;height:100%;touch-action:none}
+.pe-empty{position:absolute;inset:0;display:grid;place-items:center;background:rgba(255,250,240,.86);font-size:13.5px;font-weight:900;color:var(--ink-soft);pointer-events:none}
+
+/* ===== 對話框防底層捲動連鎖（Modern Web Guidance）===== */
+dialog:modal{overscroll-behavior:contain}
+dialog::backdrop{overflow:hidden;overscroll-behavior:contain}
+dialog.ss-dialog{max-height:90dvh;overflow:auto}
+
+/* ===== 片段單點修音鈕（桌機隱藏、手機完整介面顯示）===== */
+.clip-hdr-r{display:inline-flex;align-items:center;gap:4px;flex:none}
+.clip-tune-btn{display:none}
+.mode-switch-btn{background:var(--sky);color:var(--ink)}
+.quick-tune-btn{background:var(--yellow);color:var(--ink)}
+
+/* ===== 手機首次介面選擇對話框 ===== */
+html.mode-choosing,html.mode-choosing body{background:var(--grain),var(--paper)}
+dialog.mode-dlg{
+  width:min(540px,calc(100vw - 24px));
+  max-height:92dvh;
+  margin:auto;
+  padding:0;
+  border:3px solid var(--ink);
+  background:var(--grain),var(--card);
+  color:var(--ink);
+  box-shadow:6px 6px 0 var(--ink);
+  overflow:auto;
+}
+dialog.mode-dlg::backdrop{background:rgba(25,24,21,.64)}
+.mode-dlg-box{
+  container:mode-dlg / inline-size;
+  display:grid;
+  gap:14px;
+  padding:18px 16px max(18px,env(safe-area-inset-bottom));
+}
+.mode-dlg-head{display:grid;gap:6px;justify-items:start}
+.mode-dlg-head .brand-logo{font-size:16px}
+.mode-dlg-title{margin:2px 0 0;font-size:21px;font-weight:900;line-height:1.25;text-wrap:balance}
+.mode-dlg-lead{margin:0;font-size:13.5px;font-weight:700;line-height:1.45;color:var(--ink-soft);text-wrap:pretty}
+.mode-choices{display:grid;grid-template-columns:minmax(0,1fr);gap:11px;margin:0}
+.mode-card{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-height:76px;
+  padding:13px 14px;
+  border:3px solid var(--ink);
+  background:var(--card);
+  color:var(--ink);
+  text-align:left;
+  box-shadow:4px 4px 0 var(--ink);
+  touch-action:manipulation;
+}
+.mode-card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.mode-card.simple{background:#FFF4CE}
+.mode-card.full{background:#FFFAF0}
+.mode-card-badge{
+  display:grid;
+  place-items:center;
+  width:46px;
+  height:46px;
+  flex:none;
+  border:2.5px solid var(--ink);
+  background:var(--yellow);
+  color:var(--ink);
+}
+.mode-card.full .mode-card-badge{background:var(--ink);color:var(--yellow)}
+.mode-card-badge svg{width:24px;height:24px;fill:currentColor}
+.mode-card-copy{display:grid;gap:3px;min-width:0}
+.mode-card-copy strong{font-size:17px;font-weight:900;line-height:1.25}
+.mode-card-copy small{font-size:13px;font-weight:700;line-height:1.4;color:var(--ink-soft);text-wrap:pretty}
+@container mode-dlg (inline-size >= 450px){
+  .mode-dlg-box{gap:10px;padding:14px 16px}
+  .mode-dlg-title{font-size:19px}
+  .mode-choices{grid-template-columns:1fr 1fr}
+  .mode-card{min-height:84px;align-items:flex-start}
+}
+
+/* ===== 手機完整介面（html.phone-full）：桌機完全不套用，直式 360/390 與橫放 800/844 皆可觸控操作 ===== */
+html.phone-full,html.phone-full body{
+  height:auto;
+  min-height:100%;
+  overflow:visible;
+  background:var(--canvas);
+  -webkit-text-size-adjust:100%;
+  text-size-adjust:100%;
+  scroll-padding-top:104px;
+}
+html.phone-full .studio-shell{
+  display:flex;
+  flex-direction:column;
+  height:auto;
+  min-height:100dvh;
+  width:100%;
+  max-width:100%;
+  overflow:visible;
+  touch-action:manipulation;
+}
+html.phone-full .topbar{
+  position:sticky;
+  top:0;
+  z-index:30;
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:5px 6px;
+  height:auto;
+  padding:max(5px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 5px max(6px,env(safe-area-inset-left));
+  overflow:visible;
+}
+html.phone-full .top-left{order:1;gap:4px;flex:0 0 auto;min-width:0}
+html.phone-full .top-right{order:2;gap:4px;flex:0 0 auto;margin-left:auto}
+html.phone-full .transport{
+  order:3;
+  display:flex !important;
+  align-items:center;
+  gap:5px;
+  flex:1 0 100%;
+  overflow-x:auto;
+  padding:1px 0;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+html.phone-full .transport::-webkit-scrollbar{display:none}
+html.phone-full .studio-tag,html.phone-full .local-pill,html.phone-full .proj-pill{display:none !important}
+html.phone-full .brand-logo{font-size:13px}
+html.phone-full .brand-logo b{padding:3px 4px 4px}
+html.phone-full .topbar .t-btn{min-height:36px;height:36px;padding:0 9px;font-size:12px;box-shadow:2px 2px 0 var(--ink);flex:none}
+html.phone-full .topbar .t-btn.icon-only{width:36px;padding:0}
+html.phone-full .mode-switch-btn:not([hidden]){display:inline-flex !important;padding:0 7px;font-size:11.5px}
+html.phone-full .export-btn{padding:0 8px;font-size:11.5px}
+html.phone-full .lang-pill{height:36px;padding:0 2px 0 5px}
+html.phone-full .lang-sel{font-size:12px}
+html.phone-full .time-box{height:36px;padding:0 7px;flex:none}
+html.phone-full .time-cur{font-size:14.5px}
+html.phone-full .bpm-box{height:36px;flex:none}
+html.phone-full .bpm-val{padding:0 6px;font-size:12.5px}
+html.phone-full .metro-btn{padding:0 7px;font-size:11.5px}
+@media(max-width:440px){html.phone-full .lang-pill svg{display:none}html.phone-full .lang-pill{padding:0 2px 0 4px}}
+
+/* 子工具列：完整保留所有按鈕並支援橫向滑動，不裁切不隱藏 */
+html.phone-full .subbar{
+  display:flex !important;
+  flex-wrap:nowrap;
+  align-items:center;
+  gap:6px;
+  padding:6px max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+  min-height:48px;
+}
+html.phone-full .subbar::-webkit-scrollbar{display:none}
+html.phone-full .sub-left,html.phone-full .sub-right,html.phone-full .sub-acts,html.phone-full .edit-group,html.phone-full .master-strip{
+  display:flex !important;
+  align-items:center;
+  gap:6px;
+  padding:0;
+  border:0;
+  flex:none;
+}
+html.phone-full .track-count{display:none}
+html.phone-full .subbar .mini-btn,html.phone-full .lat-chip{
+  min-height:36px;
+  height:36px;
+  padding:0 10px;
+  font-size:12.5px;
+  font-weight:900;
+  flex:none;
+}
+html.phone-full .quick-tune-btn:not([hidden]){display:inline-flex !important}
+html.phone-full .master-meter-wrap{gap:5px}
+html.phone-full .master-meter{width:56px}
+
+/* 多軌時間軸：標頭保留靜音／獨奏／錄音待命／音量／刪除，片段支援單點修音 */
+html.phone-full{--hdr-w:136px}
+html.phone-full .workspace{
+  display:grid;
+  grid-template-columns:var(--hdr-w) minmax(0,1fr);
+  min-height:228px;
+  max-height:44dvh;
+  flex:none;
+  overflow:hidden;
+}
+html.phone-full .ruler-corner,html.phone-full .ruler{height:26px}
+html.phone-full .r-cell{display:flex !important;font-size:10px;padding:2px 4px}
+html.phone-full .th-row{
+  height:88px;
+  padding:6px 6px 5px 10px;
+  justify-content:space-between;
+  gap:3px;
+}
+html.phone-full .th-top{display:flex;align-items:center;gap:4px}
+html.phone-full .th-tag{display:none}
+html.phone-full .th-fx-badge{display:none}
+html.phone-full .th-name{font-size:12px}
+html.phone-full .th-x{width:24px;height:24px;flex:none}
+html.phone-full .th-mid{display:flex !important;gap:4px}
+html.phone-full .trk-btn{display:grid !important;width:28px;height:24px;font-size:11px}
+html.phone-full .th-meter{display:none}
+html.phone-full .th-bot{display:grid !important;grid-template-columns:1fr auto;gap:4px;align-items:center}
+html.phone-full .th-bot .pan-range,html.phone-full .th-bot .th-pan-txt{display:none}
+html.phone-full .th-db{font-size:10.5px}
+html.phone-full .add-track-row{display:flex !important;min-height:42px;height:42px;font-size:12px;padding:0 6px}
+html.phone-full .lane{height:88px}
+html.phone-full .lane-empty-footer{display:none !important}
+html.phone-full .th-row.empty-hdr,html.phone-full .lane.empty-lane{height:122px !important}
+html.phone-full .lane.empty-lane{padding:8px 10px}
+html.phone-full .lane.empty-lane .drop-zone{
+  position:sticky;
+  left:8px;
+  width:min(320px,calc(100vw - var(--hdr-w) - 18px));
+  flex-direction:column;
+  align-items:stretch;
+  gap:8px;
+  padding:10px 12px;
+}
+html.phone-full .dz-ico{display:none}
+html.phone-full .dz-title{font-size:13.5px}
+html.phone-full .dz-sub{font-size:11.5px}
+html.phone-full .dz-acts{flex-wrap:wrap;gap:6px}
+html.phone-full .dz-acts .t-btn{min-height:38px;height:38px;padding:0 10px;font-size:12.5px;flex:1 1 auto}
+html.phone-full .clip{top:4px;bottom:4px;border-width:2px}
+html.phone-full .clip-hdr{height:24px;padding:0 3px 0 5px;font-size:11px;gap:4px}
+html.phone-full .clip-hdr>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:1 1 auto}
+html.phone-full .clip-tune-badge{display:none}
+html.phone-full .clip canvas{height:calc(100% - 24px)}
+html.phone-full .clip-tune-btn{
+  display:inline-flex !important;
+  align-items:center;
+  height:19px;
+  padding:0 5px;
+  border:1.5px solid var(--ink);
+  background:var(--yellow);
+  color:var(--ink);
+  font-size:10px;
+  font-weight:900;
+  line-height:1;
+  flex:none;
+}
+html.phone-full .clip-tune-btn.edited{background:var(--red);color:#fff;border-color:var(--yellow)}
+
+/* 下半工具架與手動修音鋼琴捲簾 */
+html.phone-full .rack{
+  display:flex;
+  flex-direction:column;
+  flex:1 0 auto;
+  min-height:380px;
+  border-top:3px solid var(--ink);
+  padding-bottom:max(18px,env(safe-area-inset-bottom));
+  overflow:visible;
+}
+html.phone-full .rack-top{
+  height:auto;
+  flex-wrap:wrap;
+  gap:6px 8px;
+  padding:8px max(10px,env(safe-area-inset-right)) 8px max(10px,env(safe-area-inset-left));
+}
+html.phone-full .rack-who{display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+html.phone-full .rack-label{display:none}
+html.phone-full .rack-tab{height:36px;padding:0 12px;font-size:13px}
+html.phone-full .bypass-all-btn:not([hidden]){display:inline-flex !important;align-items:center;height:36px;padding:0 10px;font-size:12px}
+html.phone-full .presets-bar{width:100%;padding:2px 0 4px}
+html.phone-full .preset-chip{height:36px;padding:0 12px;font-size:12.5px}
+html.phone-full .empty-toolbox{grid-template-columns:1fr;padding:10px}
+html.phone-full .chain-strip{padding:12px 10px 8px;gap:6px}
+html.phone-full .tool-sticker{min-width:142px;max-width:none;padding:8px 9px}
+html.phone-full .add-tool-btn{min-width:70px;height:52px}
+html.phone-full .tool-editor-wrap{padding:4px 10px 12px;overflow:visible}
+html.phone-full .tool-card{
+  grid-template-columns:minmax(0,1fr);
+  gap:10px;
+  padding:12px;
+  overflow:visible;
+}
+html.phone-full .tc-info{
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  padding:0 0 8px;
+  border-right:0;
+  border-bottom:2px dashed rgba(25,24,21,.25);
+}
+html.phone-full .tc-head img{width:40px;height:40px}
+html.phone-full .tc-nick{font-size:15.5px}
+html.phone-full .tc-role{display:none}
+html.phone-full .tc-foot{margin-top:0}
+html.phone-full .tc-foot .mini-btn{height:34px;padding:0 10px;font-size:12px}
+html.phone-full .tc-body.with-viz{grid-template-columns:minmax(0,1fr);gap:10px}
+html.phone-full .eq-viz-box{height:124px;min-height:124px}
+html.phone-full .tc-controls{max-height:none;overflow:visible}
+html.phone-full .params-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+html.phone-full .more-btn{display:inline-block !important;min-height:36px;padding:6px 0;font-size:13px}
+html.phone-full input[type="range"].ss-range{block-size:36px;--slider-thumb-size:22px;--slider-track-size:6px}
+html.phone-full .th-bot input[type="range"].ss-range.dark-range{block-size:24px;--slider-thumb-size:15px}
+html.phone-full .band-chip{width:34px;height:34px;font-size:12.5px}
+
+/* 手機手動修音工具列與鋼琴捲簾：不裁切、無手勢陷阱 */
+html.phone-full #pitchEditor,html.phone-full .ss-pitcheditor{flex:0 0 auto;min-height:330px}
+html.phone-full .pe-bar{
+  gap:6px;
+  padding:8px 10px;
+  overflow-x:auto;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+html.phone-full .pe-bar::-webkit-scrollbar{display:none}
+html.phone-full .pe-bar .mini-btn{min-inline-size:38px;min-block-size:38px;height:38px;padding:0 10px;font-size:12.5px}
+html.phone-full .pe-clip-pill{height:34px;font-size:12px;max-width:none;flex:none}
+html.phone-full .pe-readout{font-size:12px;padding:6px 8px}
+html.phone-full .pe-stage{height:286px;min-height:260px;flex:none}
+
+/* 手機對話框（匯出、延遲、加工具） */
+html.phone-full dialog.ss-dialog{width:min(520px,calc(100vw - 20px));padding:18px 16px max(16px,env(safe-area-inset-bottom))}
+html.phone-full .picker-grid{grid-template-columns:1fr}
+html.phone-full .pick-tool-btn{min-height:48px;padding:8px 10px}
+html.phone-full .dlg-acts .t-btn{min-height:44px;height:44px;padding:0 14px}
+
+/* 359px 以下極窄螢幕（320px）微調頂列不換行 */
+@media(max-width:359px){
+  html.phone-full{--hdr-w:116px}
+  html.phone-full .brand-logo{font-size:13px}
+  html.phone-full .brand-logo b{padding:3px 4px 4px}
+  html.phone-full .topbar .t-btn{padding:0 7px;font-size:11.5px}
+  html.phone-full .lang-pill svg{display:none}
+}
+
+/* 橫放手機（如 800×360、844×390）：頂列壓單排、工作區與鋼琴捲簾同屏可見 */
+@media(min-width:640px) and (max-height:500px){
+  html.phone-full{--hdr-w:168px;scroll-padding-top:50px}
+  html.phone-full .topbar{flex-wrap:nowrap;gap:4px;padding:4px max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left))}
+  html.phone-full .brand-logo{font-size:12.5px}
+  html.phone-full .brand-logo b{padding:3px 4px}
+  html.phone-full .transport{order:2;flex:1 1 auto;min-width:0;gap:4px}
+  html.phone-full .top-right{order:3;margin-left:0;gap:4px}
+  html.phone-full .topbar .t-btn{min-height:36px;height:36px;padding:0 7px;font-size:11.5px}
+  html.phone-full .topbar .t-btn.icon-only{width:36px}
+  html.phone-full .lang-pill,html.phone-full .time-box,html.phone-full .bpm-box{height:36px}
+  html.phone-full .lang-pill svg{display:none}
+  html.phone-full .time-box{padding:0 6px}
+  html.phone-full .time-cur{font-size:13.5px}
+  html.phone-full .bpm-val{padding:0 5px;font-size:12px}
+  html.phone-full .metro-btn{padding:0 5px;font-size:11px}
+  html.phone-full .workspace{min-height:118px;max-height:34dvh}
+  html.phone-full .th-row,html.phone-full .lane{height:64px}
+  html.phone-full .th-row{padding:4px 6px 4px 10px}
+  html.phone-full .rack{min-height:240px}
+  html.phone-full .rack-top{padding:5px 8px}
+  html.phone-full .rack-tab{height:32px;padding:0 10px;font-size:12px}
+  html.phone-full #pitchEditor,html.phone-full .ss-pitcheditor{min-height:220px}
+  html.phone-full .pe-bar{padding:5px 8px}
+  html.phone-full .pe-bar .mini-btn{min-inline-size:34px;min-block-size:34px;height:34px;padding:0 8px;font-size:12px}
+  html.phone-full .pe-stage{height:185px;min-height:170px}
+  html.phone-full .params-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  html.phone-full .picker-grid{grid-template-columns:1fr 1fr}
+}

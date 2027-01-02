@@ -4,6 +4,7 @@
 import {projectFrames} from './project.mjs';
 import {assemble} from './timeline.mjs';
 import {Mixer} from './mix.mjs';
+import {hasActiveTune, tuneKey} from './tune.mjs';
 
 // 每軌只留目前這份成品（4 分鐘立體聲一份約 92 MB）。復原時重算，但有存檔點與預覽，播放頭附近馬上聽得到。
 const KEEP_FOCUS = 1, KEEP_OTHER = 1;
@@ -19,10 +20,11 @@ export function trackChannels(t, meta) {
   const n = Math.max(1, ...t.clips.map(c => meta[c.source]?.channels ?? 1));
   return t.kind === 'backing' || n === 2 || activeSlots(t).some(s => s.id === 'space') ? 2 : 1;
 }
-// 乾聲的身分：片段與聲道沒變，乾聲就一樣（存檔點靠它判斷能不能接著用）。
+// 乾聲的身分：片段、手動修音與聲道沒變，乾聲就一樣（存檔點靠它判斷能不能接著用）。
+const clipSig = c => { const tk = tuneKey(c.tune); return tk ? [c.source, c.at, c.offset, c.length, tk] : [c.source, c.at, c.offset, c.length]; };
 export function inputKey(t, p) {
   const end = Math.max(0, ...t.clips.map(c => c.at + c.length));
-  return JSON.stringify({clips: t.clips.map(({source, at, offset, length}) => [source, at, offset, length]), channels: trackChannels(t, p.sources), frames: end ? end + tail(t, p.rate) : 0});
+  return JSON.stringify({clips: t.clips.map(clipSig), channels: trackChannels(t, p.sources), frames: end ? end + tail(t, p.rate) : 0});
 }
 // 新舊兩條鏈第一個不一樣的位置（改了哪一款）；完全一樣回傳 -1。
 export function firstChange(a, b) {
@@ -31,7 +33,7 @@ export function firstChange(a, b) {
 }
 export function trackKey(t, p) {
   const end = Math.max(0, ...t.clips.map(c => c.at + c.length));
-  return JSON.stringify({clips: t.clips.map(({source, at, offset, length}) => [source, at, offset, length]), slots: activeSlots(t),
+  return JSON.stringify({clips: t.clips.map(clipSig), slots: activeSlots(t),
     channels: trackChannels(t, p.sources), frames: end ? end + tail(t, p.rate) : 0, rate: p.rate});
 }
 
@@ -109,9 +111,9 @@ export class Engine {
         job.started = true;
         this.onState(t.id, this.status(t.id));
         const frames = JSON.parse(key).frames, channels = trackChannels(t, p.sources);
-        // 沒開工具、只有一段從頭到尾沒剪過的音檔（常見的伴奏）：直接用音檔本身，不另外複製一份。
+        // 沒開工具、只有一段從頭到尾沒剪過也沒手動修音的音檔（常見的伴奏）：直接用音檔本身，不另外複製一份。
         const c0 = t.clips[0], src = c0 && this.sources.get(c0.source);
-        const whole = !this.sink.owns && !slots.length && t.clips.length === 1 && c0.at === 0 && c0.offset === 0 && src && c0.length === src[0].length && frames === c0.length && src.length === channels;
+        const whole = !this.sink.owns && !slots.length && t.clips.length === 1 && !hasActiveTune(c0.tune) && c0.at === 0 && c0.offset === 0 && src && c0.length === src[0].length && frames === c0.length && src.length === channels;
         const audio = whole ? [...src] : assemble(t.clips, Object.fromEntries(t.clips.map(c => [c.source, this.sources.get(c.source)])), p.sources, frames, channels, p.rate);
         const f = this.focus;
         const preview = focused && oldKey && f && f.to > f.from ? {t0: f.from, t1: f.to} : null;

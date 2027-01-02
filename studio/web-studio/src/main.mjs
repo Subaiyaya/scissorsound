@@ -16,9 +16,18 @@ const test = {};
 if (q.has('loopback')) test.loopback = Number(q.get('loopback'));
 if (q.has('nostorage')) test.noStorage = true;
 if (q.has('mute')) test.gain = 0;
+const validMode = v => v === 'full' || v === 'simple' ? v : null;
+const savedMode = () => {
+  if (test.noStorage) return null;
+  try { return validMode(localStorage.getItem('ss-ui-mode')); } catch { return null; }
+};
+const keepMode = m => {
+  if (test.noStorage || !validMode(m)) return;
+  try { localStorage.setItem('ss-ui-mode', m); } catch {}
+};
 const platform = browserPlatform({wasm, code: {worker: text('code-worker'), mixer: text('code-mixer'), recorder: text('code-recorder')}, test, phone: isPhone()});
 const lang = pickLang(q.get('lang'), savedLang(), navigator.languages ?? [navigator.language]);
-startStudio(platform, {art, eqModule: wasm.eq, demo: () => new Blob([bytes('demo-voice')], {type: 'audio/mpeg'}), lang, onLang: keepLang}).then(s => { window.__studio = s; }, e => {
+startStudio(platform, {art, eqModule: wasm.eq, demo: () => new Blob([bytes('demo-voice')], {type: 'audio/mpeg'}), lang, onLang: keepLang, savedMode: savedMode(), onMode: keepMode}).then(s => { window.__studio = s; }, e => {
   document.body.insertAdjacentHTML('beforeend', `<p class="fatal" role="alert">${String(e?.message ?? e).replace(/</g, '&lt;')}</p>`);
   console.error(e);
 });

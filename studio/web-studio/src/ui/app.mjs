@@ -6,13 +6,15 @@ import {TOOLS, ORDER} from '../../../web/app/tools.mjs';
 import {emptyProject, track, projectFrames, newId, findClip, MAX_VOCALS} from '../core/project.mjs';
 import * as E from '../core/edit.mjs';
 import {Doc} from '../core/doc.mjs';
-import {Engine} from '../core/engine.mjs';
+import {Engine, activeSlots, trackChannels, tail} from '../core/engine.mjs';
 import {DraftStore, MemoryKV} from '../core/draft.mjs';
-import {peaks, PEAK_HOP, snap, beatFrames} from '../core/timeline.mjs';
+import {assemble, peaks, PEAK_HOP, snap, beatFrames} from '../core/timeline.mjs';
+import {analyzeSource, hasActiveTune} from '../core/tune.mjs';
 import {probe, detect, placeTake} from '../core/latency.mjs';
 import {wav24Writer} from '../core/wav.mjs';
 import {EqProbe} from '../core/probe.mjs';
 import {createToolRack} from './toolrack.mjs';
+import {createPitchEditor} from './pitcheditor.mjs';
 import {GRAPHS} from './graphs.mjs';
 import {createMobile, isPhone} from './mobile.mjs';
 
@@ -23,22 +25,27 @@ const fmtDb = v => `${v >= 0 ? '+' : ''}${v.toFixed(1)} dB`;
 const fmtPan = v => Math.round(v * 50) === 0 ? 'C' : v < 0 ? `L${Math.round(-v * 50)}` : `R${Math.round(v * 50)}`;
 const MAX_FILE_FRAMES = 12 * 60 * 48000;
 
-export async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang}) {
+export async function startStudio(platform, {art, eqModule, demo, lang: wanted, onLang, savedMode = null, onMode = null}) {
   const langs = LANG_ORDER;
   let lang = langs.includes(wanted) ? wanted : 'en';
   let S = STUDIO[lang], L = LANGS[lang];
   const RATE = 48000;
 
-  // 手機：同一套引擎、草稿、錄音與匯出，換成直式的畫面（mobile.mjs）。mob 有值時，下面的桌機畫面一律不畫。
-  const phone = isPhone();
-  let mob = null;
+  // 手機可於「手機簡化版」與「完整介面」之間免重載即時切換；桌機固定為完整介面不跳選擇窗。
+  const phoneDevice = isPhone();
+  let mode = phoneDevice ? (savedMode === 'full' || savedMode === 'simple' ? savedMode : null) : 'full';
+  let mob = null, fullReady = false;
+  const isSimple = () => mode === 'simple' && !!mob;
+  const isFull = () => mode === 'full' && fullReady;
   const langOptions = () => langs.map(k => `<option value="${k}" lang="${k}"${k === lang ? ' selected' : ''}>${esc(LANGS[k].name)}</option>`).join('');
   const htmlLang = () => ({'zh-TW': 'zh-Hant-TW', 'zh-CN': 'zh-Hans-CN'})[lang] ?? lang;
-  $('shell').hidden = phone;
+  $('shell').hidden = true;
 
   const ui = {sel: null, clip: null, band: 6, more: false, zoom: 40, playing: false, rec: null, pos: 0, loop: false, busy: {}, storage: 'ok',
-    meters: {tracks: {}, L: 0, R: 0, acted: 0}, processing: false, focus: null, curve: null, curveKey: ''};
+    meters: {tracks: {}, L: 0, R: 0, acted: 0}, processing: false, focus: null, curve: null, curveKey: '',
+    rackMode: 'fx', tuneClip: null, tuneCompare: false};
   const sourcePeaks = new Map();
+  const origCompare = new Map(); // 音軌編號 → 已送進混音器的原音對照 key（僅預覽，不進匯出）
 
   // 混音器那邊：聲卡還沒開（要等使用者按一下）就先留著，開了再一起送。
   const patches = new Map();
@@ -98,22 +105,33 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   else if (loaded.error) { ui.storage = 'off'; }
   if (loaded.project) {
     for (const [id, a] of loaded.audio) { engine.addSource(id, a); sourcePeaks.set(id, peaks(a)); }
-    doc = new Doc(loaded.project, {onChange: changed, limit: phone ? 12 : 200});
+    doc = new Doc(loaded.project, {onChange: changed, limit: phoneDevice ? 30 : 200});
     notice = S.draftLoaded;
   } else {
     const blank = emptyProject('');
-    if (phone) blank.metronome = false; // 手機播放時不放節拍器，錄音的預備拍還是有
-    doc = new Doc(blank, {onChange: changed, limit: phone ? 12 : 200});
+    if (phoneDevice) blank.metronome = false; // 手機播放時不放節拍器，錄音的預備拍還是有
+    doc = new Doc(blank, {onChange: changed, limit: phoneDevice ? 30 : 200});
   }
   if (ui.storage === 'ok') platform.storage.persist();
   const P = () => doc.project;
   ui.sel = P().tracks.find(t => t.kind === 'vocal')?.id ?? 'backing';
 
-  // 工具鏈元件
+  // 工具鏈與手動修音元件（完整介面首次開啟時才建，不影響簡化版啟動速度）
   const rackText = () => ({tools: L.tools, eqTypes: L.eqTypes, roots: L.roots, scales: L.scales, ui: S});
-  let rack = phone ? null : createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
-  let eqProbe = null;
-  if (!phone) EqProbe.open(eqModule, RATE).then(p => { eqProbe = p; paintRack(); });
+  let rack = null, pitchEditor = null, eqProbe = null;
+  function ensureFullUi() {
+    if (fullReady) return;
+    fullReady = true;
+    rack = createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
+    pitchEditor = createPitchEditor($('pitchEditor'), {text: S, onAction: pitchAction});
+    EqProbe.open(eqModule, RATE).then(p => { eqProbe = p; if (isFull()) paintRack(); });
+  }
+  function ensureMobileUi() {
+    if (mob) return mob;
+    mob = createMobile({platform, engine, ui, art, demo, sourcePeaks, get S() { return S; }, get L() { return L; }, get lang() { return lang; }, get audioOn() { return audioOn; }, project: P, doc: () => doc,
+      langOptions, setLang, setMode, vocals, trackName, trackTag, busyText, change, importFiles, ensureAudio, sendParams, sync, play, stop, seek, record, stopRecording, renderWav, afterHistory});
+    return mob;
+  }
 
   // ===== 存檔與重剪排程 =====
   let saveTimer = 0, syncTimer = 0;
@@ -133,6 +151,7 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     engine.dropUnused(doc.referenced());
     focus();
     engine.sync(P()).catch(e => toast(String(e?.message ?? e)));
+    syncOrigCompare().catch(() => {});
     sendParams();
   }
   async function save() {
@@ -144,20 +163,64 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     try { const ok = doc.change(label, fn, merge); return ok; } catch (e) { toast(String(e?.message ?? e)); return false; }
   }
 
-  // ===== 文字 =====
-  function applyLang() {
-    S = STUDIO[lang]; L = LANGS[lang];
-    document.documentElement.lang = htmlLang();
-    document.title = S.title;
-    if (mob) return mob.speak();
+  // ===== 文字與介面模式切換 =====
+  function applyModeDlgLang() {
+    const dlg = $('modeDlg');
+    if (!dlg) return;
+    dlg.querySelectorAll('[data-t]').forEach(el => { el.textContent = S[el.dataset.t]; });
+  }
+  function applyFullLang() {
+    if (!fullReady) return;
     document.querySelectorAll('[data-t]').forEach(el => { el.textContent = S[el.dataset.t]; });
     document.querySelectorAll('[data-tip]').forEach(el => { el.title = S[el.dataset.tip]; el.setAttribute('aria-label', S[el.dataset.tip]); });
     $('langSel').innerHTML = langOptions(); $('langSel').setAttribute('aria-label', S.langLabel);
     rack = createToolRack($('toolRack'), {defs: TOOLS, text: rackText(), art, graphs: GRAPHS, onAction: rackAction});
+    const prevNote = pitchEditor?.selected ?? null, prevTool = pitchEditor?.tool ?? 'select', prevSnap = pitchEditor?.snapPitch ?? true;
+    pitchEditor = createPitchEditor($('pitchEditor'), {text: S, onAction: pitchAction});
+    pitchEditor.tool = prevTool; pitchEditor.snapPitch = prevSnap; pitchEditor.selected = prevNote;
+  }
+  function applyLang() {
+    S = STUDIO[lang]; L = LANGS[lang];
+    document.documentElement.lang = htmlLang();
+    document.title = S.title;
+    applyModeDlgLang();
+    if (isSimple()) return mob.speak();
+    if (!isFull()) return;
+    applyFullLang();
     paintAll();
   }
   const setLang = id => { lang = id; onLang?.(lang); applyLang(); };
   $('langSel').onchange = e => setLang(e.target.value);
+
+  function setMode(next, {persist = true} = {}) {
+    if (next !== 'simple' && next !== 'full') return;
+    if (!phoneDevice && next === 'simple') return;
+    if (mode === next && ((next === 'simple' && mob && !$('mapp').hidden) || (next === 'full' && fullReady && !$('shell').hidden))) return;
+    if (isFull() && next === 'simple') {
+      if (ui.tuneCompare) { ui.tuneCompare = false; syncOrigCompare().catch(() => {}); }
+      for (const id of ['pickerDlg', 'exportDlg', 'latDlg']) { const d = $(id); if (d?.open) d.close(); }
+    }
+    if (isSimple() && next === 'full') mob.setActive(false);
+    mode = next;
+    if (persist) onMode?.(next);
+    document.documentElement.classList.remove('mode-choosing');
+    document.documentElement.classList.toggle('phone-full', phoneDevice && next === 'full');
+    $('shell').hidden = next !== 'full';
+    $('btnSwitchMode').hidden = !(phoneDevice && next === 'full');
+    $('btnQuickTune').hidden = !(phoneDevice && next === 'full');
+    if (next === 'simple') {
+      ensureMobileUi();
+      mob.setActive(true);
+    } else {
+      ensureFullUi();
+      applyFullLang();
+      paintAll();
+      requestAnimationFrame(() => { if (isFull()) { drawWaves(); if (ui.rackMode === 'tune') pitchEditor?.draw(); else rack?.tick(live()); } });
+    }
+    sendParams();
+  }
+  $('btnSwitchMode').onclick = () => setMode('simple');
+  $('btnQuickTune').onclick = () => { openPitchEditor(); if (phoneDevice) $('pitchEditor').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
 
   // ===== 音軌名稱 =====
   const vocals = () => P().tracks.filter(t => t.kind === 'vocal');
@@ -168,9 +231,10 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   // ===== 畫面 =====
   const lenFrames = () => Math.max(projectFrames(P()) + 10 * RATE, 60 * RATE);
   const px = f => f / RATE * ui.zoom, fr = x => x / ui.zoom * RATE;
-  function paintAll() { if (mob) return mob.paint(); paintTop(); paintHeaders(); paintLanes(); paintRuler(); paintRack(); paintUndo(); paintStorage(); paintTransport(); }
+  function paintAll() { if (isSimple()) return mob.paint(); if (!isFull()) return; paintTop(); paintHeaders(); paintLanes(); paintRuler(); paintRack(); paintUndo(); paintStorage(); paintTransport(); }
   function paintTop() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const p = P();
     if (document.activeElement !== $('projName')) $('projName').value = p.name || S.untitled;
     $('trackCount').textContent = fill(S.tracks, p.tracks.length);
@@ -180,23 +244,27 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     $('btnSnap').setAttribute('aria-pressed', p.snap);
     $('latChip').textContent = fill(S.latency, Math.round(p.latencyMs));
     $('btnExport').disabled = !p.tracks.some(t => t.clips.length);
+    $('btnQuickTune').disabled = !vocals().some(t => t.clips.length);
     const full = vocals().length >= MAX_VOCALS;
     $('btnAddVocal').disabled = $('btnAddTrackRow').disabled = full;
     $('btnAddTrackRow').textContent = full ? S.addVocalFull : S.addVocalRow;
     $('laneFooter').textContent = p.tracks.some(t => t.clips.length) ? S.footer2 : S.footer;
   }
-  function paintUndo() { if (mob) return mob.paint(); $('btnUndo').disabled = !doc.canUndo; $('btnRedo').disabled = !doc.canRedo; }
+  function paintUndo() { if (isSimple()) return mob.paint(); if (!isFull()) return; $('btnUndo').disabled = !doc.canUndo; $('btnRedo').disabled = !doc.canRedo; }
   function paintTransport() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     $('btnPlay').setAttribute('aria-pressed', ui.playing && !ui.rec);
     $('playTxt').textContent = ui.playing && !ui.rec ? S.pause : S.play;
     $('playIcon').setAttribute('d', ui.playing && !ui.rec ? 'M6 5h4v14H6zm8 0h4v14h-4z' : 'M7 5v14l12-7z');
     $('btnRec').setAttribute('aria-pressed', !!ui.rec);
     $('recTxt').textContent = ui.rec ? (ui.rec.counting ? S.recCountIn : S.stopRec) : S.rec;
     $('btnLoop').setAttribute('aria-pressed', ui.loop);
+    if (ui.rackMode === 'tune') pitchEditor?.tick(ui.pos, ui.playing && !ui.rec);
   }
   function paintStorage() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const msg = ui.storage === 'off' ? S.storageOff : ui.storage === 'full' ? S.storageFull : ui.storage === 'write' ? S.storageWrite : '';
     let bar = document.querySelector('.storage-bar');
     if (!msg) { bar?.remove(); return; }
@@ -205,7 +273,8 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   }
   let toastTimer = 0;
   function toast(msg, ms = 4200) {
-    if (mob) return mob.toast(msg, ms);
+    if (isSimple()) return mob.toast(msg, ms);
+    if (!isFull()) return;
     const t = $('toast');
     t.textContent = msg; t.hidden = !msg;
     clearTimeout(toastTimer);
@@ -213,7 +282,8 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   }
 
   function paintHeaders() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const p = P();
     $('trackHeaders').innerHTML = p.tracks.map(t => {
       const n = t.chain.filter(s => s.on).length, isSel = t.id === ui.sel, name = esc(trackName(t));
@@ -240,14 +310,15 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   // 重剪狀態的文字：排隊中／預覽（只有播放頭附近是新的）／重剪中。聽到的不是最終版時一定看得到。
   const busyText = st => st?.queued ? S.queued : st?.preview ? fill(S.busyPreview, Math.round((st.progress ?? 0) * 100)) : fill(S.busy, Math.round((st?.progress ?? 0) * 100));
   function paintBusy(id) {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const el = document.querySelector(`[data-busy="${id}"]`), t = track(P(), id), st = ui.busy[id];
     if (el && t) {
       el.classList.toggle('busy', !!st?.busy);
       el.classList.toggle('preview', !!st?.preview);
       el.textContent = st?.busy ? busyText(st) : t.chain.length ? fill(S.tools, t.chain.filter(s => s.on).length) : S.noTools;
     }
-    if (id === ui.sel) rack.status({busy: !!st?.busy, progress: st?.progress, preview: !!st?.preview, text: st?.busy ? busyText(st) : ''});
+    if (id === ui.sel) rack?.status({busy: !!st?.busy, progress: st?.progress, preview: !!st?.preview, text: st?.busy ? busyText(st) : ''});
     const chip = $('syncChip');
     if (chip) { const any = Object.values(ui.busy).some(s => s?.busy); chip.hidden = !any; chip.textContent = S.syncing; }
   }
@@ -272,12 +343,13 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   const scrollRuler = () => { $('rulerTicks').style.transform = `translateX(${-$('lanesWrap').scrollLeft}px)`; };
 
   function paintLanes() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const p = P(), anySolo = p.tracks.some(t => t.solo && !t.mute), empty = !p.tracks.some(t => t.clips.length);
     $('lanes').innerHTML = p.tracks.map(t => {
       const silent = t.mute || (anySolo && !t.solo);
       let inner = t.clips.map(c => `<div class="clip${c.id === ui.clip ? ' sel' : ''}" data-clip="${c.id}" style="left:${px(c.at)}px;width:${Math.max(2, px(c.length))}px;--c-bg:${t.color}">
-          <div class="clip-hdr"><span>${esc(c.name || p.sources[c.source]?.name || '')}</span></div><canvas></canvas><i class="edge l"></i><i class="edge r"></i></div>`).join('');
+          <div class="clip-hdr"><span>${esc(c.name || p.sources[c.source]?.name || '')}</span><span class="clip-hdr-r">${hasActiveTune(c.tune) ? '<span class="clip-tune-badge" aria-hidden="true">♪</span>' : ''}${t.kind === 'vocal' ? `<button type="button" class="clip-tune-btn${hasActiveTune(c.tune) ? ' edited' : ''}" data-act="tune-clip" data-clip-id="${c.id}" aria-label="${esc(S.tabTune)}">♪ ${esc(S.tuneClipBtn)}</button>` : ''}</span></div><canvas></canvas><i class="edge l"></i><i class="edge r"></i></div>`).join('');
       if (empty && t.kind === 'backing') inner = `<div class="drop-zone backing-drop"><div class="dz-copy"><div class="dz-ico"><svg viewBox="0 0 24 24"><path d="M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z"/></svg></div><div><div class="dz-title">${esc(S.dropBacking)}</div><div class="dz-sub">${esc(S.dropBackingSub)}</div></div></div><div class="dz-acts"><button type="button" class="t-btn" data-act="pick-backing">${esc(S.pickBacking)}</button></div></div>`;
       else if (empty && t.id === vocals()[0]?.id) inner = `<div class="drop-zone vocal-drop"><div class="dz-copy"><div class="dz-ico red-ico"><svg viewBox="0 0 24 24"><path d="M12 2a3.5 3.5 0 0 0-3.5 3.5v6a3.5 3.5 0 0 0 7 0v-6A3.5 3.5 0 0 0 12 2zM5 11h2a5 5 0 0 0 10 0h2a7 7 0 0 1-6 6.93V21h3v2H8v-2h3v-3.07A7 7 0 0 1 5 11z"/></svg></div><div><div class="dz-title">${esc(S.dropVocal)}</div><div class="dz-sub">${esc(S.dropVocalSub)}</div></div></div><div class="dz-acts"><button type="button" class="t-btn rec-btn" data-act="rec"><span class="rec-dot"></span>${esc(S.startRec)}</button><button type="button" class="t-btn" data-act="pick-vocal">${esc(S.importVocal)}</button></div></div>`;
       return `<div class="lane${t.id === ui.sel ? ' selected' : ''}${silent ? ' muted' : ''}${empty ? ' empty-lane' : ''}" data-track="${t.id}">${inner}</div>`;
@@ -315,14 +387,137 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     }
   }
   function paintPlayhead() {
-    if (mob) return mob.tick();
+    if (isSimple()) return mob.tick();
+    if (!isFull()) return;
     $('playhead').style.left = `${px(ui.pos)}px`;
     $('timeCur').textContent = fmtTime(Math.max(0, ui.pos) / RATE);
+    if (ui.rackMode === 'tune') pitchEditor?.tick(ui.pos, ui.playing && !ui.rec);
   }
+
+  // ===== 手動修音與效果鏈切換 =====
+  function activeTuneTarget() {
+    const p = P();
+    if (ui.tuneClip) {
+      const f = findClip(p, ui.tuneClip);
+      if (f && f.track.kind === 'vocal') return f;
+    }
+    if (ui.clip) {
+      const f = findClip(p, ui.clip);
+      if (f && f.track.kind === 'vocal') return f;
+    }
+    const t = sel();
+    if (t.kind === 'vocal' && t.clips.length) return {track: t, clip: t.clips[0]};
+    const anyV = vocals().find(v => v.clips.length);
+    if (anyV) return {track: anyV, clip: anyV.clips[0]};
+    return null;
+  }
+  function paintPitchEditor() {
+    if (!isFull() || !pitchEditor) return;
+    const target = activeTuneTarget();
+    const t = target?.track ?? sel(), c = target?.clip ?? null;
+    if (c) ui.tuneClip = c.id;
+    const src = c ? engine.sources.get(c.source) : null;
+    const analysis = src ? analyzeSource(src, RATE) : null;
+    if (!c || !hasActiveTune(c.tune)) ui.tuneCompare = false;
+    pitchEditor.render({
+      clip: c, track: t, sourceName: c ? P().sources[c.source]?.name : '',
+      analysis, rate: RATE, bpm: P().bpm, beatsPerBar: P().beatsPerBar,
+      playPos: ui.pos, playing: ui.playing && !ui.rec, compare: ui.tuneCompare,
+      canUndo: doc.canUndo, canRedo: doc.canRedo
+    });
+  }
+  function openPitchEditor(clipId = null) {
+    if (!isFull()) return;
+    if (clipId) {
+      const f = findClip(P(), clipId);
+      if (!f || f.track.kind !== 'vocal') return;
+      ui.sel = f.track.id; ui.clip = f.clip.id; ui.tuneClip = f.clip.id;
+    } else {
+      const target = activeTuneTarget();
+      if (target) { ui.sel = target.track.id; ui.clip = target.clip.id; ui.tuneClip = target.clip.id; }
+    }
+    ui.rackMode = 'tune';
+    focus();
+    paintHeaders(); paintLanes(); paintRack();
+  }
+  function closePitchEditor() {
+    if (!isFull()) return;
+    ui.rackMode = 'fx';
+    if (ui.tuneCompare) { ui.tuneCompare = false; syncOrigCompare().catch(() => {}); sendParams(); }
+    paintRack();
+  }
+  async function syncOrigCompare() {
+    if (!audioOn) return;
+    const p = P(), target = isFull() && ui.tuneCompare ? activeTuneTarget() : null;
+    const wantId = target && hasActiveTune(target.clip.tune) ? target.track.id : null;
+    for (const id of [...origCompare.keys()]) {
+      if (id !== wantId) { origCompare.delete(id); platform.audio.toMixer({type: 'remove', id: `${id}#orig`}); }
+    }
+    if (!wantId) return;
+    const t = track(p, wantId);
+    if (!t || !t.clips.length) return;
+    const end = Math.max(0, ...t.clips.map(c => c.at + c.length));
+    const frames = end ? end + tail(t, p.rate) : 0;
+    const channels = trackChannels(t, p.sources);
+    const slots = activeSlots(t);
+    const key = JSON.stringify({clips: t.clips.map(({source, at, offset, length}) => [source, at, offset, length]), slots, channels, frames});
+    if (origCompare.get(wantId) === key) return;
+    const srcMap = Object.fromEntries(t.clips.map(c => [c.source, engine.sources.get(c.source)]));
+    let data = assemble(t.clips, srcMap, p.sources, frames, channels, RATE, {skipTune: true});
+    if (slots.length) {
+      const r = await platform.renderer.render({track: `${wantId}#orig`, key, rate: RATE, audio: data, slots, input: key, keepAt: -1, preview: null, stale: () => !ui.tuneCompare, progress: () => {}});
+      data = r.audio;
+    }
+    if (!ui.tuneCompare) return;
+    origCompare.set(wantId, key);
+    platform.audio.toMixer({type: 'audio', id: `${wantId}#orig`, data}, data.map(x => x.buffer));
+    sendParams();
+  }
+  async function pitchAction(a) {
+    const target = activeTuneTarget();
+    if (a.type === 'undo') { $('btnUndo').click(); return; }
+    if (a.type === 'redo') { $('btnRedo').click(); return; }
+    if (a.type === 'seek') { seek(a.frame); return; }
+    if (a.type === 'play') {
+      if (ui.rec) return stopRecording();
+      if (ui.playing) return stop();
+      if (target) {
+        const {at, length} = target.clip;
+        if (ui.pos < at || ui.pos >= at + length - RATE / 20) ui.pos = at;
+      }
+      await play(ui.pos);
+      return;
+    }
+    if (a.type === 'compare') {
+      ui.tuneCompare = !ui.tuneCompare;
+      if (ui.tuneCompare) { if (await ensureAudio()) await syncOrigCompare(); }
+      else { await syncOrigCompare(); }
+      sendParams();
+      paintPitchEditor();
+      return;
+    }
+    if (!target) return;
+    const {clip} = target, src = engine.sources.get(clip.source);
+    if (!src) return;
+    const analysis = analyzeSource(src, RATE);
+    if (a.type === 'commit') { paintLanes(); paintPitchEditor(); return; }
+    if (a.type === 'pitch') change('tune', p => E.tuneSetPitch(p, clip.id, a.noteId, a.shift, analysis.notes), a.merge);
+    else if (a.type === 'move') change('tune', p => E.tuneMoveNote(p, clip.id, a.noteId, a.start, analysis.notes), a.merge);
+    else if (a.type === 'resize') change('tune', p => E.tuneResizeNote(p, clip.id, a.noteId, a.side, a.edge, analysis.notes), a.merge);
+    else if (a.type === 'split') change('tune', p => E.tuneSplitNote(p, clip.id, a.noteId, a.frame, analysis.notes, analysis.track));
+    else if (a.type === 'merge') change('tune', p => E.tuneMergeNotes(p, clip.id, a.a, a.b, analysis.notes, analysis.track));
+    else if (a.type === 'resetNote') change('tune', p => E.tuneResetNote(p, clip.id, a.noteId));
+    else if (a.type === 'resetAll') { ui.tuneCompare = false; change('tune', p => E.tuneResetClip(p, clip.id)); sendParams(); }
+    if (!a.merge) paintLanes();
+    paintPitchEditor();
+  }
+  $('tabFx').onclick = () => closePitchEditor();
+  $('tabTune').onclick = () => { openPitchEditor(); if (phoneDevice) $('pitchEditor').scrollIntoView({block: 'nearest', behavior: 'smooth'}); };
 
   // ===== 效果鏈 =====
   function paintRack() {
-    if (mob) return mob.paint();
+    if (isSimple()) return mob.paint();
+    if (!isFull()) return;
     const t = sel();
     $('rackTrackPill').textContent = trackName(t);
     $('rackTrackPill').style.setProperty('--t-color', t.color);
@@ -330,8 +525,20 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     $('btnBypassAll').textContent = t.bypassAll ? S.bypassedAll : S.bypassAll;
     // 第一次來、什麼都還沒有：照 mock 的空白狀態，列出九款工具。
     const blank = !P().tracks.some(x => x.clips.length) && !t.chain.length;
-    $('emptyBox').hidden = !blank; $('toolRack').hidden = blank; $('btnBypassAll').hidden = blank;
+    const tuning = !blank && ui.rackMode === 'tune';
+    if (blank && ui.rackMode === 'tune') ui.rackMode = 'fx';
+    $('rackTabs').hidden = blank;
+    $('tabFx').setAttribute('aria-selected', !tuning);
+    $('tabTune').setAttribute('aria-selected', tuning);
+    $('tabTune').disabled = t.kind !== 'vocal' && !P().tracks.some(x => x.kind === 'vocal' && x.clips.length);
+    $('emptyBox').hidden = !blank;
+    $('toolRack').hidden = blank || tuning;
+    $('pitchEditor').hidden = !tuning;
+    $('btnBypassAll').hidden = blank || tuning;
+    $('presetsBar').hidden = tuning;
+    $('rackLabel').hidden = tuning;
     $('rackLabel').textContent = blank ? S.rackEmpty : S.rackLabel;
+    if (tuning) { paintPitchEditor(); return; }
     if (blank) $('emptyBox').innerHTML = ORDER.map(id => `<div class="et-card"><img src="${art[id]}" alt=""><div><b>${esc(L.tools[id].nick)}</b><small>${esc(TOOLS[id].name)}</small><p>${esc(L.tools[id].role)}</p></div></div>`).join('');
     $('presetsBar').innerHTML = `<span class="presets-lbl">${esc(S.presets)}</span>` + Object.keys(L.scenes).map(id => `<button type="button" class="preset-chip" data-preset="${id}" aria-pressed="${t.preset === id}" title="${esc(L.scenes[id][1])}">${esc(L.scenes[id][0])}</button>`).join('');
     const open = t.chain.find(s => s.id === t.open) ? t.open : t.chain[0]?.id ?? null;
@@ -412,7 +619,15 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
       paintHeaders(); paintLanes(); sendParams(); return;
     }
     if (e.target.tagName === 'INPUT') return;
-    if (ui.sel !== id) { ui.sel = id; ui.more = false; focus(); paintHeaders(); paintLanes(); paintRack(); }
+    if (ui.sel !== id) {
+      ui.sel = id; ui.more = false;
+      const nt = track(P(), id);
+      if (ui.rackMode === 'tune') {
+        if (nt.kind === 'vocal') ui.tuneClip = nt.clips[0]?.id ?? null;
+        else { ui.rackMode = 'fx'; if (ui.tuneCompare) { ui.tuneCompare = false; sendParams(); } }
+      }
+      focus(); paintHeaders(); paintLanes(); paintRack();
+    }
   });
   $('trackHeaders').addEventListener('dblclick', e => {
     const n = e.target.closest('.th-name');
@@ -432,10 +647,16 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     else { change('pan', p => { track(p, id).pan = Number(i.value) / 50; }, 'pan:' + id); row.querySelector('.th-pan-txt').textContent = fmtPan(Number(i.value) / 50); }
     sendParams();
   });
+  function desktopMixTracks(p) {
+    return p.tracks.flatMap(({id, vol, pan, mute, solo}) => {
+      const raw = ui.tuneCompare && origCompare.has(id);
+      return [{id, vol, pan, mute: mute || raw, solo}, ...(origCompare.has(id) ? [{id: `${id}#orig`, vol, pan, mute: mute || !raw, solo}] : [])];
+    });
+  }
   function sendParams() {
     if (!audioOn) return;
     const p = P();
-    platform.audio.toMixer({type: 'params', tracks: mob ? mob.mixTracks(p) : p.tracks.map(({id, vol, pan, mute, solo}) => ({id, vol, pan, mute, solo})), limiter: p.limiter,
+    platform.audio.toMixer({type: 'params', tracks: isSimple() ? mob.mixTracks(p) : desktopMixTracks(p), limiter: p.limiter,
       metro: {on: p.metronome || !!ui.rec, bpm: p.bpm, perBar: p.beatsPerBar, level: .25}});
   }
 
@@ -444,7 +665,7 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   async function ensureAudio() {
     if (audioOn) { await platform.audio.start(); return true; }
     // 連點兩下時共用同一次開啟，免得第二下在處理器還沒載完前就往下走。
-    try { await (opening ??= platform.audio.start()); } catch (e) { opening = null; toast(mob && e?.code ? mob.M.old : e?.code === 'old' ? S.oldBrowser : e?.code === 'rate' ? S.rateFail : String(e?.message ?? e), 9000); return false; }
+    try { await (opening ??= platform.audio.start()); } catch (e) { opening = null; toast(isSimple() && e?.code ? mob.M.old : e?.code === 'old' ? S.oldBrowser : e?.code === 'rate' ? S.rateFail : String(e?.message ?? e), 9000); return false; }
     if (audioOn) return true;
     audioOn = true;
     sink.flush();
@@ -463,7 +684,7 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     else if (m.type === 'probe-end' && ui.calib) setTimeout(() => ui.calib?.finish(), 700);
   });
   function paintMeters() {
-    if (mob) return;
+    if (!isFull()) return;
     const m = ui.meters, w = v => `${Math.max(0, Math.min(100, (20 * Math.log10(Math.max(v, 1e-6)) + 60) / 60 * 100))}%`;
     $('mBarL').style.width = w(m.L ?? 0); $('mBarR').style.width = w(m.R ?? 0);
     const pk = Math.max(m.L ?? 0, m.R ?? 0);
@@ -501,10 +722,12 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     if (!t) return toast(S.noVocalArmed);
     if (ui.playing) stop();
     if (!await ensureAudio()) return;
+    if (phoneDevice) platform.audio.keepAwake(true);
     toast(S.micAsk, 2500);
-    try { await platform.audio.openMic({processing: ui.processing}); } catch (e) { return mob ? mob.micFail(e.code) : toast(S[e.code] ?? S.nomic, 7000); }
+    try { await platform.audio.openMic({processing: ui.processing}); } catch (e) { if (phoneDevice) platform.audio.keepAwake(false); return isSimple() ? mob.micFail(e.code) : toast(S[e.code] ?? S.nomic, 7000); }
     toast('');
-    mob?.micReady();
+    if (isSimple()) mob.micReady();
+    else if (phoneDevice) { const g = platform.audio.guessMs(); if (!P().latencyMs && g > 0) doc.quiet(p => { p.latencyMs = Math.min(300, g); }); }
     const p = P(), countIn = Math.round(p.countIn * p.beatsPerBar * beatFrames(p.bpm, RATE)), from = ui.pos;
     const rec = ui.rec = {track: t.id, from, start: from - countIn, ctx0: null, chunks: [], counting: countIn > 0};
     rec.off = platform.audio.onRecorder(m => { if (m.type === 'chunk') rec.chunks.push(m); else if (m.type === 'stopped') rec.done?.(); });
@@ -521,6 +744,7 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     platform.audio.toMixer({type: 'stop'});
     await new Promise(r => { rec.done = r; platform.audio.toRecorder({type: 'stop'}); setTimeout(r, 1500); });
     rec.off();
+    if (phoneDevice) { platform.audio.closeMic(); platform.audio.keepAwake(false); }
     ui.rec = null; ui.playing = false;
     sendParams(); paintTransport();
     const total = rec.chunks.reduce((n, c) => n + c.data.length, 0);
@@ -532,8 +756,8 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     if (!take) return;
     const id = newId('s'), n = P().tracks.reduce((k, t) => k + t.clips.length, 0) + 1, name = fill(S.clipName, n);
     engine.addSource(id, [data]); sourcePeaks.set(id, peaks([data]));
-    change('rec', p => { E.addSource(p, id, {frames: total, channels: 1, name}); E.overwrite(p, rec.track, {id: newId('c'), source: id, name, ...take}); });
-    ui.pos = mob ? take.at : take.at + take.length; ui.sel = rec.track; // 手機：回到這一段開頭，按播放就聽得到剛唱的
+    change('rec', p => { E.addSource(p, id, {frames: total, channels: 1, name}); E.overwrite(p, rec.track, {id: newId('c'), source: id, name, ...take}); if (phoneDevice) { track(p, rec.track).nudge = 0; track(p, rec.track).recorded = true; } });
+    ui.pos = isSimple() ? take.at : take.at + take.length; ui.sel = rec.track; // 手機簡化版：回到這一段開頭，按播放就聽得到剛唱的
     paintAll();
     return take;
   }
@@ -629,10 +853,21 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   // ===== 時間軸：選取、拖拉移動、修邊、剪開、刪除 =====
   let drag = null;
   $('lanes').addEventListener('click', async e => {
-    const act = e.target.closest('[data-act]')?.dataset.act;
+    const btn = e.target.closest('[data-act]');
+    const act = btn?.dataset.act;
     if (act === 'pick-backing') return importFiles(await platform.files.pick(), 'backing');
     if (act === 'pick-vocal') return importFiles(await platform.files.pick(), vocals()[0]?.id, 0);
     if (act === 'rec') return record();
+    if (act === 'tune-clip') {
+      openPitchEditor(btn.dataset.clipId);
+      if (phoneDevice) $('pitchEditor').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+    }
+  });
+  $('lanes').addEventListener('dblclick', e => {
+    const clipEl = e.target.closest('.clip');
+    if (!clipEl) return;
+    const f = findClip(P(), clipEl.dataset.clip);
+    if (f && f.track.kind === 'vocal') openPitchEditor(f.clip.id);
   });
   $('lanes').addEventListener('pointerdown', e => {
     if (e.button !== 0 || e.target.closest('button')) return;
@@ -644,6 +879,7 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     const f = findClip(P(), clipEl.dataset.clip), cr = clipEl.getBoundingClientRect();
     ui.clip = f.clip.id;
     document.querySelectorAll('.clip').forEach(c => c.classList.toggle('sel', c === clipEl));
+    if (f.track.kind === 'vocal' && ui.rackMode === 'tune') { ui.tuneClip = f.clip.id; paintPitchEditor(); }
     const mode = e.clientX - cr.left < 8 ? 'start' : cr.right - e.clientX < 8 ? 'end' : 'move';
     drag = {el: clipEl, id: f.clip.id, mode, x0: x, clip: {...f.clip}, track: f.track.id, kind: f.track.kind, moved: false, pointer: e.pointerId};
     clipEl.setPointerCapture(e.pointerId);
@@ -677,7 +913,7 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     if (!d.moved) return;
     if (d.mode === 'move') change('move', p => { E.moveClip(p, d.id, d.at ?? d.clip.at, d.to); });
     else change('trim', p => { E.trimClip(p, d.id, d.mode, d.trim); });
-    paintLanes(); paintTop();
+    paintLanes(); paintTop(); if (ui.rackMode === 'tune') paintPitchEditor();
   };
   $('lanes').addEventListener('pointerup', endDrag);
   $('lanes').addEventListener('pointercancel', endDrag);
@@ -699,7 +935,11 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
   let waveRaf = 0;
   $('lanesWrap').addEventListener('scroll', () => { scrollRuler(); cancelAnimationFrame(waveRaf); waveRaf = requestAnimationFrame(drawWaves); });
   $('lanesWrap').addEventListener('wheel', e => { if (e.ctrlKey) { e.preventDefault(); zoom(e.deltaY < 0 ? 1.25 : .8); } }, {passive: false});
-  addEventListener('resize', () => { paintLanes(); rack?.tick(live()); });
+  addEventListener('resize', () => { if (!isFull()) return; paintLanes(); rack?.tick(live()); if (ui.rackMode === 'tune') pitchEditor?.draw(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!phoneDevice || !isFull()) return;
+    if (document.hidden) { if (ui.rec) stopRecording(); else if (ui.playing) stop(); }
+  });
 
   document.addEventListener('keydown', e => {
     if (e.target.closest?.('input,select,textarea,dialog[open]')) return;
@@ -707,6 +947,10 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     if (mod && k === 'z') { e.preventDefault(); (e.shiftKey ? $('btnRedo') : $('btnUndo')).click(); }
     else if (mod && k === 'y') { e.preventDefault(); $('btnRedo').click(); }
     else if (mod) return;
+    else if (e.target.closest?.('#peCanvas')) {
+      if (e.key === ' ') { e.preventDefault(); $('btnPlay').click(); }
+      return;
+    }
     else if (e.key === ' ' && !e.target.closest?.('button,.tool-sticker')) { e.preventDefault(); $('btnPlay').click(); }
     else if (k === 's' && !e.target.closest?.('.tool-sticker')) split();
     else if ((e.key === 'Delete' || e.key === 'Backspace') && ui.clip) { e.preventDefault(); del(); }
@@ -751,11 +995,13 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
 
   // ===== 每一格畫面 =====
   function frameLoop() {
-    if (ui.playing) {
+    if (isSimple()) {
+      mob.step();
+    } else if (isFull() && ui.playing) {
       paintPlayhead();
       const wrap = $('lanesWrap'), x = px(ui.pos);
       if (x > wrap.scrollLeft + wrap.clientWidth - 40 || x < wrap.scrollLeft) wrap.scrollLeft = x - 80;
-      rack.tick(live());
+      if (ui.rackMode === 'tune') pitchEditor?.tick(ui.pos, ui.playing && !ui.rec); else rack?.tick(live());
       if (ui.rec && !ui.rec.counting) {
         const lane = document.querySelector(`.lane[data-track="${ui.rec.track}"]`);
         let box = lane?.querySelector('.rec-live');
@@ -766,13 +1012,38 @@ export async function startStudio(platform, {art, eqModule, demo, lang: wanted, 
     requestAnimationFrame(frameLoop);
   }
 
-  if (phone) mob = createMobile({platform, engine, ui, art, demo, sourcePeaks, get S() { return S; }, get L() { return L; }, get lang() { return lang; }, get audioOn() { return audioOn; }, project: P, doc: () => doc,
-    langOptions, setLang, vocals, trackName, trackTag, busyText, change, importFiles, ensureAudio, sendParams, sync, play, stop, seek, record, stopRecording, renderWav, afterHistory});
-  applyLang();
-  paintAll();
+  // ===== 啟動與手機首次介面選擇 =====
+  const modeDlg = $('modeDlg');
+  modeDlg?.addEventListener('cancel', e => { e.preventDefault(); });
+  modeDlg?.addEventListener('close', () => {
+    const picked = modeDlg.returnValue;
+    modeDlg.returnValue = '';
+    if (picked === 'full' || picked === 'simple') setMode(picked, {persist: true});
+    else if (!mode) setMode('simple', {persist: false});
+    if (notice) { toast(notice, 6000); notice = ''; }
+  });
+
   sync();
-  if (notice) toast(notice, 6000);
-  if (mob) mob.start(); else requestAnimationFrame(frameLoop);
+  if (!phoneDevice) {
+    ensureFullUi();
+    $('shell').hidden = false;
+    applyLang();
+    paintAll();
+    if (notice) { toast(notice, 6000); notice = ''; }
+  } else if (mode === 'simple' || mode === 'full') {
+    document.documentElement.lang = htmlLang();
+    document.title = S.title;
+    applyModeDlgLang();
+    setMode(mode, {persist: false});
+    if (notice) { toast(notice, 6000); notice = ''; }
+  } else {
+    document.documentElement.lang = htmlLang();
+    document.title = S.title;
+    applyModeDlgLang();
+    document.documentElement.classList.add('mode-choosing');
+    modeDlg.showModal();
+  }
+  requestAnimationFrame(frameLoop);
   // 給自動測試用的唯讀窗口（不影響使用者）。
-  return {doc, engine, ui, store, fetchAudio: id => sink.fetch(id), get project() { return P(); }, addTool: (tid, id) => change('tool', p => E.addTool(p, tid, id)), play, stop, record, stopRecording, importFiles, split, sync, save, sendParams, ensureAudio, mob};
+  return {doc, engine, ui, store, fetchAudio: id => sink.fetch(id), get project() { return P(); }, addTool: (tid, id) => change('tool', p => E.addTool(p, tid, id)), play, stop, record, stopRecording, importFiles, split, sync, save, sendParams, ensureAudio, get mob() { return isSimple() ? mob : null; }, get pitchEditor() { return pitchEditor; }, get mode() { return mode; }, get phoneDevice() { return phoneDevice; }, setMode, openPitchEditor, closePitchEditor};
 }
